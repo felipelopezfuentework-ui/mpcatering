@@ -12999,8 +12999,14 @@ function descargarRecetaPDF(tipo){
   // Se abre en una pestaña nueva (visor de PDF del navegador) y además se
   // descarga (a pedido, las dos cosas).
   const fname='Receta_MP_'+d.nombre.replace(/[^a-zA-Z0-9]/g,'_').slice(0,30)+'.pdf';
-  window.open(doc.output('bloburl'),'_blank');
-  doc.save(fname);
+  // Primero la descarga (enlace con clic en el momento, no doc.save, que la
+  // demora y Chrome la corta al abrirse la pestaña), después la pestaña.
+  const url=URL.createObjectURL(doc.output('blob'));
+  const a=document.createElement('a');
+  a.href=url; a.download=fname; a.style.display='none';
+  document.body.appendChild(a); a.click(); a.remove();
+  window.open(url,'_blank');
+  setTimeout(()=>URL.revokeObjectURL(url), 60000);
 }
 // Junta lo que muestra la ventana de la receta (sub o plato) para el PDF.
 function recetaPdfDatos(tipo){
