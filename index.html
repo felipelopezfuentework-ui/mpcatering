@@ -1528,12 +1528,11 @@ body.mp-chat-on .tabs,body.mp-chat-on #ped-flotante{display:none!important}
     </div>
     <div class="toolbar">
       <div class="sbox"><input type="text" id="vaj-search" placeholder="Buscar vajilla…" oninput="renderVajStock()"></div>
-      <select id="vaj-f-area" class="vaj-filtro" onchange="renderVajStock()"></select>
       <select id="vaj-f-tipo" class="vaj-filtro" onchange="renderVajStock()"></select>
     </div>
     <div class="tw"><table class="vaj-tabla">
-      <colgroup><col style="width:120px"><col style="width:150px"><col><col style="width:110px"><col style="width:90px"><col><col style="width:70px"><col style="width:56px"><col style="width:40px"></colgroup>
-      <thead><tr><th>Área</th><th>Tipo</th><th>Descripción / material</th><th>Color</th><th>Tamaño</th><th>Nombre en las fichas</th><th>Stock</th><th title="En cuántas fichas se usa">Fichas</th><th></th></tr></thead>
+      <colgroup><col style="width:150px"><col><col style="width:110px"><col style="width:90px"><col><col style="width:70px"><col style="width:56px"><col style="width:40px"></colgroup>
+      <thead><tr><th>Tipo</th><th>Descripción / material</th><th>Color</th><th>Tamaño</th><th>Nombre en las fichas</th><th>Stock</th><th title="En cuántas fichas se usa">Fichas</th><th></th></tr></thead>
       <tbody id="vaj-tbody"></tbody>
     </table></div>
   </div>
@@ -9046,6 +9045,15 @@ function limpiarInsumosRevisarEliminar(){
 const MESES=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
 // Template del Excel — estructura de hojas
+// Vajilla salón: secciones por defecto (02/12/2026 se suman Mantelería y
+// ambientación, Equipamiento y Kit básico, a pedido). El Kit básico viene
+// cargado en cada evento nuevo (y en los que todavía no pasaron); se pueden
+// sacar ítems. Es texto libre (no es vajilla del maestro).
+const VSA_KIT_BASICO=['Alcohol (para fajinar)','Rollo de papel blanco','Repasador','Trapo rejilla','Detergente y esponja','Guantes de nitrilo','Servilleta de papel blanca','Botiquín','Bolsas de arranque','Papel film','Bandejas de mozo negra de 35 cm'];
+const VSA_SECCIONES_DEF=[{nombre:'CRISTALERÍA',items:[]},{nombre:'CUBERTERÍA',items:[]},{nombre:'VAJILLA',items:[]},{nombre:'BARRA',items:[]},
+  {nombre:'MANTELERÍA Y AMBIENTACIÓN',items:[]},{nombre:'EQUIPAMIENTO',items:[]},{nombre:'KIT BÁSICO',items:VSA_KIT_BASICO}];
+function vsaSecLibre(nombre){ return vajNorm(nombre)==='kit basico'; }
+function vsaSeccionesNuevas(){ return VSA_SECCIONES_DEF.map(sec=>({nombre:sec.nombre, items:sec.items.map(nombre=>({nombre, cantidad:'', armado:false, ingreso:false, egreso:false, reingreso:false, obs:''}))})); }
 const COMANDA_TEMPLATE = [
   {
     nombre: 'EVENTO',
@@ -9182,7 +9190,7 @@ const COMANDA_TEMPLATE = [
       {tipo:'campos_multi', label:'', keys:[{k:'vsa_fecha',l:'Fecha',t:'date'},{k:'vsa_tipo',l:'Tipo de evento'},{k:'vsa_invitados',l:'Invitados',t:'number'}]},
       {tipo:'seccion', label:'RESPONSABLES DE ÁREAS'},
       {tipo:'campos_multi', label:'', keys:[{k:'vsa_planif',l:'Planificación'},{k:'vsa_armado',l:'Armado en local'},{k:'vsa_ctrl_ing',l:'Control ingreso locación'},{k:'vsa_ctrl_eg',l:'Control egreso locación'},{k:'vsa_reingreso',l:'Reingreso al local'}]},
-      {tipo:'checklist_vajilla', key:'vsa_secciones', salon:true, defaultSecciones:[{nombre:'CRISTALERÍA',items:[]},{nombre:'CUBERTERÍA',items:[]},{nombre:'VAJILLA',items:[]},{nombre:'BARRA',items:[]}]}
+      {tipo:'checklist_vajilla', key:'vsa_secciones', salon:true, defaultSecciones:VSA_SECCIONES_DEF}
     ]
   },
   {
@@ -10514,14 +10522,19 @@ function renderEventoSheet(ev, sheetIdx){
         }));
         if(c.salon) vajSalonMigrar(datos, datos[key]);
       }
-      // Vajilla salón: los eventos de antes no tenían la sección BARRA; se suma al abrirlos.
-      if(c.salon) (c.defaultSecciones||[]).forEach(ds=>{
-        if(!datos[key].some(s=>String(s.nombre||'').trim().toUpperCase()===ds.nombre)) datos[key].push({nombre:ds.nombre, items:[]});
-      });
+      // Vajilla salón: a los eventos de antes se les suman las secciones que no
+      // tenían (vacías). El Kit básico viene cargado solo si el evento no pasó.
+      if(c.salon){
+        const fEv=String(datos.fecha||datos.com_fecha||'').slice(0,10), pasado=!!fEv && fEv<presuHoyISO();
+        (c.defaultSecciones||[]).forEach(ds=>{
+          if(datos[key].some(s=>vajNorm(s.nombre)===vajNorm(ds.nombre))) return;
+          datos[key].push({nombre:ds.nombre, items:pasado?[]:(ds.items||[]).map(nombre=>({nombre, cantidad:'', armado:false, ingreso:false, egreso:false, reingreso:false, obs:''}))});
+        });
+      }
       const secciones = datos[key];
       // Vajilla salón: cada ítem se engancha con el maestro Stock vajilla.
       const vMapa=c.salon?vajMapaNombres():null;
-      if(c.salon) secciones.forEach(s=>(s.items||[]).forEach(it=>vajVincular(it,'nombre',vMapa)));
+      if(c.salon) secciones.forEach(s=>{ if(!vsaSecLibre(s.nombre)) (s.items||[]).forEach(it=>vajVincular(it,'nombre',vMapa)); });
       const vTot=c.salon?vajTotales(datos,key,'salon'):{};
       const wrapId = 'wrap_'+key;
       html+=`<div style="margin-bottom:16px">`;
@@ -10551,14 +10564,15 @@ function renderEventoSheet(ev, sheetIdx){
             </tr></thead>
             <tbody>`;
         (sec.items||[]).forEach((item,itemIdx)=>{
-          const vx=c.salon?vajPorId(item.vid):null;
+          const libre=c.salon && vsaSecLibre(sec.nombre);
+          const vx=(c.salon&&!libre)?vajPorId(item.vid):null;
           html+=`<tr>
-            <td style="padding:2px 2px">${c.salon?vajInputHtml(vx,item.nombre,'salon',key,secIdx,itemIdx):`<input type="text" value="${escH(item.nombre||'')}"
+            <td style="padding:2px 2px">${(c.salon&&!libre)?vajInputHtml(vx,item.nombre,'salon',key,secIdx,itemIdx):`<input type="text" value="${escH(item.nombre||'')}"
               style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
               oninput="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'nombre',this.value)">`}</td>
             <td style="padding:2px 2px"><input type="text" value="${escH(item.cantidad||'')}"
               style="width:100%;text-align:center;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
-              oninput="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'cantidad',this.value)${c.salon?`;vajAvisosPintar('${key}','salon')`:''}">${c.salon?vajAvisoHtml(`vaj-av-${key}-${secIdx}-${itemIdx}`,vx,vx?(vTot[vx._id]||0):0):''}</td>
+              oninput="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'cantidad',this.value)${(c.salon&&!libre)?`;vajAvisosPintar('${key}','salon')`:''}">${(c.salon&&!libre)?vajAvisoHtml(`vaj-av-${key}-${secIdx}-${itemIdx}`,vx,vx?(vTot[vx._id]||0):0):''}</td>
             <td style="text-align:center;padding:2px"><input type="checkbox" ${item.armado?'checked':''}
               onchange="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'armado',this.checked);guardarEventoActual()"
               style="accent-color:var(--mp-violet);width:15px;height:15px"></td>
@@ -11672,7 +11686,7 @@ function vajSalonBarraHtml(datos){
   const elegido=datos.vsa_desayuno||'';
   return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:8px 10px;border:1px dashed var(--border);border-radius:8px">
     <span style="font-size:12px;font-weight:600;color:var(--text2,var(--text))">Cargar vajilla de:</span>
-    ${Object.entries(VAJ_DESAYUNOS).map(([t,l])=>`<button type="button" class="btn ${elegido===t?'btn-primary':'btn-outline'}" style="font-size:11.5px;padding:4px 10px" onclick="vajSalonCargarDesayuno('${t}')">☕ ${l}</button>`).join('')}
+    ${Object.entries(VAJ_DESAYUNOS).map(([t,l])=>`<button type="button" class="btn ${elegido===t?'btn-primary':'btn-outline'}" style="font-size:11.5px;padding:4px 10px" title="${elegido===t?'Cargado: tocá de nuevo para sacarlo':'Carga la vajilla del '+l.toLowerCase()}" onclick="vajSalonCargarDesayuno('${t}')">${elegido===t?'✓':'☕'} ${l}</button>`).join('')}
     <button type="button" class="btn btn-outline" style="font-size:11.5px;padding:4px 9px;margin-left:auto" title="Más opciones" onclick="mpMenuAbrir(this,[${Object.entries(VAJ_DESAYUNOS).map(([t,l])=>`{icon:'📷',label:'Ver foto de referencia: ${l}',accion:()=>vajSalonVerFoto('${t}')}`).join(',')},'-',${Object.entries(VAJ_DESAYUNOS).filter(([t])=>!VAJ_PRESETS_FIJOS[t]).map(([t,l])=>`{icon:'💾',label:'Guardar esta vajilla como ${l}',accion:()=>vajSalonGuardarDesayuno('${t}')}`).join(',')}])">⋯</button>
     ${VAJ_DESAYUNO_FOTOS[elegido]?`<div style="flex-basis:100%;display:flex;align-items:center;gap:10px;margin-top:4px">
       <img src="${VAJ_DESAYUNO_FOTOS[elegido]}" alt="Referencia" title="Ver grande" onclick="vajSalonVerFoto('${elegido}')" style="height:90px;width:auto;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;object-fit:cover">
@@ -11691,8 +11705,10 @@ async function vajSalonCargarDesayuno(tipo){
     alert(`Todavía no está armada la vajilla de "${VAJ_DESAYUNOS[tipo]}".\n\nAbrí el evento modelo (ej. Stellantis), andá a Vajilla salón y usá "⋯ → Guardar esta vajilla como ${VAJ_DESAYUNOS[tipo]}".`);
     return;
   }
-  if(!Array.isArray(ev.datos.vsa_secciones)) ev.datos.vsa_secciones=[{nombre:'CRISTALERÍA',items:[]},{nombre:'CUBERTERÍA',items:[]},{nombre:'VAJILLA',items:[]},{nombre:'BARRA',items:[]}];
+  if(!Array.isArray(ev.datos.vsa_secciones)) ev.datos.vsa_secciones=vsaSeccionesNuevas();
   const secciones=ev.datos.vsa_secciones;
+  // Ya estaba elegido: se saca lo que se había cargado (a pedido, 02/12/2026).
+  if(ev.datos.vsa_desayuno===tipo){ vajSalonQuitarDesayuno(ev, tipo, preset); return; }
   // Nombres de sección sin importar mayúsculas ni acentos ("Vajilla" = "VAJILLA")
   const normSec=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
   // Junta secciones repetidas (ej. una "Vajilla" que se armó aparte por la diferencia de mayúsculas)
@@ -11709,16 +11725,40 @@ async function vajSalonCargarDesayuno(tipo){
     (ps.items||[]).forEach(nombre=>{
       const k=clave(nombre); if(!k) return;
       if(yaHay[k]>0){ yaHay[k]--; return; }
-      sec.items.push({nombre, cantidad:'', armado:false, ingreso:false, egreso:false, reingreso:false, obs:''});
+      sec.items.push({nombre, cantidad:'', armado:false, ingreso:false, egreso:false, reingreso:false, obs:'', desayuno:tipo});
     });
   });
   ev.datos.vsa_desayuno=tipo;
   renderEventoSheet(ev, comandaSheetActual);
   guardarEventoActual();
 }
+// Saca los ítems que cargó el botón del desayuno (marcados con `desayuno`).
+// Si se cargó antes de que existiera la marca, saca por nombre los del modelo.
+// Si alguno ya tiene datos (cantidad, tildes u observaciones), pregunta.
+function vajSalonQuitarDesayuno(ev, tipo, preset){
+  const secciones=ev.datos.vsa_secciones||[];
+  const quitar=new Set();
+  secciones.forEach(sec=>(sec.items||[]).forEach(it=>{ if(it.desayuno===tipo) quitar.add(it); }));
+  if(!quitar.size){
+    const clave=n=>String(n||'').trim().toLowerCase();
+    (preset.secciones||[]).forEach(ps=>{
+      const sec=secciones.find(s=>vajNorm(s.nombre)===vajNorm(ps.nombre)); if(!sec) return;
+      const cuenta={}; (ps.items||[]).forEach(n=>{ const k=clave(n); if(k) cuenta[k]=(cuenta[k]||0)+1; });
+      (sec.items||[]).forEach(it=>{ const k=clave(it.nombre); if(cuenta[k]>0){ cuenta[k]--; quitar.add(it); } });
+    });
+  }
+  const conDatos=[...quitar].filter(it=>String(it.cantidad||'').trim() || it.armado || it.ingreso || it.egreso || it.reingreso || String(it.obs||'').trim()).length;
+  if(conDatos && !confirm(`Se van a sacar los ${quitar.size} ítems del ${VAJ_DESAYUNOS[tipo].toLowerCase()}.
+
+${conDatos} ya tienen cantidad, tildes u observaciones cargadas. ¿Sacarlos igual?`)) return;
+  secciones.forEach(sec=>{ sec.items=(sec.items||[]).filter(it=>!quitar.has(it)); });
+  ev.datos.vsa_desayuno='';
+  renderEventoSheet(ev, comandaSheetActual);
+  guardarEventoActual();
+}
 async function vajSalonGuardarDesayuno(tipo){
   const ev=vajSalonEvento(); if(!ev) return;
-  const secciones=(ev.datos.vsa_secciones||[]).map(s=>({nombre:s.nombre, items:(s.items||[]).map(it=>String(it.nombre||'').trim()).filter(Boolean)}));
+  const secciones=(ev.datos.vsa_secciones||[]).filter(s=>!vsaSecLibre(s.nombre)).map(s=>({nombre:s.nombre, items:(s.items||[]).map(it=>String(it.nombre||'').trim()).filter(Boolean)}));
   const n=secciones.reduce((t,s)=>t+s.items.length,0);
   if(!n){ alert('Esta vajilla está vacía: cargá los ítems primero.'); return; }
   if(!confirm(`¿Guardar los ${n} ítems de este evento como la vajilla de "${VAJ_DESAYUNOS[tipo]}"?\n\nSe guardan solo los nombres (las cantidades se completan en cada evento). Reemplaza el modelo anterior.`)) return;
@@ -11841,7 +11881,7 @@ function vajArmadoFilas(datos, key){
 // Totales pedidos por ítem del maestro: en Vajilla salón (suma de repetidos) y en Armado vajilla.
 function vajTotales(datos, key, tipo){
   const t={};
-  if(tipo==='salon') (Array.isArray(datos[key])?datos[key]:[]).forEach(s=>(s.items||[]).forEach(it=>{ if(it.vid) t[it.vid]=(t[it.vid]||0)+vajCant(it.cantidad); }));
+  if(tipo==='salon') (Array.isArray(datos[key])?datos[key]:[]).forEach(s=>{ if(!vsaSecLibre(s.nombre)) (s.items||[]).forEach(it=>{ if(it.vid) t[it.vid]=(t[it.vid]||0)+vajCant(it.cantidad); }); });
   else vajArmadoFilas(datos, key).forEach(({row,unid})=>{ if(row&&row.vid) t[row.vid]=(t[row.vid]||0)+vajCant(vajArmadoCant(row,unid)); });
   return t;
 }
@@ -11867,6 +11907,8 @@ function vajPreferido(ctx){
   if(s==='cristaleria') return x=>x.tipo==='cristaleria';
   if(s==='cuberteria') return x=>x.tipo==='cuberteria';
   if(s==='barra') return x=>x.area==='barra';
+  if(s==='manteleria y ambientacion') return x=>['manteleria','ambientacion'].includes(x.tipo) || x.area==='ambientacion';
+  if(s==='equipamiento') return x=>['equipamiento','utensilios'].includes(x.tipo);
   if(s==='vajilla') return platos;
   return ()=>true;
 }
@@ -11894,7 +11936,7 @@ function vajElegir(el, tipo, key, a, b){
 function vajElegido(ctx, vid, q){
   if(vid==='__nuevo__'){
     const s=vajSeccionNombre(ctx);
-    vajFormAbrir({material:q, area:s==='barra'?'barra':'salon', tipo:s==='cristaleria'?'cristaleria':s==='cuberteria'?'cuberteria':'vajilla'}, id=>vajAsignar(ctx, id));
+    vajFormAbrir({material:q, area:s==='barra'?'barra':s==='manteleria y ambientacion'?'ambientacion':'salon', tipo:s==='cristaleria'?'cristaleria':s==='cuberteria'?'cuberteria':s==='manteleria y ambientacion'?'manteleria':s==='equipamiento'?'equipamiento':'vajilla'}, id=>vajAsignar(ctx, id));
     return;
   }
   vajAsignar(ctx, vid);
@@ -11923,7 +11965,7 @@ function vajFormAbrir(pre, alGuardar){
       <label>Color<input id="vajf-color" value="${escH(pre.color||'')}" placeholder="Ej: Blanco"></label>
       <label>Tamaño<input id="vajf-tamano" value="${escH(pre.tamano||'')}" placeholder="Ej: 27 cm"></label>
       <label>Stock<input id="vajf-stock" type="number" min="0" value="${escH(pre.stock||'')}" placeholder="Cantidad que hay"></label>
-      <label>Área${sel('vajf-area', VAJ_AREAS, pre.area||'salon')}</label>
+      <input type="hidden" id="vajf-area" value="${escH(pre.area||'salon')}">
       <label>Tipo${sel('vajf-tipo', VAJ_TIPOS, pre.tipo||'vajilla')}</label>
     </div>
     <div class="vaj-form-nombre">Nombre en las fichas: <b id="vajf-nombre">—</b></div>
@@ -11995,7 +12037,7 @@ function vajUsos(){
   const idDe=(vid,n)=>vid&&VAJ_STOCK[vid]?vid:mapa[vajNorm(n)];
   Object.values(DB.comanda&&DB.comanda.eventos||{}).flat().forEach(ev=>{
     const d=ev&&ev.datos||{}, ids=new Set();
-    (Array.isArray(d.vsa_secciones)?d.vsa_secciones:[]).forEach(s=>(s.items||[]).forEach(it=>{ const id=idDe(it.vid, it.nombre); if(id) ids.add(id); }));
+    (Array.isArray(d.vsa_secciones)?d.vsa_secciones:[]).forEach(s=>{ if(!vsaSecLibre(s.nombre)) (s.items||[]).forEach(it=>{ const id=idDe(it.vid, it.nombre); if(id) ids.add(id); }); });
     const a=d.armado_vajilla; if(a&&typeof a==='object'&&!Array.isArray(a)) Object.values(a).forEach(r=>{ const id=r&&idDe(r.vid, r.vajilla); if(id) ids.add(id); });
     ids.forEach(id=>{ u[id]=(u[id]||0)+1; });
   });
@@ -12024,7 +12066,7 @@ async function vajTraerDeFichas(){
     nuevos[k]={material:n, color:'', tamano:'', stock:'', area:vajNorm(sec)==='barra'?'barra':'salon', tipo:tipoDe(sec,n)}; };
   Object.values(DB.comanda&&DB.comanda.eventos||{}).flat().forEach(ev=>{
     const d=ev&&ev.datos||{};
-    (Array.isArray(d.vsa_secciones)?d.vsa_secciones:[]).forEach(s=>(s.items||[]).forEach(it=>sumar(it.nombre, s.nombre)));
+    (Array.isArray(d.vsa_secciones)?d.vsa_secciones:[]).forEach(s=>{ if(!vsaSecLibre(s.nombre)) (s.items||[]).forEach(it=>sumar(it.nombre, s.nombre)); });
     const a=d.armado_vajilla; if(a&&typeof a==='object'&&!Array.isArray(a)) Object.values(a).forEach(r=>sumar(r&&r.vajilla, ''));
   });
   Object.values(VAJ_PRESETS_FIJOS).forEach(p=>(p.secciones||[]).forEach(s=>(s.items||[]).forEach(n=>sumar(n, s.nombre))));
@@ -12048,14 +12090,13 @@ function renderVajStock(){
   if(ft && !ft.options.length) ft.innerHTML='<option value="">Todos los tipos</option>'+Object.entries(VAJ_TIPOS).map(([k,l])=>`<option value="${k}">${escH(l)}</option>`).join('');
   const q=vajNorm((document.getElementById('vaj-search')||{}).value), area=fa?fa.value:'', tipo=ft?ft.value:'';
   const todos=Object.keys(VAJ_STOCK).map(vajPorId).filter(Boolean)
-    .sort((a,b)=>(a.area||'').localeCompare(b.area||'') || (a.tipo||'').localeCompare(b.tipo||'') || a.nombre.localeCompare(b.nombre,'es'));
+    .sort((a,b)=>(a.tipo||'').localeCompare(b.tipo||'') || a.nombre.localeCompare(b.nombre,'es'));
   const lista=todos.filter(x=>(!area||x.area===area) && (!tipo||x.tipo===tipo) && (!q||vajNorm(x.nombre).includes(q)));
   const cnt=document.getElementById('vaj-count'); if(cnt) cnt.textContent=todos.length;
   const usos=vajUsos();
   const sel=(id,campo,obj,v)=>`<select onchange="vajCampo('${id}','${campo}',this.value)">${Object.entries(obj).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${escH(l)}</option>`).join('')}</select>`;
   const inp=(id,campo,v,ph,extra)=>`<input type="text" value="${escH(v||'')}" placeholder="${ph}" oninput="vajCampo('${id}','${campo}',this.value)"${extra||''}>`;
   tbody.innerHTML=lista.map(x=>`<tr>
-    <td>${sel(x._id,'area',VAJ_AREAS,x.area)}</td>
     <td>${sel(x._id,'tipo',VAJ_TIPOS,x.tipo)}</td>
     <td>${inp(x._id,'material',x.material,'Ej: Plato playo porcelana')}</td>
     <td>${inp(x._id,'color',x.color,'Color')}</td>
@@ -12064,7 +12105,7 @@ function renderVajStock(){
     <td>${inp(x._id,'stock',x.stock,'—',' inputmode="numeric" class="vaj-stock-in"')}</td>
     <td class="vaj-usos">${usos[x._id]||''}</td>
     <td><button class="btn btn-danger" style="padding:2px 6px;font-size:11px" title="Borrar del maestro" onclick="vajBorrar('${x._id}')">🗑</button></td>
-  </tr>`).join('') || `<tr><td colspan="9" class="empty">${todos.length?'Sin resultados.':(_vajStockCargado?'Todavía no hay vajilla cargada. Usá "+ Nuevo ítem" o "⤓ Traer nombres de las fichas".':'Cargando…')}</td></tr>`;
+  </tr>`).join('') || `<tr><td colspan="8" class="empty">${todos.length?'Sin resultados.':(_vajStockCargado?'Todavía no hay vajilla cargada. Usá "+ Nuevo ítem" o "⤓ Traer nombres de las fichas".':'Cargando…')}</td></tr>`;
 }
 
 // Drag & drop entre filas de subsecciones — soporta reordenar dentro de la
@@ -14401,6 +14442,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-02', t:'Fichas Técnicas → Vajilla salón: el botón <b>Desayuno buffet</b> (y formal) queda marcado con ✓ cuando está cargado; si lo tocás de nuevo, saca lo que había cargado. Secciones nuevas <b>Mantelería y ambientación</b> y <b>Equipamiento</b>, y el <b>Kit básico</b> que viene cargado en cada evento (alcohol, rollo de papel, repasador, trapo rejilla, detergente y esponja, guantes, servilletas, botiquín, bolsas, papel film y bandejas de mozo; se pueden sacar). Stock vajilla: se sacó la columna Área.'},
   {f:'2026-12-02', t:'Fichas Técnicas: se sacó la solapa <b>Armado vajilla</b> (todo se arma en el menú de la Comanda, al lado de cada plato). En la Comanda, a un renglón <b>sin plato</b> también se le puede poner vajilla del maestro (sale en el PDF y cuenta para el stock). Se sacó el recuadro de dietas especiales: queda el campo de texto.'},
   {f:'2026-12-02', t:'Fichas Técnicas: en la <b>Comanda</b>, el menú ahora tiene las columnas <b>Vajilla</b> y <b>Cantidad</b> al lado de cada plato (lo mismo que Armado vajilla: se elige del maestro, la cantidad sale sola de las Unidades y avisa si no alcanza el stock). Lo que ya estaba cargado aparece solo. También sale en el PDF. La solapa Armado vajilla sigue por ahora con los mismos datos.'},
   {f:'2026-12-02', t:'Módulo nuevo <b>🥡 Daily M</b> (pedidos de viandas): panel con todos los clientes y sus pedidos. «Anotar pedido nuevo»: pegás el mensaje que llega por WhatsApp y el sistema lo ordena solo (cliente, entrega, productos, envío y total). Cada pedido saca su <b>Remito</b> (sin precios, con firma de recibido) y su <b>Comprobante</b> (con precios y total a pagar). Estados Pendiente / Entregado / Pagado y lo que queda por cobrar.'},
