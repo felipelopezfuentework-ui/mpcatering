@@ -11198,13 +11198,49 @@ function dropFilaTabla(event, key, targetIdx){
 // Construye la tabla plana clásica de com_menu (sin secciones) — es exactamente
 // el mismo HTML/funciones que ya existían antes de esta feature, reutilizado
 // tal cual para no alterar el comportamiento de eventos que todavía no usan secciones.
+// ── Vajilla en el menú de la Comanda (02/12/2026, a pedido) ──
+// El armado de vajilla se hace al lado de cada plato. Usa EL MISMO dato que la
+// solapa Armado vajilla (datos.armado_vajilla, por "sección::plato"), así lo
+// ya cargado aparece solo y las dos pantallas muestran lo mismo.
+function comVajPrep(datos){
+  const key='armado_vajilla';
+  if(!datos[key] || typeof datos[key]!=='object' || Array.isArray(datos[key])) datos[key]={};
+  const vMapa=vajMapaNombres();
+  Object.values(datos[key]).forEach(r=>{ if(r&&typeof r==='object'){ vajVincular(r,'vajilla',vMapa); vajArmadoUnirCant(r); } });
+  return vajTotales(datos, key, 'armado');
+}
+function comVajCeldas(datos, vTot, secNombre, secIdx, filaIdx, row){
+  const key='armado_vajilla';
+  const plato=Array.isArray(row)?String(row[0]||'').trim():'';
+  const unid=Array.isArray(row)?String(row[1]==null?'':row[1]).trim():'';
+  const r=(plato && datos[key][(secNombre||'Sin sección')+'::'+plato]) || {};
+  const vx=vajPorId(r.vid);
+  const man=String(r.cantidad_vajilla==null?'':r.cantidad_vajilla).trim(), auto=!man&&!!unid;
+  return `<td style="padding:2px 2px">${vajInputHtml(vx, r.vajilla, 'armado', key, secIdx, filaIdx)}</td>
+    <td style="padding:2px 2px"><input type="number" data-vajcant="1" value="${escH(man||unid)}" placeholder="${escH(unid)}" class="${auto?'vaj-cant-auto':''}"
+      title="Cantidad de vajilla: sale sola de las Unidades (en gris). Si escribís otro número, queda el tuyo; si lo borrás, vuelve a las Unidades."
+      style="width:100%;text-align:center;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
+      oninput="this.classList.toggle('vaj-cant-auto',!this.value.trim());updateArmadoVajillaCampo('${key}',${secIdx},${filaIdx},'cantidad_vajilla',this.value);vajAvisosPintar('${key}','armado')">${vajAvisoHtml(`vaj-av-${key}-${secIdx}-${filaIdx}`, vx, vx?(vTot[vx._id]||0):0)}</td>`;
+}
+// Al cambiar las Unidades, la Cantidad de vajilla automática (en gris) la sigue.
+function comVajUnidCambio(el){
+  const tr=el.closest('tr'), c=tr && tr.querySelector('input[data-vajcant]');
+  if(!c) return;
+  c.placeholder=el.value;
+  if(!c.value.trim() || c.classList.contains('vaj-cant-auto')){ c.value=el.value; c.classList.toggle('vaj-cant-auto', !!el.value.trim()); }
+}
+function comVajColgroup(cols, conVaj){
+  return `<colgroup><col style="width:20px">${cols.map(col=>col==='Menú'?'<col>':`<col style="width:${conVaj?'9%':'15%'}">`).join('')}${conVaj?'<col style="width:24%"><col style="width:9%">':''}<col style="width:30px"><col style="width:30px"></colgroup>`;
+}
 function htmlTablaMenuPlana(c, datos){
   const key = c.key;
   const rows = datos[key]||[];
   const numCols = ['Unidades','Peso (g)','Cantidad'];
-  let h = `<div class="tw" style="overflow-x:auto"><table style="min-width:700px;table-layout:fixed;width:100%">
-    <colgroup><col style="width:20px">${c.cols.map(col=>col==='Menú'?'<col>':`<col style="width:15%">`).join('')}<col style="width:30px"><col style="width:30px"></colgroup>
-    <thead><tr><th></th>${c.cols.map(col=>`<th style="font-size:11px;padding:4px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(col)}</th>`).join('')}<th></th><th></th></tr></thead>
+  const conVaj = key==='com_menu', vTot = conVaj ? comVajPrep(datos) : null;
+  const thV = conVaj ? `<th style="font-size:11px;padding:4px 5px">Vajilla</th><th style="font-size:11px;padding:4px 5px;text-align:center">Cantidad</th>` : '';
+  let h = `<div class="tw" style="overflow-x:auto"><table style="min-width:${conVaj?900:700}px;table-layout:fixed;width:100%">
+    ${comVajColgroup(c.cols, conVaj)}
+    <thead><tr><th></th>${c.cols.map(col=>`<th style="font-size:11px;padding:4px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(col)}</th>`).join('')}${thV}<th></th><th></th></tr></thead>
     <tbody id="tabla_${key}">`;
   rows.forEach((row,ri)=>{
     h += `<tr data-row-idx="${ri}" ondragover="dragOverFilaTabla(event)" ondrop="dropFilaTabla(event,'${key}',${ri})">`;
@@ -11216,8 +11252,9 @@ function htmlTablaMenuPlana(c, datos){
       const bg = empty?'background:rgba(220,53,69,0.09);':'background:transparent;';
       h += `<td style="padding:2px 2px"><input type="${numCols.includes(col)?'number':'text'}" value="${escH(String(v||''))}"
         style="width:100%;${bg}border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
-        oninput="updateEventoTabla('${key}',${ri},${ci},this.value);this.style.background=this.value.trim()?'transparent':'rgba(220,53,69,0.09)'"></td>`;
+        oninput="updateEventoTabla('${key}',${ri},${ci},this.value);this.style.background=this.value.trim()?'transparent':'rgba(220,53,69,0.09)'${conVaj&&ci===1?';comVajUnidCambio(this)':''}"></td>`;
     });
+    if(conVaj) h += comVajCeldas(datos, vTot, '', 0, ri, row);
     h += `<td style="padding:2px"><button class="btn btn-outline" style="padding:2px 5px;font-size:10px" onclick="insertEventoTablaRow('${key}',${ri},${c.cols.length})" title="Insertar fila debajo">+</button></td>`;
     h += `<td style="padding:2px"><button class="btn btn-danger" style="padding:2px 5px;font-size:10px" onclick="removeEventoTablaRow('${key}',${ri})">🗑</button></td>`;
     h += `</tr>`;
@@ -11242,6 +11279,8 @@ function htmlTablaMenuSecciones(c, datos){
   h += `</div>`;
 
   if(key==='com_menu') comFotosCargar(comandaEventoActual);
+  const conVaj = key==='com_menu', vTot = (conVaj && secciones.length) ? comVajPrep(datos) : null;
+  const thV = conVaj ? `<th style="font-size:11px;padding:4px 5px">Vajilla</th><th style="font-size:11px;padding:4px 5px;text-align:center">Cantidad</th>` : '';
   if(!secciones.length){
     h += htmlTablaMenuPlana(c, datos);
     if(key==='com_menu') h += comFotosHtml('__menu__', 'com-fotos-flat');
@@ -11259,14 +11298,14 @@ function htmlTablaMenuSecciones(c, datos){
       <button class="btn btn-outline" style="font-size:11px;white-space:nowrap" onclick="copiarSeccionMenu('${key}',${secIdx},this)" title="Copia el título y los platos uno abajo del otro, para pegar en un chat">⧉ Copiar</button>
       <button class="btn btn-danger" style="font-size:11px;white-space:nowrap" onclick="eliminarSeccionMenu('${key}',${secIdx})" title="Eliminar sección">🗑 Eliminar sección</button>
     </div>`;
-    h += `<div class="tw" style="overflow-x:auto"><table style="min-width:700px;table-layout:fixed;width:100%">
-      <colgroup><col style="width:20px">${c.cols.map(col=>col==='Menú'?'<col>':`<col style="width:15%">`).join('')}<col style="width:30px"><col style="width:30px"></colgroup>
-      <thead><tr><th></th>${c.cols.map(col=>`<th style="font-size:11px;padding:4px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(col)}</th>`).join('')}<th></th><th></th></tr></thead>
+    h += `<div class="tw" style="overflow-x:auto"><table style="min-width:${conVaj?900:700}px;table-layout:fixed;width:100%">
+      ${comVajColgroup(c.cols, conVaj)}
+      <thead><tr><th></th>${c.cols.map(col=>`<th style="font-size:11px;padding:4px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(col)}</th>`).join('')}${thV}<th></th><th></th></tr></thead>
       <tbody>`;
     const filas = sec.filas||[];
     if(!filas.length){
       h += `<tr ondragover="dragOverFilaSeccion(event)" ondrop="dropFilaSeccionEnVacio(event,'${key}',${secIdx})">
-        <td colspan="${c.cols.length+3}" style="text-align:center;color:var(--text3);font-size:11px;font-style:italic;padding:10px">Sin filas — arrastrá una fila acá o usá "+ Agregar fila"</td>
+        <td colspan="${c.cols.length+3+(conVaj?2:0)}" style="text-align:center;color:var(--text3);font-size:11px;font-style:italic;padding:10px">Sin filas — arrastrá una fila acá o usá "+ Agregar fila"</td>
       </tr>`;
     }
     filas.forEach((row,ri)=>{
@@ -11279,8 +11318,9 @@ function htmlTablaMenuSecciones(c, datos){
         const bg = empty?'background:rgba(220,53,69,0.09);':'background:transparent;';
         h += `<td style="padding:2px 2px"><input type="${numCols.includes(col)?'number':'text'}" value="${escH(String(v||''))}"
           style="width:100%;${bg}border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
-          oninput="updateFilaSeccion('${key}',${secIdx},${ri},${ci},this.value);this.style.background=this.value.trim()?'transparent':'rgba(220,53,69,0.09)'"></td>`;
+          oninput="updateFilaSeccion('${key}',${secIdx},${ri},${ci},this.value);this.style.background=this.value.trim()?'transparent':'rgba(220,53,69,0.09)'${conVaj&&ci===1?';comVajUnidCambio(this)':''}"></td>`;
       });
+      if(conVaj) h += comVajCeldas(datos, vTot, sec.nombre, secIdx, ri, row);
       h += `<td style="padding:2px"><button class="btn btn-outline" style="padding:2px 5px;font-size:10px" onclick="insertFilaSeccion('${key}',${secIdx},${ri},${c.cols.length})" title="Insertar fila debajo">+</button></td>`;
       h += `<td style="padding:2px"><button class="btn btn-danger" style="padding:2px 5px;font-size:10px" onclick="removeFilaSeccion('${key}',${secIdx},${ri})">🗑</button></td>`;
       h += `</tr>`;
@@ -12220,6 +12260,13 @@ function buildValueItems(ev, item){
     }
     return list.length ? [{label:item.label, value:list.join(' · ')}] : [];
   }
+  // Menú de la Comanda: suma Vajilla y Cantidad (del armado de vajilla, por "sección::plato").
+  const conVajPdf=item.tipo==='tabla_menu' && item.key==='com_menu';
+  const vajEst=(conVajPdf && ev.datos?.armado_vajilla && typeof ev.datos.armado_vajilla==='object' && !Array.isArray(ev.datos.armado_vajilla)) ? ev.datos.armado_vajilla : {};
+  const conVaj=(row, secNombre)=>{ if(!conVajPdf || !Array.isArray(row)) return row;
+    const p=String(row[0]||'').trim(), r=(p && vajEst[(secNombre||'Sin sección')+'::'+p]) || {};
+    return [row[0], row[1], row[2], (p && r.vajilla) || '', p ? vajArmadoCant(r, row[1]) : '']; };
+  const colsPdf=conVajPdf ? [...(item.cols||[]), 'Vajilla', 'Cantidad'] : (item.cols||[]);
   if(item.tipo==='tabla_menu' && item.secciones){
     const secciones=Array.isArray(ev.datos?.[item.key+'_secciones']) ? ev.datos[item.key+'_secciones'] : [];
     if(secciones.length){
@@ -12228,9 +12275,9 @@ function buildValueItems(ev, item){
         const filasVisibles=(sec.filas||[]).filter(row=>Array.isArray(row) && row.some(cell=>limpiarValorPDF(cell)));
         if(!filasVisibles.length) return; // omitir subsecciones sin filas cargadas
         rows.push({__seccion: sec.nombre || 'Sección'});
-        rows.push(...filasVisibles);
+        rows.push(...filasVisibles.map(r=>conVaj(r, sec.nombre)));
       });
-      return rows.length ? [{label:item.label||'', value:rows, type:item.tipo, cols:item.cols || []}] : [];
+      return rows.length ? [{label:item.label||'', value:rows, type:item.tipo, cols:colsPdf}] : [];
     }
     // Sin secciones cargadas todavía: cae al modo plano de siempre (com_menu).
   }
@@ -12272,6 +12319,7 @@ function buildValueItems(ev, item){
       if(!row) return false;
       return Object.values(row).some(cell=>limpiarValorPDF(cell));
     });
+    if(conVajPdf) return visibleRows.length ? [{label:item.label||'', value:visibleRows.map(r=>conVaj(r, '')), type:item.tipo, cols:colsPdf}] : [];
     return visibleRows.length ? [{label:item.label||'', value:visibleRows, type:item.tipo, cols:item.cols || []}] : [];
   }
   return [];
@@ -12484,7 +12532,10 @@ function renderTableBlock(doc, c, rows, x, y, contentWidth, ps){
   const cols=c.cols||[];
   const tableWidth=contentWidth;
   let colWidths;
-  if(c.tipo==='tabla_menu' && cols.length>1){
+  if(c.tipo==='tabla_menu' && cols.length===5 && cols[3]==='Vajilla'){
+    // Menú · Unidades · Peso · Vajilla · Cantidad
+    colWidths=[0.33,0.13,0.12,0.29,0.13].map(f=>tableWidth*f);
+  } else if(c.tipo==='tabla_menu' && cols.length>1){
     const menuW=tableWidth*0.6;
     const restW=(tableWidth-menuW)/(cols.length-1);
     colWidths=cols.map((_,idx)=> idx===0 ? menuW : restW);
@@ -14335,6 +14386,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-02', t:'Fichas Técnicas: en la <b>Comanda</b>, el menú ahora tiene las columnas <b>Vajilla</b> y <b>Cantidad</b> al lado de cada plato (lo mismo que Armado vajilla: se elige del maestro, la cantidad sale sola de las Unidades y avisa si no alcanza el stock). Lo que ya estaba cargado aparece solo. También sale en el PDF. La solapa Armado vajilla sigue por ahora con los mismos datos.'},
   {f:'2026-12-02', t:'Módulo nuevo <b>🥡 Daily M</b> (pedidos de viandas): panel con todos los clientes y sus pedidos. «Anotar pedido nuevo»: pegás el mensaje que llega por WhatsApp y el sistema lo ordena solo (cliente, entrega, productos, envío y total). Cada pedido saca su <b>Remito</b> (sin precios, con firma de recibido) y su <b>Comprobante</b> (con precios y total a pagar). Estados Pendiente / Entregado / Pagado y lo que queda por cobrar.'},
   {f:'2026-12-02', t:'Sincronización: la pantalla ya no puede quedar sin mostrar los cambios de los demás (si llegaban mientras escribías, ahora aparecen al salir del campo). La lista de bebidas de las fichas ya no se pisa entre compus ni se llena de pedazos de palabras.'},
   {f:'2026-12-02', t:'Entrar con Google: se arregló una falla que, al entrar de cero (después de Salir o de 14 días), cerraba la sesión por atrás: no aparecían Presupuestos ni Cotización, no cargaban los datos y no se guardaba nada. Si la sesión se cierra con el sistema abierto, ahora vuelve a la pantalla de entrar con un aviso.'},
