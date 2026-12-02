@@ -7646,10 +7646,19 @@ function refrescarVistaActual(){
       if(name==='comanda_periodos'){ refrescarVistaComandaTrasSync(); }
       else{
         ({insumos:renderInsumos,subproductos:renderSubproductos,platos:renderPlatos,
-          cotizaciones:renderCotizLista,costeo:cotizActualizarNumeros,proveedores:renderProveedores,
+          cotizaciones:renderCotizLista,costeo:()=>{ if(_cotizRedibujar){ _cotizRedibujar=false; renderCotizEditor(); } else cotizActualizarNumeros(); },proveedores:renderProveedores,
           comanda_clientes:renderClientes,comanda_vajilla:renderVajStock,comanda_calendario:renderComandaCalendario,stock:renderStockActual,
           stock_historial:renderStockHistorial,
           presupuestos:renderPresupuestos,prod_eventos:renderProdEventos,novedades:renderNovedades,pedidos:renderPedidos,chat:chatRefrescar,dailym:renderDailyM})[name]?.();
+      }
+      // La ficha del evento abierta se actualiza desde cualquier pestaña (antes,
+      // abierta desde el Calendario, no mostraba los cambios de los demás).
+      if(name!=='comanda_periodos'){
+        const mEv=document.getElementById('modal-evento-detalle');
+        if(mEv && mEv.classList.contains('open') && comandaEventoActual){
+          const ev=DB.comanda?.eventos?.[comandaPeriodoActual]?.find(e=>e.id===comandaEventoActual);
+          if(ev) renderEventoSheet(ev, comandaSheetActual);
+        }
       }
     }
   }catch(err){
@@ -7778,6 +7787,7 @@ function iniciarListenersComanda(){
   }, (err)=>mpSyncFallo('comanda_periodos', err));
   _unsubComandaEventos=FB_COL_EVENTOS.onSnapshot({includeMetadataChanges:true}, mpSnap('eventos',(snap)=>{
     const porPeriodo={};
+    let huboCambio=!_comandaEventosCargados;
     const ant=new Map();
     Object.keys(DB.comanda.eventos||{}).forEach(pid=>(DB.comanda.eventos[pid]||[]).forEach(e=>ant.set(e.id,{ev:e,pId:pid})));
     snap.docs.forEach(d=>{
@@ -7794,14 +7804,16 @@ function iniciarListenersComanda(){
             ev.nombre=st.nombre; ev.presupuesto_id=st.presupuesto_id||null; ev.datos=reconvertirArraysAnidados(st.datos||{}); }
         }
       }
+      if(baseAnt!==JSON.stringify(srv) || !prev) huboCambio=true;
       mpBaseSet(key, srv);
       _novBase['ev:'+d.id]=JSON.stringify({nombre:ev.nombre, datos:ev.datos});
       (porPeriodo[data.periodo_id]=porPeriodo[data.periodo_id]||[]).push(ev);
     });
+    if(ant.size!==snap.docs.length) huboCambio=true;
     DB.comanda.eventos=porPeriodo;
     _comandaEventosCargados=true;
     prodCompletarMenus();
-    refrescarVistaSiCorresponde();
+    if(huboCambio) refrescarVistaSiCorresponde();
   }), (err)=>mpSyncFallo('comanda_eventos', err));
   _unsubComandaClientes=FB_COL_CLIENTES.onSnapshot((snap)=>{
     DB.maestro_clientes=snap.docs.map(d=>({cliente_id:d.id,...d.data()}));
@@ -8176,11 +8188,51 @@ function guardarProveedor(id){
 // Varios cambios seguidos (al abrir llegan ~15 colecciones casi juntas) se
 // dibujan una sola vez.
 let _refrescoTimer=null;
+// ── Tiempo real (tipo Google Sheets, 02/12/2026) ──
+// Antes, si uno tenía el cursor en cualquier campo, su pantalla no mostraba
+// los cambios de los demás hasta salir del campo. Ahora se redibuja igual y
+// se devuelve el cursor (y lo que se estaba escribiendo) al mismo campo.
+// Se identifica el campo por su "firma" (atributos); si no es único, o tiene
+// texto sin confirmar que solo se guarda al salir (sin oninput), se espera
+// como antes.
+const _mpValorAlEnfocar=new WeakMap();
+document.addEventListener('focusin', e=>{ const t=e.target; if(t && 'value' in t) _mpValorAlEnfocar.set(t, t.value); }, true);
+function mpFirmaCampo(el){
+  return [el.tagName, el.id, el.type, ...['data-key','name','oninput','onchange','onblur','onkeydown','placeholder','data-i','data-k'].map(a=>el.getAttribute(a)||'')].join('|');
+}
+function mpCamposConFirma(tag, firma){ return [...document.querySelectorAll(tag)].filter(x=>mpFirmaCampo(x)===firma); }
+function mpRedibujarConFoco(){
+  const a=document.activeElement;
+  if(!a || a===document.body || a.isContentEditable || !('value' in a)) return false;
+  if(typeof ddPanel!=='undefined' && ddPanel && ddPanel.classList.contains('show')) return false; // lista desplegable abierta
+  if(a.closest('#modal-presupuesto,#ped-modal,#chat-app,.dm-modal')) return false;
+  const tag=a.tagName, firma=mpFirmaCampo(a);
+  if(mpCamposConFirma(tag, firma).length!==1) return false;
+  const val=a.value, alEnfocar=_mpValorAlEnfocar.has(a)?_mpValorAlEnfocar.get(a):val;
+  if(val!==alEnfocar && !a.getAttribute('oninput')) return false; // lo escrito solo se guarda al salir: no arriesgar
+  let s0=null, s1=null; try{ s0=a.selectionStart; s1=a.selectionEnd; }catch(e){}
+  const scrolls=[]; for(let q=a.parentElement; q && q!==document.body; q=q.parentElement) scrolls.push([q.scrollTop, q.scrollLeft]);
+  const wx=window.scrollX, wy=window.scrollY;
+  refrescarVistaActual();
+  if(document.contains(a)) return true; // ese campo no se volvió a dibujar
+  const n=mpCamposConFirma(tag, firma)[0];
+  if(!n) return true;
+  _mpValorAlEnfocar.set(n, alEnfocar);
+  if(n.value!==val) n.value=val;
+  let i=0; for(let q=n.parentElement; q && q!==document.body && i<scrolls.length; q=q.parentElement, i++){
+    if(scrolls[i][0] && q.scrollTop!==scrolls[i][0]) q.scrollTop=scrolls[i][0];
+    if(scrolls[i][1] && q.scrollLeft!==scrolls[i][1]) q.scrollLeft=scrolls[i][1]; }
+  try{ n.focus({preventScroll:true}); if(s0!=null && n.setSelectionRange) n.setSelectionRange(s0, s1); }catch(e){}
+  _mpValorAlEnfocar.set(n, alEnfocar);
+  if(window.scrollX!==wx || window.scrollY!==wy) window.scrollTo(wx, wy);
+  return true;
+}
 function refrescarVistaSiCorresponde(){
   if(_refrescoTimer) return;
   _refrescoTimer=setTimeout(()=>{ _refrescoTimer=null;
     if(!perfilActivo) return;
     if(!_mpCampoConFoco()){ _refrescoPendiente=false; refrescarVistaActual(); }
+    else if(mpRedibujarConFoco()) _refrescoPendiente=false; // tiempo real: se ve lo de los demás sin perder el cursor
     else _refrescoPendiente=true; // se dibuja al salir del campo (focusout)
   }, 80);
 }
@@ -8194,7 +8246,7 @@ let _guardadoAutoTimer=null;
 // el autoguardado genérico tiene que enrutarlos a guardarEventoActual() en
 // vez de a sbSave(), o quedarían editados en memoria pero sin persistir
 // nunca. El resto de los módulos sigue exactamente igual que antes.
-function programarGuardadoAutomatico(el){
+function programarGuardadoAutomatico(el, ms){
   if(el && el.closest && el.closest('#tab-costeo,#tab-cotizaciones,#tab-prod_eventos,#mp-menu,#ped-modal,#tab-pedidos,#tab-comanda_vajilla,.vaj-form')) return; // Cotización guarda por su cuenta
   if(!_guardadoEventoPend) clearTimeout(_guardadoAutoTimer);
   const esCampoDeEvento = el && el.closest && el.closest('#modal-evento-detalle');
@@ -8207,8 +8259,15 @@ function programarGuardadoAutomatico(el){
   // (Si había un guardado de la ficha esperando, no se cancela por tocar otra cosa.)
   if(!esCampoDeEvento){ if(!_guardadoEventoPend) _guardadoAutoTimer=setTimeout(()=>{ _hayUnsaved=false; }, 400); return; }
   _guardadoEventoPend=true;
-  _guardadoAutoTimer=setTimeout(()=>{ _guardadoEventoPend=false; guardarEventoActual(); }, 400);
+  _guardadoAutoTimer=setTimeout(()=>{ _guardadoEventoPend=false; guardarEventoActual(); }, ms||400);
 }
+// Ficha del evento: al dejar de tipear un segundo se guarda, así el otro lo ve
+// enseguida (como Google Sheets) sin esperar a que se salga del campo.
+document.addEventListener('input', (e)=>{
+  const t=e.target;
+  if(!perfilActivo || !esCampoEditable(t) || !t.closest || !t.closest('#modal-evento-detalle')) return;
+  programarGuardadoAutomatico(t, 1000);
+}, true);
 
 // 'change' cubre selects/checkboxes/radios, que a veces confirman el valor
 // sin perder el foco inmediatamente después.
@@ -12512,6 +12571,7 @@ function exportarEventoPDFById(periodoId, eventoId){
 // ══════════════════════════════════════════════════════════════════
 const FB_COL_COTIZ=fbDb.collection('cotizaciones');
 let COTIZACIONES=[];
+let _cotizRedibujar=false; // llegó un cambio de otro en la cotización abierta
 let _cotizEdit=null;            // cotización abierta en el Cotizador (copia de trabajo)
 let _cotizFiltro='pendientes';  // pendientes | cotizados | todos
 let _cotizGuardarTimer=null;
@@ -12523,6 +12583,18 @@ function iniciarListenersCotizaciones(){
     COTIZACIONES=snap.docs.map(d=>({...d.data(), _id:Number(d.id)}));
     // Base del guardado por campos (la abierta la toma al abrirse y al guardar).
     snap.docs.forEach(d=>{ if(!(_cotizEdit && String(_cotizEdit._id)===d.id)) mpBaseSet('cot:'+Number(d.id), d.data()); });
+    // La abierta: lo de los demás se suma a lo que se está editando acá (sin perder lo propio).
+    if(_cotizEdit){
+      const id=_cotizEdit._id, d=snap.docs.find(x=>x.id===String(id)), key='cot:'+id, b=_mpBase.get(key);
+      if(d && b!=null){ const srv=d.data();
+        if(mpDiffCampos(JSON.parse(b), srv).length){
+          const {_id, ...loc}=_cotizEdit;
+          const pend=mpDiffCampos(JSON.parse(b), loc);
+          _cotizEdit={...mpAplicarCampos(mpCopia(srv), pend), _id:id};
+          mpBaseSet(key, srv);
+          _cotizRedibujar=true;
+        } }
+    }
     COTIZACIONES.forEach(x=>{ _novBase['cot:'+x._id]=JSON.stringify(x); });
     refrescarVistaSiCorresponde();
   }, (err)=>mpSyncFallo('cotizaciones', err));
@@ -14560,10 +14632,17 @@ function iniciarListenerProducciones(){
     const m={};
     snap.docs.forEach(d=>{ if(d.id==='__alias') PROD_ALIAS=(d.data().m)||{}; else m[d.id]=d.data(); });
     PRODUCCIONES=m;
-    // Base del guardado por campos (la abierta con algo sin guardar conserva la suya).
-    Object.keys(m).forEach(id=>{ if(!(id===_prodAbierto && _prodGuardarTimer)) mpBaseSet('prod:'+id, m[id]); });
-    // Si el evento abierto cambió desde otra compu (y acá no hay nada sin guardar), se toma lo nuevo.
-    if(_prodAbierto && !_prodGuardarTimer && m[_prodAbierto]) _prodEdit=JSON.parse(JSON.stringify(m[_prodAbierto]));
+    // Si el evento abierto cambió desde otra compu, se toma lo nuevo y se le
+    // suma lo que se está editando acá y todavía no se guardó.
+    if(_prodAbierto && _prodEdit && m[_prodAbierto]){
+      const b=_mpBase.get('prod:'+_prodAbierto);
+      if(b==null){ if(!_prodGuardarTimer) _prodEdit=mpCopia(m[_prodAbierto]); }
+      else if(mpDiffCampos(JSON.parse(b), m[_prodAbierto]).length){
+        const pend=mpDiffCampos(JSON.parse(b), _prodEdit);
+        _prodEdit=mpAplicarCampos(mpCopia(m[_prodAbierto]), pend);
+      }
+    }
+    Object.keys(m).forEach(id=>mpBaseSet('prod:'+id, m[id]));
     refrescarVistaSiCorresponde();
   }, err=>mpSyncFallo('producciones', err));
 }
