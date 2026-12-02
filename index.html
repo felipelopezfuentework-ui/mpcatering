@@ -7025,7 +7025,11 @@ try{ fbDb.settings({cacheSizeBytes:300*1024*1024, merge:true}); }catch(e){ conso
 // dependen de ella: si esa queda dormida en segundo plano, las otras se quedan
 // con datos viejos sin enterarse (pasó en 11/2026: módulos a medias, "como en
 // otro sistema"). Las pestañas extra funcionan igual, bajando de internet.
-fbDb.enablePersistence().catch(e=>console.warn('Sin copia local de la base (otra pestaña la usa):', e&&e.code));
+// _mpConCopiaLocal: esta pestaña tiene la copia local (lo que falta subir queda
+// guardado en la compu aunque se recargue). Las demás pestañas no: si recargan
+// con algo sin subir, se pierde (ver mpTerminarDeGuardar).
+let _mpConCopiaLocal=false;
+fbDb.enablePersistence().then(()=>{ _mpConCopiaLocal=true; }).catch(e=>console.warn('Sin copia local de la base (otra pestaña la usa):', e&&e.code));
 // Antes se copiaba toda la base (con las fotos de los presupuestos) a
 // localStorage en cada cambio: frenaba mucho y ya no se usa.
 try{ localStorage.removeItem('foodcost_mp_v3'); }catch(e){}
@@ -7359,13 +7363,42 @@ function mpPuedeRecargarSola(){
   let ult=0; try{ ult=Number(sessionStorage.getItem('mp_recarga_sola')||0); }catch(e){}
   return Date.now()-ult>MP_RECARGA_SOLA_MIN*60000;
 }
-function mpRecargarSola(){
+// Antes de recargar: larga los guardados que estaban esperando (ficha del
+// evento, cotización, producción) y espera a que la base los confirme.
+// true = no queda nada sin subir (o queda en la copia local y se sube solo).
+let _guardadoEventoPend=false;
+async function mpTerminarDeGuardar(ms){
+  try{
+    if(_guardadoEventoPend){ clearTimeout(_guardadoAutoTimer); _guardadoEventoPend=false; guardarEventoActual(); }
+    if(_cotizGuardarTimer) cotizGuardarYa();
+    if(_prodGuardarTimer) prodGuardarYa();
+  }catch(e){ console.warn('mpTerminarDeGuardar', e); }
+  let listo=false;
+  await Promise.race([
+    fbDb.waitForPendingWrites().then(()=>{ listo=true; }).catch(()=>{}),
+    new Promise(r=>setTimeout(r, ms||10000))
+  ]);
+  return listo || _mpConCopiaLocal;
+}
+// Recarga solo después de guardar todo; si hay algo que no llegó a la base y
+// se perdería, pregunta (a mano) o no recarga (sola).
+async function mpRecargarGuardando(aMano){
+  const listo=await mpTerminarDeGuardar(aMano?8000:10000);
+  if(!listo){
+    if(!aMano) return false;
+    if(!confirm('Hay cambios que todavía no llegaron a la base (¿se cortó internet?).\nSi recargás ahora se pueden perder.\n\n¿Recargar igual?')) return false;
+  }
+  location.replace(location.pathname+'?v='+Date.now()+location.hash);
+  return true;
+}
+async function mpRecargarSola(){
   try{ sessionStorage.setItem('mp_recarga_sola', String(Date.now())); }catch(e){}
   let ov=document.getElementById('mp-sync-caido');
   if(!ov){ ov=document.createElement('div'); ov.id='mp-sync-caido'; document.body.appendChild(ov); }
   ov.dataset.tipo='recargando'; ov.className='mp-sync-suave';
   ov.innerHTML='<div class="mpv-pill"><span class="mpv-giro">⟳</span> Poniendo al día los datos…</div>';
-  setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()+location.hash), 700);
+  await new Promise(r=>setTimeout(r,700));
+  if(!(await mpRecargarGuardando(false))){ ov.remove(); mpSyncCartel('poner-al-dia'); }
 }
 function mpIndicadorPoniendoAlDia(si){
   const el=document.getElementById('autosave-indicator'); if(!el) return;
@@ -7403,7 +7436,7 @@ function mpSyncCartel(tipo, origen, err){
     ${T[3]?'<button type="button" class="btn btn-primary mpv-btn">⟳ Poner al día</button>':'<div class="mpv-espera">Esperando conexión…</div>'}
     ${det?`<div class="mpv-det">${escH(det)}</div>`:''}</div>`;
   const b=ov.querySelector('.mpv-btn');
-  if(b) b.onclick=()=>{ b.disabled=true; b.textContent='Poniendo al día…'; location.replace(location.pathname+'?v='+Date.now()+location.hash); };
+  if(b) b.onclick=async()=>{ b.disabled=true; b.textContent='Guardando y poniendo al día…'; if(!(await mpRecargarGuardando(true))){ b.disabled=false; b.textContent='⟳ Poner al día'; } };
 }
 
 // Actualiza el indicador "☁ Sincronizado" (usado tanto al guardar localmente como al recibir cambios remotos)
@@ -8058,7 +8091,7 @@ let _guardadoAutoTimer=null;
 // nunca. El resto de los módulos sigue exactamente igual que antes.
 function programarGuardadoAutomatico(el){
   if(el && el.closest && el.closest('#tab-costeo,#tab-cotizaciones,#tab-prod_eventos,#mp-menu,#ped-modal,#tab-pedidos,#tab-comanda_vajilla,.vaj-form')) return; // Cotización guarda por su cuenta
-  clearTimeout(_guardadoAutoTimer);
+  if(!_guardadoEventoPend) clearTimeout(_guardadoAutoTimer);
   const esCampoDeEvento = el && el.closest && el.closest('#modal-evento-detalle');
   // Fuera de la ficha del evento no hay nada que guardar acá: cada módulo
   // guarda lo suyo, y el documento único (solo la lista de bebidas) se guarda
@@ -8066,8 +8099,10 @@ function programarGuardadoAutomatico(el){
   // documento con la copia de esta compu (podía pisar bebidas de otro y
   // gastaba cupo).
   // (El aviso al cerrar, _hayUnsaved, se apagaba con ese guardado: se apaga igual.)
-  if(!esCampoDeEvento){ _guardadoAutoTimer=setTimeout(()=>{ _hayUnsaved=false; }, 400); return; }
-  _guardadoAutoTimer=setTimeout(()=>guardarEventoActual(), 400);
+  // (Si había un guardado de la ficha esperando, no se cancela por tocar otra cosa.)
+  if(!esCampoDeEvento){ if(!_guardadoEventoPend) _guardadoAutoTimer=setTimeout(()=>{ _hayUnsaved=false; }, 400); return; }
+  _guardadoEventoPend=true;
+  _guardadoAutoTimer=setTimeout(()=>{ _guardadoEventoPend=false; guardarEventoActual(); }, 400);
 }
 
 // 'change' cubre selects/checkboxes/radios, que a veces confirman el valor
@@ -8247,7 +8282,7 @@ function importarJSON(e){
 // ✕ o clickeando afuera- podía cerrar antes de que ese guardado pendiente
 // llegara a dispararse. cerrarModalEvento() lo fuerza antes de cerrar.
 function cerrarModalEvento(){
-  clearTimeout(_guardadoAutoTimer);
+  clearTimeout(_guardadoAutoTimer); _guardadoEventoPend=false;
   const pId=comandaPeriodoActual, eId=comandaEventoActual;
   cerrarModal('modal-evento-detalle');
   guardarEventoActual(pId, eId);
@@ -17987,7 +18022,7 @@ const MP_VERSION='__MP_VERSION__';
     btn.disabled=true; btn.textContent='Actualizando…';
     try{ sessionStorage.setItem('mp_ver_intento',JSON.stringify({v,n:intentos(v)+1})); }catch(e){}
     try{ await fetch(location.pathname,{cache:'reload'}); }catch(e){}
-    location.replace(location.pathname+'?v='+Date.now()+location.hash);
+    if(!(await mpRecargarGuardando(true))){ btn.disabled=false; btn.textContent='⟳ Actualizar'; }
   };
   const mostrar=v=>{
     if(mostrando||Date.now()<posponerHasta) return;
