@@ -1771,7 +1771,7 @@ body.mp-chat-on .tabs,body.mp-chat-on #ped-flotante{display:none!important}
       <div id="cli-historial"></div>
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
-      <button class="btn btn-outline" onclick="cerrarModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-outline" onclick="cerrarModalCliente()">Cerrar</button>
       <button class="btn btn-primary" onclick="guardarCliente()">✓ Guardar cliente</button>
     </div>
   </div>
@@ -1975,7 +1975,7 @@ body.mp-chat-on .tabs,body.mp-chat-on #ped-flotante{display:none!important}
       </div>
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;border-top:1px solid var(--border);padding-top:16px">
-      <button class="btn btn-outline" onclick="cerrarModal('modal-sub')">Cancelar</button>
+      <button class="btn btn-outline" onclick="cerrarModalSub()">Cerrar</button>
       <button class="btn btn-primary" onclick="guardarSub()">💾 Guardar subproducto</button>
     </div>
   </div>
@@ -2083,7 +2083,7 @@ body.mp-chat-on .tabs,body.mp-chat-on #ped-flotante{display:none!important}
       </div>
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;border-top:1px solid var(--border);padding-top:16px">
-      <button class="btn btn-outline" onclick="cerrarModal('modal-plato')">Cancelar</button>
+      <button class="btn btn-outline" onclick="cerrarModalPlato()">Cerrar</button>
       <button class="btn btn-primary" onclick="guardarPlato()">💾 Guardar plato</button>
     </div>
   </div>
@@ -2363,7 +2363,7 @@ body.mp-chat-on .tabs,body.mp-chat-on #ped-flotante{display:none!important}
     </div>
 
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;background:var(--surface);padding-top:10px;border-top:1px solid var(--border)">
-      <button class="btn btn-outline" onclick="cancelarModalPresupuesto()">Cancelar</button>
+      <button class="btn btn-outline" onclick="document.getElementById('presu-edit-id').value?cerrarModalPresupuesto():cancelarModalPresupuesto()">Cerrar</button>
       <button class="btn btn-primary" onclick="guardarPresupuestoDesdeModal(this)">✓ Guardar presupuesto</button>
       <button class="btn btn-outline" onclick="generarPresupuestoPDF(null,'ver')">👁 Ver PDF</button>
       <button class="btn btn-outline" style="color:var(--red);border-color:rgba(192,57,43,.4)" onclick="generarPresupuestoPDF(null,'descargar')">⬇ Descargar PDF</button>
@@ -5802,7 +5802,7 @@ function guardarSub(){
   }
   _guardarSubReal(nombre);
 }
-function _guardarSubReal(nombre){
+function _guardarSubReal(nombre, auto){
   const _novAntes=novRecetaSnap('sub', editSubOld||null);
   DB.subproductos=DB.subproductos.filter(x=>x.subproducto!==nombre&&x.subproducto!==editSubOld);
   subItems.filter(x=>x.comp).forEach(item=>{
@@ -5845,13 +5845,14 @@ function _guardarSubReal(nombre){
   if(!DB.procedimientos)DB.procedimientos={};
   if(editSubOld&&editSubOld!==nombre)delete DB.procedimientos[editSubOld];
   DB.procedimientos[nombre]=leerProcList('sub');
-  ddClose();cerrarModal('modal-sub');renderSubproductos();renderMaestros();renderMaestros();
+  if(!auto){ ddClose();cerrarModal('modal-sub');renderSubproductos();renderMaestros();renderMaestros(); }
   const seRenombroSub=editSubOld&&editSubOld!==nombre;
   if(seRenombroSub) eliminarSubproductoDoc(editSubOld);
   novRecetaGuardada('sub', _novAntes, nombre);
   guardarSubproductoDoc(nombre, (!seRenombroSub && editSubOld)?_recBaseAbierta:null);
+  _recBaseAbierta=_mpBase.get('sub:'+nombre)||null; // lo recién guardado
   guardarMaestroSubs();
-  cotizTrasGuardarReceta(nombre);
+  if(!auto) cotizTrasGuardarReceta(nombre);
 }
 
 // ── Menú desplegable compartido ──────────────────────────────────────────
@@ -6177,7 +6178,7 @@ function guardarPlato(){
   }
   _guardarPlatoReal(nombre);
 }
-function _guardarPlatoReal(nombre){
+function _guardarPlatoReal(nombre, auto){
   const _novAntes=novRecetaSnap('plato', editPlatoOld||null);
   DB.recetas_platos=DB.recetas_platos.filter(x=>x.plato!==nombre&&x.plato!==editPlatoOld);
   platoItems.filter(x=>x.comp).forEach(item=>{
@@ -6224,13 +6225,14 @@ function _guardarPlatoReal(nombre){
   if(!DB.procedimientos)DB.procedimientos={};
   if(editPlatoOld&&editPlatoOld!==nombre)delete DB.procedimientos[editPlatoOld];
   DB.procedimientos[nombre]=leerProcList('plato');
-  ddClose();cerrarModal('modal-plato');renderPlatos();renderMaestros();renderMaestros();
+  if(!auto){ ddClose();cerrarModal('modal-plato');renderPlatos();renderMaestros();renderMaestros(); }
   const seRenombroPlato=editPlatoOld&&editPlatoOld!==nombre;
   if(seRenombroPlato) eliminarPlatoDoc(editPlatoOld);
   novRecetaGuardada('plato', _novAntes, nombre);
   guardarPlatoDoc(nombre, (!seRenombroPlato && editPlatoOld)?_recBaseAbierta:null);
+  _recBaseAbierta=_mpBase.get('plato:'+nombre)||null; // lo recién guardado
   guardarMaestroPlatos();
-  cotizTrasGuardarReceta(nombre);
+  if(!auto) cotizTrasGuardarReceta(nombre);
 }
 
 function renderPlatos(){
@@ -8201,24 +8203,33 @@ function mpFirmaCampo(el){
   return [el.tagName, el.id, el.type, ...['data-key','name','oninput','onchange','onblur','onkeydown','placeholder','data-i','data-k'].map(a=>el.getAttribute(a)||'')].join('|');
 }
 function mpCamposConFirma(tag, firma){ return [...document.querySelectorAll(tag)].filter(x=>mpFirmaCampo(x)===firma); }
-function mpRedibujarConFoco(){
+function mpRedibujarConFoco(){ return mpConFoco(refrescarVistaActual); }
+// Corre fn (que redibuja) conservando el campo donde está el cursor.
+// enVentana: lo usan las ventanas en vivo (MP_VV): ahí lo propio ya está
+// guardado, así que se muestra lo que vino de la base (no se repone lo viejo).
+// false = no se pudo (se reintenta al salir del campo).
+function mpConFoco(fn, enVentana){
   const a=document.activeElement;
-  if(!a || a===document.body || a.isContentEditable || !('value' in a)) return false;
+  if(!a || a===document.body || !esCampoEditable(a)){ fn(); return true; }
+  if(a.isContentEditable || !('value' in a)) return false;
   if(typeof ddPanel!=='undefined' && ddPanel && ddPanel.classList.contains('show')) return false; // lista desplegable abierta
-  if(a.closest('#modal-presupuesto,#ped-modal,#chat-app,.dm-modal')) return false;
+  if(a.closest(enVentana?'#ped-modal,#chat-app':'#modal-presupuesto,#ped-modal,#chat-app,.dm-modal')) return false;
   const tag=a.tagName, firma=mpFirmaCampo(a);
   if(mpCamposConFirma(tag, firma).length!==1) return false;
   const val=a.value, alEnfocar=_mpValorAlEnfocar.has(a)?_mpValorAlEnfocar.get(a):val;
-  if(val!==alEnfocar && !a.getAttribute('oninput')) return false; // lo escrito solo se guarda al salir: no arriesgar
+  if(!enVentana && val!==alEnfocar && !a.getAttribute('oninput')) return false; // lo escrito solo se guarda al salir: no arriesgar (en las ventanas en vivo ya está guardado)
   let s0=null, s1=null; try{ s0=a.selectionStart; s1=a.selectionEnd; }catch(e){}
   const scrolls=[]; for(let q=a.parentElement; q && q!==document.body; q=q.parentElement) scrolls.push([q.scrollTop, q.scrollLeft]);
   const wx=window.scrollX, wy=window.scrollY;
-  refrescarVistaActual();
-  if(document.contains(a)) return true; // ese campo no se volvió a dibujar
+  fn();
+  if(document.contains(a)){ // mismo campo (no se volvió a dibujar): solo se cuida el cursor
+    try{ if(document.activeElement!==a) a.focus({preventScroll:true}); if(s0!=null && a.value===val && a.selectionStart!==s0) a.setSelectionRange(s0, s1); }catch(e){}
+    return true;
+  }
   const n=mpCamposConFirma(tag, firma)[0];
   if(!n) return true;
   _mpValorAlEnfocar.set(n, alEnfocar);
-  if(n.value!==val) n.value=val;
+  if(!enVentana && n.value!==val) n.value=val;
   let i=0; for(let q=n.parentElement; q && q!==document.body && i<scrolls.length; q=q.parentElement, i++){
     if(scrolls[i][0] && q.scrollTop!==scrolls[i][0]) q.scrollTop=scrolls[i][0];
     if(scrolls[i][1] && q.scrollLeft!==scrolls[i][1]) q.scrollLeft=scrolls[i][1]; }
@@ -8227,10 +8238,91 @@ function mpRedibujarConFoco(){
   if(window.scrollX!==wx || window.scrollY!==wy) window.scrollTo(wx, wy);
   return true;
 }
+// ── Ventanas que se guardan solas y muestran en vivo lo de los demás (02/12/2026) ──
+// Presupuesto, receta (sub/plato), cliente del maestro y Daily M (pedido y
+// cliente), cuando son de algo ya guardado. Al tocar algo adentro (tipear,
+// elegir, apretar un botón) se guarda 1,2 s después (solo lo cambiado:
+// mpGuardarCampos). Si otro cambia ese mismo registro: primero se guarda lo
+// propio y, cuando vuelve de la base, se vuelve a cargar la ventana con todo
+// junto, sin sacar el cursor (mpConFoco). Los nuevos se guardan la primera
+// vez con su botón Guardar.
+const MP_VV={
+  presu:{ sel:'#modal-presupuesto',
+    abierta:()=>!!(document.getElementById('modal-presupuesto')?.classList.contains('open') && document.getElementById('presu-edit-id').value && _presuEdit),
+    guardar:async()=>{ if(!presuHayCambiosSinGuardar()) return true; return !!(await presuGuardarDesdeModal({cerrar:false, auto:true})); },
+    cambioRemoto:()=>{ const id=Number(document.getElementById('presu-edit-id').value); const p=(DB.presupuestos||[]).find(x=>x._id===id);
+      return !!(p && _presuBaseAbierta && mpDiffCampos(JSON.parse(_presuBaseAbierta), JSON.parse(mpBaseDe(p))).length); },
+    recargar:()=>{ const sc=document.querySelector('#modal-presupuesto .modal'), t=sc?sc.scrollTop:0;
+      abrirModalPresupuesto(Number(document.getElementById('presu-edit-id').value)); if(sc) sc.scrollTop=t; } },
+  sub:{ sel:'#modal-sub',
+    abierta:()=>!!(document.getElementById('modal-sub')?.classList.contains('open') && editSubOld),
+    guardar:()=>recAutoGuardar('sub'),
+    cambioRemoto:()=>{ const b=_mpBase.get('sub:'+editSubOld); return !!(b && _recBaseAbierta && mpDiffCampos(JSON.parse(_recBaseAbierta), JSON.parse(b)).length); },
+    recargar:()=>{ const sc=document.querySelector('#modal-sub .modal'), t=sc?sc.scrollTop:0; abrirModalSub(editSubOld); if(sc) sc.scrollTop=t; } },
+  plato:{ sel:'#modal-plato',
+    abierta:()=>!!(document.getElementById('modal-plato')?.classList.contains('open') && editPlatoOld),
+    guardar:()=>recAutoGuardar('plato'),
+    cambioRemoto:()=>{ const b=_mpBase.get('plato:'+editPlatoOld); return !!(b && _recBaseAbierta && mpDiffCampos(JSON.parse(_recBaseAbierta), JSON.parse(b)).length); },
+    recargar:()=>{ const sc=document.querySelector('#modal-plato .modal'), t=sc?sc.scrollTop:0; abrirModalPlato(editPlatoOld); if(sc) sc.scrollTop=t; } },
+  cli:{ sel:'#modal-cliente',
+    abierta:()=>!!(document.getElementById('modal-cliente')?.classList.contains('open') && document.getElementById('cli-edit-id').value),
+    guardar:()=>guardarCliente(true),
+    cambioRemoto:()=>{ const id=document.getElementById('cli-edit-id').value, c=(DB.maestro_clientes||[]).find(x=>x.cliente_id===id);
+      if(!c || !_cliBaseAbierta) return false; const cc=mpCopia(c); delete cc.cliente_id; return mpDiffCampos(JSON.parse(_cliBaseAbierta), cc).length>0; },
+    recargar:()=>{ const sc=document.querySelector('#modal-cliente .modal'), t=sc?sc.scrollTop:0; abrirModalCliente(document.getElementById('cli-edit-id').value, true); if(sc) sc.scrollTop=t; } },
+  dmp:{ sel:'#dm-modal',
+    abierta:()=>!!(document.getElementById('dm-modal') && _dmEdit && _dmEdit._id),
+    guardar:()=>dmGuardarPedido(null, true),
+    cambioRemoto:()=>{ const p=DM_PEDIDOS.find(x=>x._id===_dmEdit._id); return !!(p && _dmEdit._base && mpDiffCampos(JSON.parse(_dmEdit._base), JSON.parse(mpBaseDe(p))).length); },
+    recargar:()=>{ const sc=document.querySelector('#dm-modal .modal'), t=sc?sc.scrollTop:0; dmAbrirPedido(_dmEdit._id);
+      const sc2=document.querySelector('#dm-modal .modal'); if(sc2) sc2.scrollTop=t; } },
+  dmc:{ sel:'#dm-cli-modal',
+    abierta:()=>!!(document.getElementById('dm-cli-modal') && _dmCliEdit && _dmCliEdit._id),
+    guardar:()=>dmClienteGuardar(true),
+    cambioRemoto:()=>{ const c=DM_CLIENTES.find(x=>x._id===_dmCliEdit._id); return !!(c && _dmCliBase && mpDiffCampos(JSON.parse(_dmCliBase), JSON.parse(mpBaseDe(c))).length); },
+    recargar:()=>dmClienteAbrir(_dmCliEdit._id) },
+};
+Object.values(MP_VV).forEach(v=>{ v.ver=0; v.sucio=false; v.guardando=false; v.timer=null; v.pend=false; });
+function mpVVDe(t){ if(!t || !t.closest) return null; for(const k in MP_VV){ const v=MP_VV[k]; if(t.closest(v.sel) && v.abierta()) return v; } return null; }
+function mpVVTocar(v, ms){ v.ver++; v.sucio=true; clearTimeout(v.timer); v.timer=setTimeout(()=>mpVVGuardar(v), ms||1200); }
+async function mpVVGuardar(v){
+  clearTimeout(v.timer); v.timer=null;
+  if(!v.abierta()){ v.sucio=false; return; }
+  if(v.guardando || (typeof ddPanel!=='undefined' && ddPanel && ddPanel.classList.contains('show'))){ v.timer=setTimeout(()=>mpVVGuardar(v), 800); return; }
+  const ver=v.ver; v.guardando=true;
+  try{ const ok=await v.guardar(); if(ok!==false && v.ver===ver) v.sucio=false; }
+  catch(e){ console.warn('Autoguardado de la ventana', e); }
+  finally{ v.guardando=false; }
+  if(!v.sucio) mpVVRevisar();
+}
+// Lo que llegó de la base para el registro abierto en una ventana.
+function mpVVRevisar(){
+  for(const k in MP_VV){ const v=MP_VV[k];
+    if(!v.abierta()){ v.pend=false; continue; }
+    let cambio=false; try{ cambio=v.cambioRemoto(); }catch(e){ console.warn(e); }
+    if(!cambio){ v.pend=false; continue; }
+    if(v.sucio || v.guardando){ if(!v.guardando) mpVVGuardar(v); continue; } // primero lo propio
+    v.pend=!mpConFoco(v.recargar, true);
+  }
+}
+['input','change'].forEach(tipo=>document.addEventListener(tipo, e=>{ if(!perfilActivo) return; const v=mpVVDe(e.target); if(v) mpVVTocar(v); }, true));
+document.addEventListener('click', e=>{ if(!perfilActivo) return; const b=e.target.closest && e.target.closest('button,.btn,[onclick],input[type=checkbox]'); const v=b && mpVVDe(b); if(v) mpVVTocar(v, 1500); }, true);
+// Receta abierta: se guarda sola si ya existía y no se le cambió el nombre (renombrar, con Guardar).
+function recAutoGuardar(tipo){
+  const esSub=tipo==='sub', viejo=esSub?editSubOld:editPlatoOld;
+  if(!viejo) return false;
+  const raw=document.getElementById(esSub?'modal-sub-nombre':'modal-plato-nombre').value.trim().toUpperCase();
+  const pre=esSub?'SUB - ':'PLATO - ', nombre=raw.startsWith(pre)?raw:pre+raw;
+  if(!raw || nombre.toLowerCase()!==viejo.toLowerCase()) return false;
+  if(!(esSub?subItems:platoItems).some(x=>x.comp)) return false;
+  if(esSub) _guardarSubReal(viejo, true); else _guardarPlatoReal(viejo, true);
+  return true;
+}
 function refrescarVistaSiCorresponde(){
   if(_refrescoTimer) return;
   _refrescoTimer=setTimeout(()=>{ _refrescoTimer=null;
     if(!perfilActivo) return;
+    try{ mpVVRevisar(); }catch(e){ console.warn('Ventanas en vivo', e); }
     if(!_mpCampoConFoco()){ _refrescoPendiente=false; refrescarVistaActual(); }
     else if(mpRedibujarConFoco()) _refrescoPendiente=false; // tiempo real: se ve lo de los demás sin perder el cursor
     else _refrescoPendiente=true; // se dibuja al salir del campo (focusout)
@@ -8336,6 +8428,7 @@ document.addEventListener('focusout', (e)=>{
   if(_refrescoPendiente) setTimeout(()=>{
     if(_refrescoPendiente && perfilActivo && !_mpCampoConFoco()){ _refrescoPendiente=false; refrescarVistaActual(); }
   }, 700);
+  if(Object.values(MP_VV).some(v=>v.pend)) setTimeout(()=>{ if(perfilActivo && !_mpCampoConFoco()) mpVVRevisar(); }, 700);
 }, true);
 
 // Reemplaza el contenido completo de subproductos o platos (colección de
@@ -9297,7 +9390,7 @@ function renderClientes(){
 }
 
 let _cliBaseAbierta=null; // cómo estaba el cliente al abrir la ventana (guardado por campos)
-function abrirModalCliente(id){
+function abrirModalCliente(id, recarga){
   const cliente = id ? DB.maestro_clientes.find(c=>c.cliente_id===id) : null;
   _cliBaseAbierta = cliente ? (c=>{ delete c.cliente_id; return JSON.stringify(c); })(mpCopia(cliente)) : null;
   document.getElementById('cli-edit-id').value = id||'';
@@ -9336,7 +9429,7 @@ function abrirModalCliente(id){
   document.getElementById('modal-cliente-alert').className='alert';
   renderHistorialCliente(cliente);
   document.getElementById('modal-cliente').classList.add('open');
-  setTimeout(()=>document.getElementById('cli-nombre-cliente').focus(),50);
+  if(!recarga) setTimeout(()=>document.getElementById('cli-nombre-cliente').focus(),50);
 }
 
 // Edad calculada sola a partir de la fecha de cumpleaños (no se carga a mano).
@@ -9362,9 +9455,10 @@ function verFichaClienteDesdeEvento(clienteId){
   if(modal) modal.style.zIndex = 1001;
 }
 
-function guardarCliente(){
+function guardarCliente(auto){
   const id = document.getElementById('cli-edit-id').value;
   const nombre_cliente = document.getElementById('cli-nombre-cliente').value.trim();
+  if(auto && (!id || !nombre_cliente)) return false;
   if(!nombre_cliente){ showAlert('modal-cliente-alert','error','Ingresá el nombre comercial del cliente.'); return; }
   const datos = {
     nombre_cliente,
@@ -9399,15 +9493,17 @@ function guardarCliente(){
     preferencias:      document.getElementById('cli-preferencias').value.trim(),
   };
   const clienteId = id || generarClienteId();
-  cerrarModal('modal-cliente');
+  if(!auto) cerrarModal('modal-cliente');
   // El listener de maestro_clientes actualiza DB.maestro_clientes y refresca
   // la vista apenas confirme el servidor -no hace falta tocar DB a mano acá.
   { const b=_novBase['cli:'+clienteId];
     if(id && b) novRegistrar({mod:'comanda', acc:'editar', que:'el cliente', titulo:nombre_cliente, det:novDiff(JSON.parse(b), datos, NOV_CAMPOS_CLIENTE), ref:{tipo:'cliente'}, clave:'cli:'+clienteId});
     else if(!id) novRegistrar({mod:'comanda', acc:'crear', que:'el cliente', titulo:nombre_cliente, ref:{tipo:'cliente'}}); }
   // Solo lo que se cambió en la ventana (lo que el formulario no tiene no se borra).
-  mpGuardarCampos(FB_COL_CLIENTES.doc(clienteId), 'cli:'+clienteId, datos, {updated_at:new Date().toISOString()}, {base:id?_cliBaseAbierta:null, sinBorrar:true})
-    .catch(e=>alert('Error al guardar el cliente: '+e.message));
+  const baseAntes=id?_cliBaseAbierta:null;
+  if(id && _cliBaseAbierta) _cliBaseAbierta=JSON.stringify({...JSON.parse(_cliBaseAbierta), ...mpCopia(datos)}); // lo recién guardado
+  return mpGuardarCampos(FB_COL_CLIENTES.doc(clienteId), 'cli:'+clienteId, datos, {updated_at:new Date().toISOString()}, {base:baseAntes, sinBorrar:true})
+    .then(()=>true).catch(e=>{ alert('Error al guardar el cliente: '+e.message); return false; });
 }
 
 function delCliente(id){
@@ -16323,10 +16419,10 @@ async function presuAjustarTamano(datos){
 // Guarda lo que está en el modal. Devuelve el id si se guardó en Firestore,
 // o null si no (validación, tamaño o error de red: en esos casos el modal
 // queda abierto con el aviso, para no perder lo cargado).
-async function presuGuardarDesdeModal({cerrar}){
+async function presuGuardarDesdeModal({cerrar, auto}){
   if(!_presuEdit || _presuGuardando) return null;
   const datos=presuRecolectarDatosDesdeModal();
-  if(!datos.cliente && !datos.tipoEvento){ showAlert('modal-presu-alert','error','Ingresá al menos el cliente o el tipo de evento para poder guardar el presupuesto.'); return null; }
+  if(!datos.cliente && !datos.tipoEvento){ if(auto) return null; showAlert('modal-presu-alert','error','Ingresá al menos el cliente o el tipo de evento para poder guardar el presupuesto.'); return null; }
   // El estado (Pendiente/Confirmado/…) se cambia desde la lista: se toma el
   // vigente para no pisarlo con el que había al abrir el presupuesto.
   const vigente=(DB.presupuestos||[]).find(x=>x._id===Number(document.getElementById('presu-edit-id').value));
@@ -16356,7 +16452,7 @@ async function presuGuardarDesdeModal({cerrar}){
     _presuBaseAbierta=_mpBase.get('presu:'+id)||null;
     _presuGuardadoJSON=JSON.stringify(presuRecolectarDatosDesdeModal());
     document.getElementById('modal-presu-title').textContent='✎ Editar Presupuesto';
-    showAlert('modal-presu-alert','success','✓ Presupuesto guardado.');
+    if(!auto) showAlert('modal-presu-alert','success','✓ Presupuesto guardado.');
     renderPresupuestos();
     if(cerrar) cerrarModal('modal-presupuesto');
     return id;
@@ -18465,9 +18561,15 @@ function dmVentana(id, titulo, html, ancho){
   const ov=document.createElement('div'); ov.className='modal-ov open'; ov.id=id;
   ov.innerHTML=`<div class="modal dm-modal" style="max-width:${ancho||900}px">
     <div class="modal-hd"><span class="modal-title">${titulo}</span>
-      <button type="button" class="btn btn-outline" style="padding:4px 12px" onclick="dmVentanaCerrar('${id}')">✕ Cerrar</button></div>
+      <button type="button" class="btn btn-outline" style="padding:4px 12px" onclick="dmCerrarGuardando('${id}')">✕ Cerrar</button></div>
     <div class="dm-modal-body">${html}</div></div>`;
   document.body.appendChild(ov); return ov;
+}
+// Cerrar (✕ / Cerrar): si quedó algo sin guardar de un pedido o cliente ya existente, se guarda antes.
+async function dmCerrarGuardando(id){
+  const v=id==='dm-modal'?MP_VV.dmp:MP_VV.dmc;
+  if(v && v.abierta() && (v.sucio || v.guardando)){ while(v.guardando) await new Promise(r=>setTimeout(r,100)); if(v.sucio) await mpVVGuardar(v); }
+  dmVentanaCerrar(id);
 }
 function dmVentanaCerrar(id){ const el=document.getElementById(id); if(el) el.remove(); if(id==='dm-modal') _dmEdit=null; if(id==='dm-cli-modal') _dmCliEdit=null; }
 
@@ -18535,7 +18637,7 @@ function dmEditorAbrir(){
     <div class="dm-pie">
       ${!nuevo?`<button type="button" class="btn btn-outline" onclick="dmGuardarPedido('remito')">📦 Guardar y ver remito</button>
       <button type="button" class="btn btn-outline" onclick="dmGuardarPedido('comprobante')">💲 Guardar y ver comprobante</button>`:''}
-      <button type="button" class="btn btn-outline" onclick="dmVentanaCerrar('dm-modal')">Cancelar</button>
+      <button type="button" class="btn btn-outline" onclick="dmCerrarGuardando('dm-modal')">Cerrar</button>
       <button type="button" class="btn btn-primary" onclick="dmGuardarPedido()">✓ Guardar pedido</button>
     </div>`;
   dmVentana('dm-modal', (nuevo?'＋ Anotar pedido nuevo':'Pedido #'+(p.n||'?'))+' · <span style="color:var(--text3);font-weight:500">Daily M</span>', html, 920);
@@ -18613,12 +18715,16 @@ function dmTotalesPintar(){
     <div class="dm-tot-final"><span>Total</span><b>${dmPesos(tot)}</b></div>
     ${dif?`<div class="dm-tot-aviso">⚠ El mensaje decía ${dmPesos(_dmEdit.totalMsj)}: revisá cantidades y precios.</div>`:''}`;
 }
-async function dmGuardarPedido(despues){
-  const p=_dmEdit; if(!p) return;
-  p.items=(p.items||[]).filter(i=>String(i.desc||'').trim()).map(i=>({cant:Number(i.cant)||0, desc:String(i.desc).trim(), precio:Number(i.precio)||0}));
+async function dmGuardarPedido(despues, auto){
+  const p=_dmEdit; if(!p) return false;
+  // Automático: solo pedidos ya guardados, sin tocar los renglones que se están cargando.
+  if(auto && (!p._id || !p.clienteId)) return false;
+  const items=(p.items||[]).filter(i=>String(i.desc||'').trim()).map(i=>({cant:Number(i.cant)||0, desc:String(i.desc).trim(), precio:Number(i.precio)||0}));
   const cli={nombre:String(p.cliente.nombre||'').trim(), tel:String(p.cliente.tel||'').trim(), email:String(p.cliente.email||'').trim(), dir:String(p.cliente.dir||'').trim()};
-  if(!cli.nombre){ alert('Falta el nombre del cliente.'); return; }
-  if(!p.items.length){ alert('El pedido no tiene productos.'); dmItemsPintar(); return; }
+  if(auto && (!cli.nombre || !items.length)) return false;
+  if(!auto) p.items=items;
+  if(!cli.nombre){ alert('Falta el nombre del cliente.'); return false; }
+  if(!items.length){ alert('El pedido no tiene productos.'); dmItemsPintar(); return false; }
   try{
     // Cliente: nuevo → se crea; ya cargado → se completan los datos que le faltaban.
     let cid=p.clienteId;
@@ -18637,7 +18743,7 @@ async function dmGuardarPedido(despues){
       if(Object.keys(falta).length) await FB_COL_DM_CLI.doc(cid).update({...falta, actualizado:new Date().toISOString()}); }
     const nuevo=!p._id;
     const n=p.n || (DM_PEDIDOS.reduce((m,x)=>Math.max(m,Number(x.n)||0),0)+1);
-    const datos={n, clienteId:cid, cliente:cli, fecha:p.fecha||'', horario:String(p.horario||'').trim(), items:p.items,
+    const datos={n, clienteId:cid, cliente:cli, fecha:p.fecha||'', horario:String(p.horario||'').trim(), items,
       envio:Number(p.envio)||0, pago:String(p.pago||'').trim(), notas:String(p.notas||'').trim(), estado:p.estado||'pendiente',
       mensaje:p.mensaje||'', totalMsj:Number(p.totalMsj)||0, actualizado:new Date().toISOString()};
     const ref=nuevo?FB_COL_DM_PED.doc():FB_COL_DM_PED.doc(p._id);
@@ -18646,8 +18752,9 @@ async function dmGuardarPedido(despues){
     const viejo=nuevo?null:DM_PEDIDOS.find(x=>x._id===p._id);
     if(nuevo) await ref.set(datos);
     else { const {actualizado, ...campos}=datos;
-      await mpGuardarCampos(ref, 'dmp:'+p._id, campos, {actualizado}, {base:p._base||null, sinBorrar:true});
-      p._base=_mpBase.get('dmp:'+p._id); }
+      const baseAntes=p._base||null;
+      p._base=JSON.stringify({...JSON.parse(baseAntes||'{}'), ...mpCopia(campos)}); // lo recién guardado
+      await mpGuardarCampos(ref, 'dmp:'+p._id, campos, {actualizado}, {base:baseAntes, sinBorrar:true}); }
     marcarSincronizado();
     const titulo='#'+n+' · '+cli.nombre;
     if(nuevo) novRegistrar({mod:'dailym', acc:'crear', que:'el pedido', titulo, det:[{c:'Total', a:'', d:dmPesos(dmTotal(datos))},{c:'Entrega', a:'', d:dmFechaTxt(datos.fecha)}], ref:{tipo:'dailym', id:ref.id}});
@@ -18656,13 +18763,15 @@ async function dmGuardarPedido(despues){
         {c:'Estado', a:DM_ESTADOS[viejo.estado||'pendiente'].lbl, d:DM_ESTADOS[datos.estado].lbl}, {c:'Productos', a:(viejo.items||[]).map(i=>i.cant+'× '+i.desc).join(', '), d:datos.items.map(i=>i.cant+'× '+i.desc).join(', ')}];
       novRegistrar({mod:'dailym', acc:'editar', que:'el pedido', titulo, det, ref:{tipo:'dailym', id:ref.id}, clave:'dm:'+ref.id});
     }
+    if(auto) return true;
     dmVentanaCerrar('dm-modal');
     if(_dmFiltro!=='todos' && _dmFiltro!==datos.estado) _dmFiltro=datos.estado;
     renderDailyM();
     const conId={...datos, _id:ref.id};
     if(despues==='remito') dmRemitoPDF(null, conId);
     else if(despues==='comprobante') dmComprobantePDF(null, conId);
-  }catch(e){ marcarErrorSincronizacion(e); alert('No se pudo guardar el pedido: '+e.message); }
+    return true;
+  }catch(e){ marcarErrorSincronizacion(e); if(!auto) alert('No se pudo guardar el pedido: '+e.message); return false; }
 }
 async function dmBorrarPedido(id){
   const p=DM_PEDIDOS.find(x=>x._id===id); if(!p) return;
@@ -18684,18 +18793,20 @@ function dmClienteAbrir(id){
   dmVentana('dm-cli-modal', c?'Cliente · '+escH(c.nombre||''):'＋ Cliente nuevo', `
     <div class="dm-grid">${campo('nombre','Nombre')}${campo('tel','Teléfono')}${campo('email','Email')}${campo('dir','Dirección de entrega',1)}${campo('notas','Notas',1)}</div>
     <div class="dm-pie">${c?`<button type="button" class="btn btn-danger" style="margin-right:auto" onclick="dmClienteBorrar('${c._id}')" ${n?'disabled title="Tiene pedidos: primero hay que borrarlos"':''}>🗑 Borrar cliente</button>`:''}
-      <button type="button" class="btn btn-outline" onclick="dmVentanaCerrar('dm-cli-modal')">Cancelar</button>
+      <button type="button" class="btn btn-outline" onclick="dmCerrarGuardando('dm-cli-modal')">Cerrar</button>
       <button type="button" class="btn btn-primary" onclick="dmClienteGuardar()">✓ Guardar</button></div>`, 640);
 }
-async function dmClienteGuardar(){
-  const x=_dmCliEdit; if(!x) return;
+async function dmClienteGuardar(auto){
+  const x=_dmCliEdit; if(!x) return false;
   const datos={nombre:String(x.nombre||'').trim(), tel:String(x.tel||'').trim(), email:String(x.email||'').trim(), dir:String(x.dir||'').trim(), notas:String(x.notas||'').trim()};
-  if(!datos.nombre){ alert('Falta el nombre.'); return; }
+  if(auto && (!x._id || !datos.nombre)) return false;
+  if(!datos.nombre){ alert('Falta el nombre.'); return false; }
   try{
     if(x._id){
       const v=DM_CLIENTES.find(c=>c._id===x._id)||{};
-      await mpGuardarCampos(FB_COL_DM_CLI.doc(x._id), 'dmc:'+x._id, datos, {actualizado:new Date().toISOString()}, {base:_dmCliBase, sinBorrar:true});
-      _dmCliBase=_mpBase.get('dmc:'+x._id);
+      const baseAntes=_dmCliBase;
+      _dmCliBase=JSON.stringify({...JSON.parse(baseAntes||'{}'), ...datos}); // lo recién guardado
+      await mpGuardarCampos(FB_COL_DM_CLI.doc(x._id), 'dmc:'+x._id, datos, {actualizado:new Date().toISOString()}, {base:baseAntes, sinBorrar:true});
       const det=[['nombre','Nombre'],['tel','Teléfono'],['email','Email'],['dir','Dirección'],['notas','Notas']].map(([k,c])=>({c, a:v[k]||'', d:datos[k]}));
       novRegistrar({mod:'dailym', acc:'editar', que:'el cliente', titulo:datos.nombre, det, ref:{tipo:'dailym_cliente', id:x._id}, clave:'dmc:'+x._id});
     } else {
@@ -18706,8 +18817,9 @@ async function dmClienteGuardar(){
       novRegistrar({mod:'dailym', acc:'crear', que:'el cliente', titulo:datos.nombre, ref:{tipo:'dailym_cliente', id:ref.id}});
       if(_dmFiltro!=='todos') _dmFiltro='todos';
     }
-    marcarSincronizado(); dmVentanaCerrar('dm-cli-modal'); renderDailyM();
-  }catch(e){ marcarErrorSincronizacion(e); alert('No se pudo guardar el cliente: '+e.message); }
+    marcarSincronizado(); if(auto) return true; dmVentanaCerrar('dm-cli-modal'); renderDailyM();
+    return true;
+  }catch(e){ marcarErrorSincronizacion(e); if(!auto) alert('No se pudo guardar el cliente: '+e.message); return false; }
 }
 async function dmClienteBorrar(id){
   const c=DM_CLIENTES.find(x=>x._id===id); if(!c) return;
