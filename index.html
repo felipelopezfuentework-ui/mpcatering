@@ -5472,6 +5472,7 @@ function abrirModalSub(subName){
   ddClose();
   aplicarProcPanel();
   editSubOld=subName;
+  _recBaseAbierta=subName?(_mpBase.get('sub:'+subName)||null):null; // guardado por campos
   document.getElementById('modal-sub-nombre').value=subName?subName.replace('SUB - ',''):'';
   document.getElementById('modal-sub-title').textContent=subName?'Editar: '+subName.replace('SUB - ',''):'Nuevo Subproducto';
   // Defaults en memoria para recetas guardadas antes de que existieran estos campos:
@@ -5848,7 +5849,7 @@ function _guardarSubReal(nombre){
   const seRenombroSub=editSubOld&&editSubOld!==nombre;
   if(seRenombroSub) eliminarSubproductoDoc(editSubOld);
   novRecetaGuardada('sub', _novAntes, nombre);
-  guardarSubproductoDoc(nombre);
+  guardarSubproductoDoc(nombre, (!seRenombroSub && editSubOld)?_recBaseAbierta:null);
   guardarMaestroSubs();
   cotizTrasGuardarReceta(nombre);
 }
@@ -5983,6 +5984,7 @@ function delSub(sub){
 //  – Sin columna de merma.
 // ══════════════════════════════════════════════════════════════════
 let platoItems=[], editPlatoOld=null;
+let _recBaseAbierta=null; // cómo estaba la receta al abrir la ventana (guardado por campos)
 
 // Panel de procedimiento: plegado/desplegado, recordado en este navegador.
 function toggleProcPanel(){
@@ -5999,6 +6001,7 @@ function abrirModalPlato(platoName){
   ddClose(); _cotizRecetaPend=null;
   aplicarProcPanel();
   editPlatoOld=platoName;
+  _recBaseAbierta=platoName?(_mpBase.get('plato:'+platoName)||null):null; // guardado por campos
   document.getElementById('modal-plato-nombre').value=platoName?platoName.replace('PLATO - ',''):'';
   document.getElementById('modal-plato-title').textContent=platoName?'Editar: '+platoName.replace('PLATO - ',''):'Nuevo Plato';
   const cfg=platoName?(DB.platos_config||{})[platoName]||{}:{};
@@ -6225,7 +6228,7 @@ function _guardarPlatoReal(nombre){
   const seRenombroPlato=editPlatoOld&&editPlatoOld!==nombre;
   if(seRenombroPlato) eliminarPlatoDoc(editPlatoOld);
   novRecetaGuardada('plato', _novAntes, nombre);
-  guardarPlatoDoc(nombre);
+  guardarPlatoDoc(nombre, (!seRenombroPlato && editPlatoOld)?_recBaseAbierta:null);
   guardarMaestroPlatos();
   cotizTrasGuardarReceta(nombre);
 }
@@ -7257,13 +7260,13 @@ function mpEsObj(v){ return v!==null && typeof v==='object' && !Array.isArray(v)
 function mpCopia(o){ return o===undefined?undefined:JSON.parse(JSON.stringify(o)); }
 function mpBaseSet(key, obj){ _mpBase.set(key, JSON.stringify(obj==null?null:obj)); }
 // Lista de cambios [[camino], valor] ( [[camino]] solo = se borró ).
-function mpDiffCampos(base, ahora, pre, out){
+function mpDiffCampos(base, ahora, pre, out, sinBorrar){
   pre=pre||[]; out=out||[];
   const ks=new Set([...Object.keys(base||{}), ...Object.keys(ahora||{})]);
   ks.forEach(k=>{
     if(!pre.length && MP_META[k]) return;
     const b=base?base[k]:undefined, a=ahora?ahora[k]:undefined, c=pre.concat(k);
-    if(a===undefined){ if(b!==undefined) out.push([c]); return; }
+    if(a===undefined){ if(b!==undefined && !(sinBorrar && !pre.length)) out.push([c]); return; }
     if(mpEsObj(a) && mpEsObj(b)){ mpDiffCampos(b, a, c, out); return; }
     if(JSON.stringify(a)!==JSON.stringify(b)) out.push([c, a]);
   });
@@ -7277,12 +7280,15 @@ function mpAplicarCampos(obj, cambios){
 }
 // Guarda en ref solo lo que cambió respecto de _mpBase[key]. Sin base
 // (documento nuevo o nunca leído) guarda entero, como antes.
-async function mpGuardarCampos(ref, key, ahora, extra){
+// op.base: versión tomada al abrir la ventana (texto JSON; null = es nuevo).
+// op.sinBorrar: los datos que el formulario no trae no se borran.
+async function mpGuardarCampos(ref, key, ahora, extra, op){
+  op=op||{};
   ahora=mpCopia(ahora)||{};
-  const baseStr=_mpBase.get(key);
+  const baseStr=('base' in op)?op.base:_mpBase.get(key);
   mpBaseSet(key, ahora);
-  if(baseStr==null || baseStr==='null'){ await ref.set({...ahora, ...(extra||{})}); return 'completo'; }
-  const cambios=mpDiffCampos(JSON.parse(baseStr), ahora);
+  if(baseStr==null || baseStr==='null'){ await ref.set({...ahora, ...(extra||{})}, op.sinBorrar?{merge:true}:undefined); return 'completo'; }
+  const cambios=mpDiffCampos(JSON.parse(baseStr), ahora, [], [], op.sinBorrar);
   if(!cambios.length) return 'nada';
   let args;
   try{
@@ -7294,11 +7300,26 @@ async function mpGuardarCampos(ref, key, ahora, extra){
   try{ await ref.update(...args); return 'campos'; }
   catch(e){
     if(_mpBase.get(key)===JSON.stringify(ahora)) _mpBase.set(key, baseStr); // el próximo guardado lo reintenta
+    if(e && e.code==='not-found' && op.crearSiFalta){ await ref.set({...ahora, ...(extra||{})}); return 'completo'; }
     if(e && e.code==='not-found'){ console.warn('No se guardó: el documento ya no existe (lo borraron)', key); return 'borrado'; }
     throw e;
   }
 }
 // Forma en que se guarda un evento de Fichas (la misma para la base y para lo de pantalla).
+// Base tomada al abrir una ventana (sin _id ni cliente_id, que son el id del documento).
+function mpBaseDe(o){ if(!o) return null; const c=mpCopia(o); delete c._id; return JSON.stringify(c); }
+// Listas guardadas como un solo documento: suma/saca solo lo que cambió acá
+// (arrayUnion/arrayRemove), así dos personas agregando a la vez no se pisan.
+async function mpGuardarLista(ref, key, lista, campo){
+  campo=campo||'nombres';
+  const antes=JSON.parse(_mpBase.get(key)||'null');
+  mpBaseSet(key, lista);
+  if(!Array.isArray(antes)){ await ref.set({[campo]:lista, updated_at:new Date().toISOString()}); return; }
+  const FV=firebase.firestore.FieldValue;
+  const suma=lista.filter(x=>!antes.includes(x)), saca=antes.filter(x=>!lista.includes(x));
+  if(suma.length) await ref.set({[campo]:FV.arrayUnion(...suma), updated_at:new Date().toISOString()},{merge:true});
+  if(saca.length) await ref.set({[campo]:FV.arrayRemove(...saca), updated_at:new Date().toISOString()},{merge:true});
+}
 function evAlmacenado(ev, pId){
   return mpCopia({id:ev.id, periodo_id:pId, nombre:ev.nombre, presupuesto_id:ev.presupuesto_id||null,
     cliente_id:(ev.datos&&ev.datos.cliente_id)||null, creado:ev.creado, datos:convertirArraysAnidados(ev.datos||{})});
@@ -7811,7 +7832,7 @@ function iniciarListenersInsumosProveedores(){
     // _id nuevos son Date.now(), siempre el número más grande) para que un
     // insumo recién agregado quede siempre arriba de todo, como antes.
     DB.insumos=snap.docs.map(d=>({...d.data(), _id:Number(d.id)})).sort((a,b)=>b._id-a._id);
-    DB.insumos.forEach(x=>{ _novBase['ins:'+x._id]=JSON.stringify(x); });
+    DB.insumos.forEach(x=>{ _novBase['ins:'+x._id]=JSON.stringify(x); mpBaseSet('ins:'+x._id, (({_id,...r})=>r)(x)); });
     // Antes corría una sola vez al cargar la página, contra datos todavía
     // sin sincronizar; ahora corre en el primer snapshot real de la
     // colección de insumos (ver limpiarInsumosRevisarEliminar).
@@ -7822,7 +7843,7 @@ function iniciarListenersInsumosProveedores(){
   _unsubProveedores=FB_COL_PROVEEDORES.onSnapshot((snap)=>{
     // Mismo motivo que en insumos: orden estable, más nuevo primero.
     DB.proveedores=snap.docs.map(d=>({...d.data(), _id:Number(d.id)})).sort((a,b)=>b._id-a._id);
-    DB.proveedores.forEach(x=>{ _novBase['prov:'+x._id]=JSON.stringify(x); });
+    DB.proveedores.forEach(x=>{ _novBase['prov:'+x._id]=JSON.stringify(x); mpBaseSet('prov:'+x._id, (({_id,...r})=>r)(x)); });
     refrescarVistaSiCorresponde();
   }, (err)=>mpSyncFallo('proveedores', err));
 }
@@ -7853,6 +7874,7 @@ function iniciarListenersRecetas(){
       (data.componentes||[]).forEach(c=>filas.push({...c, subproducto:nombre, _id:Date.now()+Math.random()}));
       config[nombre]=data.config||{};
       if(data.config&&data.config.procedimiento) procedimientos[nombre]=data.config.procedimiento;
+      mpBaseSet('sub:'+nombre, {nombre, componentes:data.componentes||[], config:data.config||{}});
     });
     DB.subproductos=filas;
     DB.subs_config=config;
@@ -7868,6 +7890,7 @@ function iniciarListenersRecetas(){
       (data.componentes||[]).forEach(c=>filas.push({...c, plato:nombre, _id:Date.now()+Math.random()}));
       config[nombre]=data.config||{};
       if(data.config&&data.config.procedimiento) procedimientos[nombre]=data.config.procedimiento;
+      mpBaseSet('plato:'+nombre, {nombre, componentes:data.componentes||[], config:data.config||{}});
     });
     DB.recetas_platos=filas;
     DB.platos_config=config;
@@ -7877,10 +7900,12 @@ function iniciarListenersRecetas(){
   }), (err)=>mpSyncFallo('platos', err));
   _unsubMaestroSubs=FB_COL_MAESTRO_SUBS.doc('lista').onSnapshot((doc)=>{
     DB.maestro_subs=(doc.exists&&doc.data().nombres)||[];
+    mpBaseSet('msubs', doc.exists?DB.maestro_subs:null);
     refrescarVistaSiCorresponde();
   }, (err)=>mpSyncFallo('maestro_subs', err));
   _unsubMaestroPlatos=FB_COL_MAESTRO_PLATOS.doc('lista').onSnapshot((doc)=>{
     DB.maestro_platos=(doc.exists&&doc.data().nombres)||[];
+    mpBaseSet('mplatos', doc.exists?DB.maestro_platos:null);
     refrescarVistaSiCorresponde();
   }, (err)=>mpSyncFallo('maestro_platos', err));
 }
@@ -8046,11 +8071,12 @@ function detenerListenersPresupuestos(){
 // de Firestore -que reemplaza el array entero- el presupuesto nuevo ya no
 // estaba y se descartaba en silencio). Devuelve true/false para que quien
 // llame pueda avisar y no cerrar el modal si falló.
-async function guardarPresupuesto(id, datos){
+async function guardarPresupuesto(id, datos, base){
   try{
     const {_id, ...resto0}=datos;
     const resto=mpTextosNFC(resto0).out;
-    await FB_COL_PRESUPUESTOS.doc(String(id)).set({...resto, updated_at:new Date().toISOString()});
+    // Solo lo que cambió desde que se abrió (base); sin base (nuevo/duplicado) va entero.
+    await mpGuardarCampos(FB_COL_PRESUPUESTOS.doc(String(id)), 'presu:'+id, resto, {updated_at:new Date().toISOString()}, {base:base===undefined?null:base});
     marcarSincronizado();
     return true;
   }catch(e){
@@ -8063,11 +8089,11 @@ async function eliminarPresupuestoDoc(id){
   catch(e){ console.error('Error al eliminar presupuesto:', e); }
 }
 
-async function guardarSubproductoDoc(nombre){
+async function guardarSubproductoDoc(nombre, base){
   const componentes=DB.subproductos.filter(x=>x.subproducto===nombre).map(({subproducto,_id,...resto})=>resto);
   const config=DB.subs_config[nombre]||{};
   try{
-    await FB_COL_SUBPRODUCTOS.doc(nombreDocSeguro(nombre)).set({nombre, componentes, config, updated_at:new Date().toISOString()});
+    await mpGuardarCampos(FB_COL_SUBPRODUCTOS.doc(nombreDocSeguro(nombre)), 'sub:'+nombre, {nombre, componentes, config}, {updated_at:new Date().toISOString()}, base!==undefined?{base}:{});
     marcarSincronizado();
   }catch(e){ marcarErrorSincronizacion(e); console.error('Error al guardar subproducto:', e); }
 }
@@ -8075,11 +8101,11 @@ async function eliminarSubproductoDoc(nombre){
   try{ await FB_COL_SUBPRODUCTOS.doc(nombreDocSeguro(nombre)).delete(); }
   catch(e){ console.error('Error al eliminar subproducto:', e); }
 }
-async function guardarPlatoDoc(nombre){
+async function guardarPlatoDoc(nombre, base){
   const componentes=DB.recetas_platos.filter(x=>x.plato===nombre).map(({plato,_id,...resto})=>resto);
   const config=DB.platos_config[nombre]||{};
   try{
-    await FB_COL_PLATOS.doc(nombreDocSeguro(nombre)).set({nombre, componentes, config, updated_at:new Date().toISOString()});
+    await mpGuardarCampos(FB_COL_PLATOS.doc(nombreDocSeguro(nombre)), 'plato:'+nombre, {nombre, componentes, config}, {updated_at:new Date().toISOString()}, base!==undefined?{base}:{});
     marcarSincronizado();
   }catch(e){ marcarErrorSincronizacion(e); console.error('Error al guardar plato:', e); }
 }
@@ -8088,11 +8114,11 @@ async function eliminarPlatoDoc(nombre){
   catch(e){ console.error('Error al eliminar plato:', e); }
 }
 async function guardarMaestroSubs(){
-  try{ await FB_COL_MAESTRO_SUBS.doc('lista').set({nombres:DB.maestro_subs, updated_at:new Date().toISOString()}); }
+  try{ await mpGuardarLista(FB_COL_MAESTRO_SUBS.doc('lista'), 'msubs', DB.maestro_subs); }
   catch(e){ console.error('Error al guardar maestro_subs:', e); }
 }
 async function guardarMaestroPlatos(){
-  try{ await FB_COL_MAESTRO_PLATOS.doc('lista').set({nombres:DB.maestro_platos, updated_at:new Date().toISOString()}); }
+  try{ await mpGuardarLista(FB_COL_MAESTRO_PLATOS.doc('lista'), 'mplatos', DB.maestro_platos); }
   catch(e){ console.error('Error al guardar maestro_platos:', e); }
 }
 
@@ -8110,6 +8136,10 @@ function guardarInsumo(id){
   if(!copia) return;
   insHistRegistrar(copia);
   const datosAhora={...copia};
+  // Base de este momento (si en la espera llega un cambio de otro, no se pisa).
+  const pendB=(guardarInsumo._pend=guardarInsumo._pend||{});
+  if(!(id in pendB)) pendB[id]=_mpBase.has('ins:'+id)?_mpBase.get('ins:'+id):null;
+  const baseIns=pendB[id];
   _guardadoInsumoTimers[id]=setTimeout(async ()=>{
     const x=datosAhora;
     try{
@@ -8119,7 +8149,8 @@ function guardarInsumo(id){
       // Hay que desestructurar para omitirlo de verdad.
       const {_id, ...datosInsumo}=x;
       try{ const b=_novBase['ins:'+id]; if(b) novRegistrar({mod:'produccion', acc:'editar', que:'el insumo', titulo:x.nombre, det:novDiff(JSON.parse(b), x, NOV_CAMPOS_INSUMO), ref:{tipo:'insumo', nombre:x.nombre}, clave:'ins:'+id}); }catch(e){}
-      await FB_COL_INSUMOS.doc(String(id)).set({...datosInsumo, updated_at:new Date().toISOString()});
+      delete guardarInsumo._pend[id];
+      await mpGuardarCampos(FB_COL_INSUMOS.doc(String(id)), 'ins:'+id, datosInsumo, {updated_at:new Date().toISOString()}, {base:baseIns});
       marcarSincronizado();
     }catch(e){ marcarErrorSincronizacion(e); console.error('Error al guardar insumo:', e); }
   }, 400);
@@ -8132,7 +8163,7 @@ function guardarProveedor(id){
     try{
       const {_id, ...datosProveedor}=x;
       try{ const b=_novBase['prov:'+id]; if(b) novRegistrar({mod:'produccion', acc:'editar', que:'el proveedor', titulo:x.proveedor, det:novDiff(JSON.parse(b), x, NOV_CAMPOS_PROV), ref:{tipo:'proveedor'}, clave:'prov:'+id}); }catch(e){}
-      await FB_COL_PROVEEDORES.doc(String(id)).set({...datosProveedor, updated_at:new Date().toISOString()});
+      await mpGuardarCampos(FB_COL_PROVEEDORES.doc(String(id)), 'prov:'+id, datosProveedor, {updated_at:new Date().toISOString()}, {});
       marcarSincronizado();
     }catch(e){ marcarErrorSincronizacion(e); console.error('Error al guardar proveedor:', e); }
   }, 400);
@@ -9206,8 +9237,10 @@ function renderClientes(){
   tbody.querySelectorAll('[data-mail-cliente]').forEach(b=>b.addEventListener('click',()=>abrirEmail(b.dataset.mailCliente)));
 }
 
+let _cliBaseAbierta=null; // cómo estaba el cliente al abrir la ventana (guardado por campos)
 function abrirModalCliente(id){
   const cliente = id ? DB.maestro_clientes.find(c=>c.cliente_id===id) : null;
+  _cliBaseAbierta = cliente ? (c=>{ delete c.cliente_id; return JSON.stringify(c); })(mpCopia(cliente)) : null;
   document.getElementById('cli-edit-id').value = id||'';
   document.getElementById('modal-cliente-title').textContent = cliente ? 'Editar Cliente' : 'Nuevo Cliente';
   document.getElementById('cli-nombre-cliente').value     = cliente?.nombre_cliente||'';
@@ -9313,7 +9346,8 @@ function guardarCliente(){
   { const b=_novBase['cli:'+clienteId];
     if(id && b) novRegistrar({mod:'comanda', acc:'editar', que:'el cliente', titulo:nombre_cliente, det:novDiff(JSON.parse(b), datos, NOV_CAMPOS_CLIENTE), ref:{tipo:'cliente'}, clave:'cli:'+clienteId});
     else if(!id) novRegistrar({mod:'comanda', acc:'crear', que:'el cliente', titulo:nombre_cliente, ref:{tipo:'cliente'}}); }
-  FB_COL_CLIENTES.doc(clienteId).set({...datos, updated_at:new Date().toISOString()})
+  // Solo lo que se cambió en la ventana (lo que el formulario no tiene no se borra).
+  mpGuardarCampos(FB_COL_CLIENTES.doc(clienteId), 'cli:'+clienteId, datos, {updated_at:new Date().toISOString()}, {base:id?_cliBaseAbierta:null, sinBorrar:true})
     .catch(e=>alert('Error al guardar el cliente: '+e.message));
 }
 
@@ -13634,6 +13668,7 @@ const PRESU_MENU_GRUPOS=[
 const PRESU_MENU_GRUPO_BARRA={grande:'fotoBarra', chica1:'fotoBarraChica1', chica2:'fotoBarraChica2'};
 
 let _presuEdit=null; // borrador en memoria mientras el modal está abierto
+let _presuBaseAbierta=null; // cómo estaba el presupuesto al abrirlo (guardado por campos)
 
 // ══════════════════════════════════════════════════════════════════
 //  NOVEDADES — registro de cambios por módulo (quién, qué, antes → después)
@@ -16099,6 +16134,7 @@ function presuQuitarClausula(i){ _presuEdit.clausulas.splice(i,1); renderPresuCl
 // ── Abrir / guardar / eliminar ────────────────────────────────────────────
 function abrirModalPresupuesto(id){
   const p = id ? DB.presupuestos.find(x=>x._id===id) : null;
+  _presuBaseAbierta = p ? mpBaseDe(p) : null; // guardado por campos: lo que había al abrir
   _presuEdit = p ? presuMigrar(JSON.parse(JSON.stringify(p))) : presuNuevoBorrador();
   if(!_presuEdit.estaciones || !_presuEdit.estaciones.length) _presuEdit.estaciones=[presuSeccionVacia(), presuEstacionVacia()];
   if(!_presuEdit.precios || !_presuEdit.precios.length) _presuEdit.precios=[presuPrecioDefecto()];
@@ -16228,7 +16264,7 @@ async function presuGuardarDesdeModal({cerrar}){
       alert('⚠ No se pudo guardar el presupuesto: las fotos cargadas ocupan demasiado espacio.\n\nQuitá alguna foto propia (usá la de MP Catering) y volvé a apretar "Guardar presupuesto".');
       return null;
     }
-    if(!(await guardarPresupuesto(id, datos))){
+    if(!(await guardarPresupuesto(id, datos, _presuBaseAbierta))){
       alert('⚠ No se pudo guardar el presupuesto (revisá la conexión a internet).\n\nNo cierres esta ventana y volvé a apretar "Guardar presupuesto".');
       return null;
     }
@@ -16238,6 +16274,7 @@ async function presuGuardarDesdeModal({cerrar}){
       else novRegistrar({mod:'presupuestos', acc:'crear', que:'el presupuesto', titulo:tit, ref:{tipo:'presupuesto', id}}); }
     if(existente) Object.assign(existente, datos);
     else DB.presupuestos.unshift({_id:id, ...datos});
+    _presuBaseAbierta=_mpBase.get('presu:'+id)||null;
     _presuGuardadoJSON=JSON.stringify(presuRecolectarDatosDesdeModal());
     document.getElementById('modal-presu-title').textContent='✎ Editar Presupuesto';
     showAlert('modal-presu-alert','success','✓ Presupuesto guardado.');
@@ -18162,7 +18199,7 @@ const FB_COL_DM_PED=fbDb.collection('dm_pedidos');
 const DM_DATOS={marca:'Daily M', bajada:'Viandas corpo & mercado · by MP Catering',
   wa:'+54 9 11 5919-1399', mail:'info@mpcatering.com.ar', zona:'CABA y GBA Norte', ig:'@mpcatering'};
 const DM_ESTADOS={pendiente:{lbl:'Pendiente', ico:'⏳'}, entregado:{lbl:'Entregado', ico:'🚚'}, pagado:{lbl:'Pagado', ico:'✅'}};
-let DM_CLIENTES=[], DM_PEDIDOS=[], _dmUnsubs=[], _dmFiltro='pendiente', _dmQ='', _dmEdit=null, _dmCliEdit=null;
+let DM_CLIENTES=[], DM_PEDIDOS=[], _dmUnsubs=[], _dmFiltro='pendiente', _dmQ='', _dmEdit=null, _dmCliEdit=null, _dmCliBase=null;
 
 function iniciarListenersDailyM(){
   detenerListenersDailyM();
@@ -18365,6 +18402,7 @@ function dmNuevoPedido(clienteId){
 function dmAbrirPedido(id){
   const p=DM_PEDIDOS.find(x=>x._id===id); if(!p) return;
   _dmEdit=JSON.parse(JSON.stringify(p));
+  _dmEdit._base=mpBaseDe(p); // guardado por campos: cómo estaba al abrirlo
   _dmEdit.cliente=_dmEdit.cliente||{nombre:'',tel:'',email:'',dir:''};
   dmEditorAbrir();
 }
@@ -18527,7 +18565,10 @@ async function dmGuardarPedido(despues){
     if(nuevo){ datos.creado=new Date().toISOString(); datos.quien=novMail(); }
     else{ datos.creado=p.creado||''; datos.quien=p.quien||''; }
     const viejo=nuevo?null:DM_PEDIDOS.find(x=>x._id===p._id);
-    await ref.set(datos);
+    if(nuevo) await ref.set(datos);
+    else { const {actualizado, ...campos}=datos;
+      await mpGuardarCampos(ref, 'dmp:'+p._id, campos, {actualizado}, {base:p._base||null, sinBorrar:true});
+      p._base=_mpBase.get('dmp:'+p._id); }
     marcarSincronizado();
     const titulo='#'+n+' · '+cli.nombre;
     if(nuevo) novRegistrar({mod:'dailym', acc:'crear', que:'el pedido', titulo, det:[{c:'Total', a:'', d:dmPesos(dmTotal(datos))},{c:'Entrega', a:'', d:dmFechaTxt(datos.fecha)}], ref:{tipo:'dailym', id:ref.id}});
@@ -18558,6 +18599,7 @@ async function dmBorrarPedido(id){
 function dmClienteAbrir(id){
   const c=id?DM_CLIENTES.find(x=>x._id===id):null;
   _dmCliEdit=c?{...c}:{_id:null, nombre:'', tel:'', email:'', dir:'', notas:''};
+  _dmCliBase=c?mpBaseDe(c):null; // guardado por campos: cómo estaba al abrirlo
   const x=_dmCliEdit, n=c?dmPedidosDe(c._id).length:0;
   const campo=(k,lbl,ancho)=>`<div class="dm-campo${ancho?' dm-campo-ancho':''}"><label class="dm-lbl">${lbl}</label><input value="${escH(x[k]||'')}" oninput="_dmCliEdit.${k}=this.value"></div>`;
   dmVentana('dm-cli-modal', c?'Cliente · '+escH(c.nombre||''):'＋ Cliente nuevo', `
@@ -18573,7 +18615,8 @@ async function dmClienteGuardar(){
   try{
     if(x._id){
       const v=DM_CLIENTES.find(c=>c._id===x._id)||{};
-      await FB_COL_DM_CLI.doc(x._id).update({...datos, actualizado:new Date().toISOString()});
+      await mpGuardarCampos(FB_COL_DM_CLI.doc(x._id), 'dmc:'+x._id, datos, {actualizado:new Date().toISOString()}, {base:_dmCliBase, sinBorrar:true});
+      _dmCliBase=_mpBase.get('dmc:'+x._id);
       const det=[['nombre','Nombre'],['tel','Teléfono'],['email','Email'],['dir','Dirección'],['notas','Notas']].map(([k,c])=>({c, a:v[k]||'', d:datos[k]}));
       novRegistrar({mod:'dailym', acc:'editar', que:'el cliente', titulo:datos.nombre, det, ref:{tipo:'dailym_cliente', id:x._id}, clave:'dmc:'+x._id});
     } else {
