@@ -29,6 +29,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Marca la versión publicada (el sistema compara esto para avisar que hay una nueva).
+      - name: Marcar versión
+        run: |
+          V="${GITHUB_SHA::12}"
+          grep -q "__MP_VERSION__" index.html
+          sed -i "s/__MP_VERSION__/$V/" index.html
+          echo "$V" > version.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
