@@ -8208,6 +8208,7 @@ async function iniciarSesionGoogle(){
   err.textContent='';
   if(btn)btn.disabled=true;
   if(label)label.textContent='Conectando…';
+  _mpLoginEnCurso=true;
   try{
     const result=await fbAuth.signInWithPopup(googleAuthProvider);
     const email=String((result.user&&result.user.email)||'').toLowerCase();
@@ -8229,6 +8230,7 @@ async function iniciarSesionGoogle(){
       err.style.display='block';
     }
   }finally{
+    _mpLoginEnCurso=false;
     if(btn)btn.disabled=false;
     if(label)label.textContent='Entrar con Google';
   }
@@ -8237,8 +8239,24 @@ async function iniciarSesionGoogle(){
 // Se dispara solo (sin click) cuando Firebase Auth ya tiene una sesión
 // guardada del navegador — reingreso automático mientras esté dentro de los
 // 14 días, y valida de nuevo el email por si la lista de autorizados cambió.
+// Mientras se entra con el botón (_mpLoginEnCurso) esta revisión no actúa: se
+// disparaba antes de que el botón anotara la fecha de ingreso, creía la sesión
+// vencida y la cerraba por atrás (entraban sin sesión: sin Presupuestos ni
+// Cotización, sin datos y sin guardar). El botón ya valida y llama a entrarComo.
+let _mpLoginEnCurso=false;
 fbAuth.onAuthStateChanged(function(user){
-  if(!user || perfilActivo) return;
+  if(_mpLoginEnCurso) return;
+  // Se perdió la sesión con el sistema abierto: volver a la pantalla de entrar
+  // con un aviso, en vez de seguir trabajando sin que nada se guarde.
+  if(!user){
+    if(_listenersYaIniciados){
+      _cerrarSesionReal();
+      const err=document.getElementById('login-error');
+      if(err){ err.textContent='Se cerró la sesión. Entrá de nuevo con Google.'; err.style.display='block'; }
+    }
+    return;
+  }
+  if(perfilActivo) return;
   const email=String(user.email||'').toLowerCase();
   if(!EMAILS_AUTORIZADOS.includes(email)){
     fbAuth.signOut();
@@ -13888,6 +13906,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-02', t:'Entrar con Google: se arregló una falla que, al entrar de cero (después de Salir o de 14 días), cerraba la sesión por atrás: no aparecían Presupuestos ni Cotización, no cargaban los datos y no se guardaba nada. Si la sesión se cierra con el sistema abierto, ahora vuelve a la pantalla de entrar con un aviso.'},
   {f:'2026-12-02', t:'Presupuestos: los renglones vacíos (viñeta sola) entre los ítems de una estación dejan un espacio en blanco en el PDF, sin el punto. Recetas: el botón <b>📄 PDF</b> ahora abre la receta para verla y además la descarga.'},
   {f:'2026-11-25', t:'Presupuestos: la lista se ordena por la fecha del evento: la más nueva arriba y hacia abajo las más viejas. Al final los que no tienen fecha.'},
   {f:'2026-11-25', t:'Clientes y Fichas Técnicas: campo nuevo <b>Dirección de ingreso de proveedores</b> en el Maestro de Clientes. En la ficha del evento se trae de ahí sola y se edita desde el cliente. Lo que ya estaba cargado en fichas viejas pasa al cliente.'},

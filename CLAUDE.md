@@ -24,6 +24,7 @@ Usuario: dueño del negocio, no técnico. Hablar en español rioplatense, resúm
 - Autoguardado genérico: eventos `change`/Enter → `sbSave(true)` o `guardarEventoActual()` (si está dentro de `#modal-evento-detalle`). Modales con cierre que guarda: `CIERRE_SEGURO_MODAL`.
 - Tab nueva → agregarla en `refrescarVistaActual` y en el switch de `switchTab`.
 - **Módulo nuevo → sumarlo en TODOS los lugares** (a pedido): `cambiarModulo` + su `TABS_*` y `tabs-*`, tarjeta `.mod-card` de la selección, menú de módulos del encabezado, `refrescarVistaActual`/`switchTab`, Novedades (`NOV_MODS` + `novRegistrar` en sus acciones + tipo de `ref` en `novIrRef`), Pedidos al sistema (`PED_MODS`), `pedContexto`, Actividad (`ACT_MODS` y `ACT_TABS`), `novPuedeVer`/`EMAILS_PRESUPUESTOS` si es restringido, y `NOV_SISTEMA`.
+- Login: `iniciarSesionGoogle` marca `_mpLoginEnCurso` mientras dura el popup y `fbAuth.onAuthStateChanged` no actúa en ese lapso (antes corría primero, no encontraba `MP_AUTH_TS_KEY` y cerraba la sesión por atrás: entraban sin sesión, sin módulos restringidos ni datos; 02/12/2026). Si la sesión se pierde con el sistema abierto, el mismo observador llama a `_cerrarSesionReal` y avisa en `#login-error`.
 - Acceso: `EMAILS_AUTORIZADOS` (login); Presupuestos y Cotización solo `EMAILS_PRESUPUESTOS` (Mariana, mppcatering, admmppcatering, felipelopezfuentework y felipelopezfuente24).
 
 ## Módulos (`cambiarModulo(perfil)`; tabs en `TABS_PROD/COT/COM/STOCK/PRESU`)
