@@ -7388,7 +7388,12 @@ function exportData(){const a=document.createElement('a');a.href=URL.createObjec
 // ── Sincronización en tiempo real (Firestore onSnapshot) ─────────────
 // Reemplaza la carga única (sbLoad) por un listener que recibe cada cambio
 // del documento — propio o de otro usuario/dispositivo — automáticamente.
-let camposEditandoActivos = 0;      // cuántos inputs/textarea/select tienen foco ahora mismo
+// ¿Hay un campo editable con el foco ahora mismo? Se mira en el momento (antes
+// era un contador de focusin/focusout que podía quedar trabado, por ejemplo si
+// un campo se desactivaba con el foco adentro, y la pantalla dejaba de
+// actualizarse sola). 
+const _mpCampoConFoco=()=>{ const a=document.activeElement; return !!(a && a!==document.body && esCampoEditable(a)); };
+let _refrescoPendiente=false;       // llegaron cambios mientras se escribía: redibujar al terminar
 let snapshotRemotoPendiente = null; // último snapshot remoto recibido mientras el usuario editaba
 let _dbListenerUnsub = null;
 let _mainCargado = false; // llegó mp_data/main (si no, sbSave no guarda: pisaría maestro_bebidas)
@@ -7460,7 +7465,7 @@ function refrescarVistaActual(){
 function aplicarActualizacionRemota(p){
   // Si el usuario está escribiendo en algún campo, no lo interrumpimos: se aplica
   // apenas termine de editar (ver listener de 'focusout' más abajo).
-  if(camposEditandoActivos>0){
+  if(_mpCampoConFoco()){
     snapshotRemotoPendiente=p;
     return;
   }
@@ -7499,6 +7504,7 @@ function aplicarActualizacionRemota(p){
   DB.stock=stockPrevio||{conteos:[]};
   DB.presupuestos=presupuestosPrevios||[];
   if(!DB.maestro_bebidas)DB.maestro_bebidas=[];
+  DB.maestro_bebidas.sort(); // con arrayUnion llegan en el orden en que se sumaron
   marcarSincronizado();
   if(perfilActivo) refrescarVistaActual();
 }
@@ -7533,6 +7539,7 @@ function sbListen(){
           // que queda en este documento es maestro_bebidas — se valida con
           // eso, solo para descartar un documento vacío/corrupto.
           if(Array.isArray(p.maestro_bebidas)){
+            p.maestro_bebidas.sort();
             aplicarActualizacionRemota(p);
             ok=true; _mainCargado=true;
           }
@@ -7944,7 +7951,11 @@ function guardarProveedor(id){
 let _refrescoTimer=null;
 function refrescarVistaSiCorresponde(){
   if(_refrescoTimer) return;
-  _refrescoTimer=setTimeout(()=>{ _refrescoTimer=null; if(perfilActivo && camposEditandoActivos===0) refrescarVistaActual(); }, 80);
+  _refrescoTimer=setTimeout(()=>{ _refrescoTimer=null;
+    if(!perfilActivo) return;
+    if(!_mpCampoConFoco()){ _refrescoPendiente=false; refrescarVistaActual(); }
+    else _refrescoPendiente=true; // se dibuja al salir del campo (focusout)
+  }, 80);
 }
 
 // Guardado inmediato al terminar de editar un campo (blur/change), con un
@@ -7960,9 +7971,14 @@ function programarGuardadoAutomatico(el){
   if(el && el.closest && el.closest('#tab-costeo,#tab-cotizaciones,#tab-prod_eventos,#mp-menu,#ped-modal,#tab-pedidos,#tab-comanda_vajilla,.vaj-form')) return; // Cotización guarda por su cuenta
   clearTimeout(_guardadoAutoTimer);
   const esCampoDeEvento = el && el.closest && el.closest('#modal-evento-detalle');
-  _guardadoAutoTimer=setTimeout(()=>{
-    esCampoDeEvento ? guardarEventoActual() : sbSave(true);
-  }, 400);
+  // Fuera de la ficha del evento no hay nada que guardar acá: cada módulo
+  // guarda lo suyo, y el documento único (solo la lista de bebidas) se guarda
+  // en registrarBebida. Antes cada cambio en cualquier lado reescribía ese
+  // documento con la copia de esta compu (podía pisar bebidas de otro y
+  // gastaba cupo).
+  // (El aviso al cerrar, _hayUnsaved, se apagaba con ese guardado: se apaga igual.)
+  if(!esCampoDeEvento){ _guardadoAutoTimer=setTimeout(()=>{ _hayUnsaved=false; }, 400); return; }
+  _guardadoAutoTimer=setTimeout(()=>guardarEventoActual(), 400);
 }
 
 // 'change' cubre selects/checkboxes/radios, que a veces confirman el valor
@@ -8013,25 +8029,25 @@ document.addEventListener('keydown', (e)=>{
   if(!esCampoEditable(e.target)) return;
   e.preventDefault();
   if(e.target.closest('#modal-evento-detalle')) guardarEventoActual();
-  else if(!e.target.closest('#tab-costeo,#tab-cotizaciones,#tab-prod_eventos,#ped-modal,#tab-pedidos')) sbSave(true);
   if(!moverFocoAbajoEnReceta(e.target)) moverFocoAlSiguienteCampo(e.target);
-}, true);
-document.addEventListener('focusin', (e)=>{
-  if(esCampoEditable(e.target)) camposEditandoActivos++;
 }, true);
 document.addEventListener('focusout', (e)=>{
   if(!esCampoEditable(e.target)) return;
-  camposEditandoActivos=Math.max(0, camposEditandoActivos-1);
   if(perfilActivo) programarGuardadoAutomatico(e.target);
   // Se pospone al siguiente tick para no pisar el foco cuando el usuario
   // pasa de un campo a otro (Tab): el focusin del nuevo campo llega justo después.
   setTimeout(()=>{
-    if(camposEditandoActivos===0 && snapshotRemotoPendiente){
+    if(!_mpCampoConFoco() && snapshotRemotoPendiente){
       const pendiente=snapshotRemotoPendiente;
       snapshotRemotoPendiente=null;
       aplicarActualizacionRemota(pendiente);
     }
   }, 0);
+  // Cambios de otros que llegaron mientras se escribía: se dibujan al rato
+  // (no enseguida, para no tapar el botón que se esté por apretar).
+  if(_refrescoPendiente) setTimeout(()=>{
+    if(_refrescoPendiente && perfilActivo && !_mpCampoConFoco()){ _refrescoPendiente=false; refrescarVistaActual(); }
+  }, 700);
 }, true);
 
 // Reemplaza el contenido completo de subproductos o platos (colección de
@@ -10267,7 +10283,7 @@ function renderEventoSheet(ev, sheetIdx){
             html+=`<td style="min-width:160px;position:relative">
               <input type="text" value="${escH(String(v||''))}" list="beb-list-${ri}"
                 style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:4px 6px;font-size:12px;font-family:inherit;outline:none"
-                oninput="updateEventoTabla('${c.key}',${ri},${ci},this.value);registrarBebida(this.value)">
+                oninput="updateEventoTabla('${c.key}',${ri},${ci},this.value)" onchange="registrarBebida(this.value)">
               <datalist id="beb-list-${ri}">${(DB.maestro_bebidas||[]).map(b=>`<option value="${escH(b)}">`).join('')}</datalist>
             </td>`;
           } else {
@@ -11702,8 +11718,13 @@ function registrarBebida(nombre){
   if(!DB.maestro_bebidas.includes(n)){
     DB.maestro_bebidas.push(n);
     DB.maestro_bebidas.sort();
-    clearTimeout(_guardadoBebidasTimer);
-    _guardadoBebidasTimer=setTimeout(()=>sbSave(true), 400);
+    // Se suma solo esta bebida en la base (arrayUnion), sin reescribir la
+    // lista entera con la copia de esta compu: así no se pisa lo que sumó
+    // otro. Se registra al terminar de escribir (onchange), no en cada tecla
+    // (antes quedaban pedazos: "Co", "Coc", "Coca").
+    if(!_mainCargado) return;
+    FB_DOC.update({'payload.maestro_bebidas': firebase.firestore.FieldValue.arrayUnion(n), updated_at:new Date().toISOString()})
+      .then(marcarSincronizado).catch(marcarErrorSincronizacion);
   }
 }
 // ── Exportar evento a PDF ─────────────────────────────────────────
@@ -13906,6 +13927,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-02', t:'Sincronización: la pantalla ya no puede quedar sin mostrar los cambios de los demás (si llegaban mientras escribías, ahora aparecen al salir del campo). La lista de bebidas de las fichas ya no se pisa entre compus ni se llena de pedazos de palabras.'},
   {f:'2026-12-02', t:'Entrar con Google: se arregló una falla que, al entrar de cero (después de Salir o de 14 días), cerraba la sesión por atrás: no aparecían Presupuestos ni Cotización, no cargaban los datos y no se guardaba nada. Si la sesión se cierra con el sistema abierto, ahora vuelve a la pantalla de entrar con un aviso.'},
   {f:'2026-12-02', t:'Presupuestos: los renglones vacíos (viñeta sola) entre los ítems de una estación dejan un espacio en blanco en el PDF, sin el punto. Recetas: el botón <b>📄 PDF</b> ahora abre la receta para verla y además la descarga.'},
   {f:'2026-11-25', t:'Presupuestos: la lista se ordena por la fecha del evento: la más nueva arriba y hacia abajo las más viejas. Al final los que no tienen fecha.'},
