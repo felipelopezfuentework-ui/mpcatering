@@ -18220,7 +18220,10 @@ async function dmCambiarEstado(id, estado){
 
 // ── Ventana propia (no se cierra al tocar afuera, para no perder lo cargado) ──
 function dmVentana(id, titulo, html, ancho){
-  dmVentanaCerrar(id);
+  // Solo saca la ventana anterior: NO usar dmVentanaCerrar acá, que además
+  // borra _dmEdit/_dmCliEdit (lo que se está por cargar) y dejaba la ventana
+  // sin datos: el mensaje no se ordenaba y Guardar no hacía nada.
+  { const ant=document.getElementById(id); if(ant) ant.remove(); }
   const ov=document.createElement('div'); ov.className='modal-ov open'; ov.id=id;
   ov.innerHTML=`<div class="modal dm-modal" style="max-width:${ancho||900}px">
     <div class="modal-hd"><span class="modal-title">${titulo}</span>
