@@ -12996,11 +12996,11 @@ function descargarRecetaPDF(tipo){
   const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   const d=recetaPdfDatos(tipo);
   recetaPdfDibujar(doc,d);
-  // Se abre en una pestaña nueva (visor de PDF del navegador): desde ahí se
-  // imprime o se guarda. Si el navegador bloquea la pestaña, se descarga.
+  // Se abre en una pestaña nueva (visor de PDF del navegador) y además se
+  // descarga (a pedido, las dos cosas).
   const fname='Receta_MP_'+d.nombre.replace(/[^a-zA-Z0-9]/g,'_').slice(0,30)+'.pdf';
-  const ventana=window.open(doc.output('bloburl'),'_blank');
-  if(!ventana) doc.save(fname);
+  window.open(doc.output('bloburl'),'_blank');
+  doc.save(fname);
 }
 // Junta lo que muestra la ventana de la receta (sub o plato) para el PDF.
 function recetaPdfDatos(tipo){
@@ -13882,6 +13882,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-02', t:'Presupuestos: los renglones vacíos (viñeta sola) entre los ítems de una estación dejan un espacio en blanco en el PDF, sin el punto. Recetas: el botón <b>📄 PDF</b> ahora abre la receta para verla y además la descarga.'},
   {f:'2026-11-25', t:'Presupuestos: la lista se ordena por la fecha del evento: la más nueva arriba y hacia abajo las más viejas. Al final los que no tienen fecha.'},
   {f:'2026-11-25', t:'Clientes y Fichas Técnicas: campo nuevo <b>Dirección de ingreso de proveedores</b> en el Maestro de Clientes. En la ficha del evento se trae de ahí sola y se edita desde el cliente. Lo que ya estaba cargado en fichas viejas pasa al cliente.'},
   {f:'2026-11-25', t:'Recetas: si escribís un ingrediente que no está en la base de insumos, en el renglón aparece el botón <b>＋ Agregar insumo</b> (en platos, en la columna Tipo). Se carga ahí mismo con lo que escribiste como nombre y queda elegido en la receta.'},
@@ -16457,7 +16458,13 @@ function presuDibujarPDF(d, modo){
     const listTop=photoTop+2, dispH=photoBottom-listTop;
     const CARTEL='Seleccionar 1 opción para todos los comensales';
     const CARTEL_H=5, CARTEL_GAP=1.6;
-    const itemsDe=est=>(est.items||'').split('\n').map(s=>s.trim()).filter(s=>rtSinFormato(s).trim());
+    // Los renglones vacíos entre ítems (viñeta sola en el formulario) quedan
+    // como '' = espacio en blanco en el PDF, sin viñeta (a pedido); los del
+    // principio y del final se sacan.
+    const vacioIt=s=>!rtSinFormato(s).trim();
+    const sinBordesVacios=a=>{ let i=0,j=a.length; while(i<j&&vacioIt(a[i]))i++; while(j>i&&vacioIt(a[j-1]))j--; return a.slice(i,j); };
+    const itemsDe=est=>sinBordesVacios((est.items||'').split('\n').map(s=>s.trim())).map(s=>vacioIt(s)?'':s);
+    const nPlatos=items=>items.filter(s=>s).length;
     // El cartel va en las estaciones con platos que tengan tildado "Se elige
     // 1 opción" (tildado por defecto; las guardadas sin la casilla cuentan
     // como tildadas).
@@ -16484,7 +16491,8 @@ function presuDibujarPDF(d, modo){
       if(part.cartel) h+=CARTEL_H*f+CARTEL_GAP*s;
       doc.setFont('times','normal'); doc.setFontSize(base.item*f);
       // Renglones con <nv> van sin viñeta (subtítulos dentro de la estación).
-      const itemLines=part.items.map(it=>/^<nv>/i.test(it)?rtSplit(it, listW-2):rtSplit('•  '+it, listW-2));
+      // Renglón vacío = un renglón de espacio, sin viñeta.
+      const itemLines=part.items.map(it=>!it?[]:/^<nv>/i.test(it)?rtSplit(it, listW-2):rtSplit('•  '+it, listW-2));
       itemLines.forEach((l,i)=>{ h+=l.length*renglon(s)+espItem(s,i,itemLines.length); });
       return {h, titleLines, titleLH, headH, itemLines, secLines, secLH, secH};
     }
@@ -16533,7 +16541,7 @@ function presuDibujarPDF(d, modo){
         if(cur.length<3 && altoHoja(prueba,1)<=dispH){ cur=prueba; break; }
         // 2) Entra achicando la hoja, porque lo que sobra son pocos platos.
         const sobran=part.items.length-cuantosEntran(cur, part);
-        const chica=part.items.length<=POCOS;
+        const chica=nPlatos(part.items)<=POCOS;
         if((chica || (cur.length<3 && sobran<=POCOS)) && escalaPara(prueba)){ cur=prueba; break; }
         // 3) No entra y la hoja ya tiene algo: la estación empieza en hoja
         //    nueva. Si es chica, se lleva con ella la última estación de la
@@ -16551,8 +16559,8 @@ function presuDibujarPDF(d, modo){
         // 5) Sola tampoco entra (lista muy larga): se parte, y el resto
         //    sigue en una hoja nueva con las mismas fotos y el título repetido.
         const k=Math.max(1, cuantosEntran([], part));
-        const resto=part.items.slice(k);
-        cur=[{...part, items:part.items.slice(0,k)}];
+        const resto=sinBordesVacios(part.items.slice(k));
+        cur=[{...part, items:sinBordesVacios(part.items.slice(0,k))}];
         cerrarHoja();
         if(!resto.length) break;
         curCont=true;
