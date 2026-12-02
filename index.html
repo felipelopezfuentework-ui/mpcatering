@@ -9139,8 +9139,6 @@ const COMANDA_TEMPLATE = [
       {tipo:'campos_multi', label:'', keys:[{k:'com_hora_ini',l:'Hora Comienzo'},{k:'com_hora_fin',l:'Hora Finalización'},{k:'com_locacion',l:'Locación'}]},
       {tipo:'campos_multi', label:'', keys:[{k:'com_inv_total',l:'Invitados',t:'number'}]},
       {tipo:'campo', label:'Dietas especiales', key:'dietas_especiales', readonlyDesdeEvento:true, inputType:'textarea'},
-      {tipo:'seccion', label:'DIETAS ESPECIALES'},
-      {tipo:'tabla_dietas', key:'com_dietas', cols:['Especiales','Vegetariano','Vegano','Celíaco','Hipertenso','Diabético','Cant']},
       {tipo:'seccion', label:'MENÚ DEL EVENTO'},
       {tipo:'tabla_menu', key:'com_menu', cols:['Menú','Unidades','Peso (g)'], addRow:true, defaultRows:15, secciones:true}
     ]
@@ -9175,14 +9173,6 @@ const COMANDA_TEMPLATE = [
         {nombre:'AMBIENTACIÓN / MANTELERÍA', items:['Floreros varios','Flores']},
         {nombre:'KIT BÁSICO', items:['Rollo de papel','Alcohol pulverizador','Botiquín','Detergente + esponja','Guantes','Faldones','Corbatas','Delantales cocina','Repasadores','Trapo rejilla']}
       ]}
-    ]
-  },
-  {
-    nombre: 'ARMADO VAJILLA',
-    campos: [
-      {tipo:'titulo', label:'ARMADO VAJILLA'},
-      {tipo:'info', label:'La columna Menú se completa sola desde el menú del evento (Ficha Técnica) y la Cantidad trae sola las Unidades de cada plato de la Comanda (en gris; si escribís otro número, queda el tuyo). La Vajilla se elige del maestro Stock vajilla (avisa si se pide más de lo que hay).'},
-      {tipo:'tabla_armado_vajilla', key:'armado_vajilla', cols:['Menú','Vajilla','Cantidad']}
     ]
   },
   {
@@ -11202,18 +11192,30 @@ function dropFilaTabla(event, key, targetIdx){
 // El armado de vajilla se hace al lado de cada plato. Usa EL MISMO dato que la
 // solapa Armado vajilla (datos.armado_vajilla, por "sección::plato"), así lo
 // ya cargado aparece solo y las dos pantallas muestran lo mismo.
+// Renglón del menú SIN plato con vajilla elegida (a pedido): la vajilla se
+// guarda en el mismo renglón, en la posición COM_VAJ_COL (las 3..6 son de un
+// formato viejo de 7 columnas), así se mueve y se borra junto con el renglón.
+// Si después se escribe un plato en ese renglón, se sigue mostrando hasta que
+// se toque y ahí pasa a "sección::plato".
+const COM_VAJ_COL=7;
+function comVajFila(row){
+  const o=Array.isArray(row)?row[COM_VAJ_COL]:null;
+  return (o && typeof o==='object' && !Array.isArray(o)) ? o : null;
+}
 function comVajPrep(datos){
   const key='armado_vajilla';
   if(!datos[key] || typeof datos[key]!=='object' || Array.isArray(datos[key])) datos[key]={};
   const vMapa=vajMapaNombres();
   Object.values(datos[key]).forEach(r=>{ if(r&&typeof r==='object'){ vajVincular(r,'vajilla',vMapa); vajArmadoUnirCant(r); } });
+  const secs=(Array.isArray(datos.com_menu_secciones)&&datos.com_menu_secciones.length)?datos.com_menu_secciones:[{filas:(datos.com_menu||[])}];
+  secs.forEach(sec=>(sec.filas||[]).forEach(f=>{ const o=comVajFila(f); if(o) vajVincular(o,'vajilla',vMapa); }));
   return vajTotales(datos, key, 'armado');
 }
 function comVajCeldas(datos, vTot, secNombre, secIdx, filaIdx, row){
   const key='armado_vajilla';
   const plato=Array.isArray(row)?String(row[0]||'').trim():'';
   const unid=Array.isArray(row)?String(row[1]==null?'':row[1]).trim():'';
-  const r=(plato && datos[key][(secNombre||'Sin sección')+'::'+plato]) || {};
+  const r=(plato && datos[key][(secNombre||'Sin sección')+'::'+plato]) || comVajFila(row) || {};
   const vx=vajPorId(r.vid);
   const man=String(r.cantidad_vajilla==null?'':r.cantidad_vajilla).trim(), auto=!man&&!!unid;
   return `<td style="padding:2px 2px">${vajInputHtml(vx, r.vajilla, 'armado', key, secIdx, filaIdx)}</td>
@@ -11588,10 +11590,22 @@ function updateArmadoVajillaCampo(key, secIdx, filaIdx, campo, valor){
   const fila = sec?.filas?.[filaIdx];
   if(!fila) return;
   const nombrePlato = String(fila[0]||'').trim();
-  if(!nombrePlato) return;
+  if(!nombrePlato){
+    // Renglón sin plato: la vajilla va en el mismo renglón (ver comVajFila).
+    if(!Array.isArray(fila)) return;
+    for(let i=0;i<COM_VAJ_COL;i++) if(fila[i]===undefined || fila[i]===null) fila[i]='';
+    if(!comVajFila(fila)) fila[COM_VAJ_COL]={};
+    fila[COM_VAJ_COL][campo]=valor;
+    return;
+  }
   const itemKey = (sec.nombre||'Sin sección')+'::'+nombrePlato;
   if(!ev.datos[key] || typeof ev.datos[key]!=='object' || Array.isArray(ev.datos[key])) ev.datos[key]={};
-  if(!ev.datos[key][itemKey] || typeof ev.datos[key][itemKey]!=='object') ev.datos[key][itemKey]={};
+  if(!ev.datos[key][itemKey] || typeof ev.datos[key][itemKey]!=='object'){
+    // Si el renglón tenía vajilla de cuando estaba sin plato, pasa al plato.
+    const o=comVajFila(fila);
+    ev.datos[key][itemKey]=o?{...o}:{};
+    if(o) fila[COM_VAJ_COL]='';
+  }
   ev.datos[key][itemKey][campo] = valor;
 }
 
@@ -11816,8 +11830,8 @@ function vajArmadoFilas(datos, key){
   const secs=(Array.isArray(datos.com_menu_secciones)&&datos.com_menu_secciones.length)?datos.com_menu_secciones:[{nombre:'', filas:(datos.com_menu||[])}];
   const out=[];
   secs.forEach((sec,secIdx)=>(sec.filas||[]).forEach((f,filaIdx)=>{
-    const p=Array.isArray(f)?String(f[0]||'').trim():''; if(!p) return;
-    const row=estado[(sec.nombre||'Sin sección')+'::'+p];
+    const p=Array.isArray(f)?String(f[0]||'').trim():''; if(!p && !comVajFila(f)) return;
+    const row=(p && estado[(sec.nombre||'Sin sección')+'::'+p]) || comVajFila(f) || undefined;
     vajArmadoUnirCant(row);
     const unid=Array.isArray(f)?String(f[1]==null?'':f[1]).trim():'';
     out.push({secIdx, filaIdx, row, unid});
@@ -12264,18 +12278,19 @@ function buildValueItems(ev, item){
   const conVajPdf=item.tipo==='tabla_menu' && item.key==='com_menu';
   const vajEst=(conVajPdf && ev.datos?.armado_vajilla && typeof ev.datos.armado_vajilla==='object' && !Array.isArray(ev.datos.armado_vajilla)) ? ev.datos.armado_vajilla : {};
   const conVaj=(row, secNombre)=>{ if(!conVajPdf || !Array.isArray(row)) return row;
-    const p=String(row[0]||'').trim(), r=(p && vajEst[(secNombre||'Sin sección')+'::'+p]) || {};
-    return [row[0], row[1], row[2], (p && r.vajilla) || '', p ? vajArmadoCant(r, row[1]) : '']; };
+    const p=String(row[0]||'').trim(), r=(p && vajEst[(secNombre||'Sin sección')+'::'+p]) || comVajFila(row) || {};
+    return [row[0]||'', row[1]||'', row[2]||'', r.vajilla || '', (p || r.vajilla) ? vajArmadoCant(r, row[1]) : '']; };
+  const visible=row=>Array.isArray(row) && row.some(cell=>limpiarValorPDF(cell));
   const colsPdf=conVajPdf ? [...(item.cols||[]), 'Vajilla', 'Cantidad'] : (item.cols||[]);
   if(item.tipo==='tabla_menu' && item.secciones){
     const secciones=Array.isArray(ev.datos?.[item.key+'_secciones']) ? ev.datos[item.key+'_secciones'] : [];
     if(secciones.length){
       const rows=[];
       secciones.forEach(sec=>{
-        const filasVisibles=(sec.filas||[]).filter(row=>Array.isArray(row) && row.some(cell=>limpiarValorPDF(cell)));
+        const filasVisibles=(sec.filas||[]).filter(row=>Array.isArray(row)).map(r=>conVaj(r, sec.nombre)).filter(visible);
         if(!filasVisibles.length) return; // omitir subsecciones sin filas cargadas
         rows.push({__seccion: sec.nombre || 'Sección'});
-        rows.push(...filasVisibles.map(r=>conVaj(r, sec.nombre)));
+        rows.push(...filasVisibles);
       });
       return rows.length ? [{label:item.label||'', value:rows, type:item.tipo, cols:colsPdf}] : [];
     }
@@ -12319,7 +12334,7 @@ function buildValueItems(ev, item){
       if(!row) return false;
       return Object.values(row).some(cell=>limpiarValorPDF(cell));
     });
-    if(conVajPdf) return visibleRows.length ? [{label:item.label||'', value:visibleRows.map(r=>conVaj(r, '')), type:item.tipo, cols:colsPdf}] : [];
+    if(conVajPdf){ const vr=rows.filter(r=>Array.isArray(r)).map(r=>conVaj(r, '')).filter(visible); return vr.length ? [{label:item.label||'', value:vr, type:item.tipo, cols:colsPdf}] : []; }
     return visibleRows.length ? [{label:item.label||'', value:visibleRows, type:item.tipo, cols:item.cols || []}] : [];
   }
   return [];
@@ -14386,6 +14401,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-02', t:'Fichas Técnicas: se sacó la solapa <b>Armado vajilla</b> (todo se arma en el menú de la Comanda, al lado de cada plato). En la Comanda, a un renglón <b>sin plato</b> también se le puede poner vajilla del maestro (sale en el PDF y cuenta para el stock). Se sacó el recuadro de dietas especiales: queda el campo de texto.'},
   {f:'2026-12-02', t:'Fichas Técnicas: en la <b>Comanda</b>, el menú ahora tiene las columnas <b>Vajilla</b> y <b>Cantidad</b> al lado de cada plato (lo mismo que Armado vajilla: se elige del maestro, la cantidad sale sola de las Unidades y avisa si no alcanza el stock). Lo que ya estaba cargado aparece solo. También sale en el PDF. La solapa Armado vajilla sigue por ahora con los mismos datos.'},
   {f:'2026-12-02', t:'Módulo nuevo <b>🥡 Daily M</b> (pedidos de viandas): panel con todos los clientes y sus pedidos. «Anotar pedido nuevo»: pegás el mensaje que llega por WhatsApp y el sistema lo ordena solo (cliente, entrega, productos, envío y total). Cada pedido saca su <b>Remito</b> (sin precios, con firma de recibido) y su <b>Comprobante</b> (con precios y total a pagar). Estados Pendiente / Entregado / Pagado y lo que queda por cobrar.'},
   {f:'2026-12-02', t:'Sincronización: la pantalla ya no puede quedar sin mostrar los cambios de los demás (si llegaban mientras escribías, ahora aparecen al salir del campo). La lista de bebidas de las fichas ya no se pisa entre compus ni se llena de pedazos de palabras.'},
@@ -17931,6 +17947,16 @@ function evChatBadgePintar(){
   let n=0; try{ n=comandaEventoActual?chatNoLeidos('ev_'+comandaEventoActual).length:0; }catch(e){}
   el.textContent=n>99?'99+':n; el.style.display=n?'':'none';
 }
+// Solapa de un atajo del chat: por nombre (si se saca una solapa, los números
+// cambian). Los atajos a «Armado vajilla» (ya no existe) abren la Comanda.
+function chatHojaDe(a){
+  const n=String((a&&a.solapa)||'').toUpperCase().trim();
+  if(n){
+    const i=COMANDA_TEMPLATE.findIndex(s=>s.nombre===n); if(i>=0) return i;
+    if(n==='ARMADO VAJILLA') return Math.max(0, COMANDA_TEMPLATE.findIndex(s=>s.nombre==='COMANDA'));
+  }
+  return Number(a&&a.hoja)||0;
+}
 function chatAbrirFicha(evId, hoja){
   const r=chatBuscarEv(evId);
   if(!r){ alert('No se encontró la ficha de este evento (puede que la hayan borrado).'); return; }
@@ -17984,7 +18010,7 @@ function chatMsgHtml(m, prev){
     docs.forEach(a=>{ cuerpo+=`<div class="chat-doc" onclick="chatBajarArchivo('${escH(m._id)}',${a.i})"><span class="chat-doc-ico">${/pdf/i.test(a.mime||a.nombre)?'📕':/sheet|excel|xls|csv/i.test(a.mime+a.nombre)?'📗':/word|doc/i.test(a.mime+a.nombre)?'📘':/video/i.test(a.mime)?'🎬':'📄'}</span><span class="chat-doc-c"><b>${escH(a.nombre||'Documento')}</b><small>${escH(chatTam(a.tam))} · tocá para abrir</small></span><span>⬇</span></div>`; });
     if(m.atajo){
       const r=chatBuscarEv(m.atajo.id);
-      cuerpo+=`<div class="chat-atajo-card" onclick="chatAbrirFicha('${escH(m.atajo.id)}',${Number(m.atajo.hoja)||0})"><span>📋</span><span class="chat-doc-c"><b>Ficha › ${escH(m.atajo.solapa||'')}</b><small>${escH((r&&r.ev.nombre)||m.atajo.nombre||'Evento')} · tocá para abrir</small></span></div>`;
+      cuerpo+=`<div class="chat-atajo-card" onclick="chatAbrirFicha('${escH(m.atajo.id)}',${chatHojaDe(m.atajo)})"><span>📋</span><span class="chat-doc-c"><b>Ficha › ${escH(m.atajo.solapa||'')}</b><small>${escH((r&&r.ev.nombre)||m.atajo.nombre||'Evento')} · tocá para abrir</small></span></div>`;
     }
     if(m.txt) cuerpo+=`<div class="chat-b-txt">${chatFormatear(m.txt)}</div>`;
   }
