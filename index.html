@@ -9051,7 +9051,7 @@ const MESES=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto
 // sacar ítems. Es texto libre (no es vajilla del maestro).
 const VSA_KIT_BASICO=['Alcohol (para fajinar)','Rollo de papel blanco','Repasador','Trapo rejilla','Detergente y esponja','Guantes de nitrilo','Servilleta de papel blanca','Botiquín','Bolsas de arranque','Papel film','Bandejas de mozo negra de 35 cm'];
 const VSA_SECCIONES_DEF=[{nombre:'CRISTALERÍA',items:[]},{nombre:'CUBERTERÍA',items:[]},{nombre:'VAJILLA',items:[]},{nombre:'BARRA',items:[]},
-  {nombre:'MANTELERÍA Y AMBIENTACIÓN',items:[]},{nombre:'EQUIPAMIENTO',items:[]},{nombre:'KIT BÁSICO',items:VSA_KIT_BASICO}];
+  {nombre:'MANTELERÍA Y AMBIENTACIÓN',items:[]},{nombre:'EQUIPAMIENTO',items:[]},{nombre:'UNIFORMES',items:[]},{nombre:'KIT BÁSICO',items:VSA_KIT_BASICO}];
 function vsaSecLibre(nombre){ return vajNorm(nombre)==='kit basico'; }
 function vsaSeccionesNuevas(){ return VSA_SECCIONES_DEF.map(sec=>({nombre:sec.nombre, items:sec.items.map(nombre=>({nombre, cantidad:'', armado:false, ingreso:false, egreso:false, reingreso:false, obs:''}))})); }
 const COMANDA_TEMPLATE = [
@@ -14442,6 +14442,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-04', t:'Fichas Técnicas → Vajilla salón: sección nueva <b>Uniformes</b>, igual que Cristalería y las demás (se elige del maestro de Stock vajilla). Aparece sola en todos los eventos.'},
   {f:'2026-12-02', t:'Fichas Técnicas → Vajilla salón: el botón <b>Desayuno buffet</b> (y formal) queda marcado con ✓ cuando está cargado; si lo tocás de nuevo, saca lo que había cargado. Secciones nuevas <b>Mantelería y ambientación</b> y <b>Equipamiento</b>, y el <b>Kit básico</b> que viene cargado en cada evento (alcohol, rollo de papel, repasador, trapo rejilla, detergente y esponja, guantes, servilletas, botiquín, bolsas, papel film y bandejas de mozo; se pueden sacar). Stock vajilla: se sacó la columna Área.'},
   {f:'2026-12-02', t:'Fichas Técnicas: se sacó la solapa <b>Armado vajilla</b> (todo se arma en el menú de la Comanda, al lado de cada plato). En la Comanda, a un renglón <b>sin plato</b> también se le puede poner vajilla del maestro (sale en el PDF y cuenta para el stock). Se sacó el recuadro de dietas especiales: queda el campo de texto.'},
   {f:'2026-12-02', t:'Fichas Técnicas: en la <b>Comanda</b>, el menú ahora tiene las columnas <b>Vajilla</b> y <b>Cantidad</b> al lado de cada plato (lo mismo que Armado vajilla: se elige del maestro, la cantidad sale sola de las Unidades y avisa si no alcanza el stock). Lo que ya estaba cargado aparece solo. También sale en el PDF. La solapa Armado vajilla sigue por ahora con los mismos datos.'},
