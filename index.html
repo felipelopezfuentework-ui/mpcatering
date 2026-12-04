@@ -14442,6 +14442,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-04', t:'Presupuestos: botón <b>🥤 BEBIDAS</b> al lado de 🍸 BARRA. Lo apretás y aparece la estación Bebidas con la lista sin alcohol (aguas con y sin gas, tónica, Coca-Cola común y Zero, Sprite, Ser lima limón, jugo de naranja y limonada); se edita como cualquier estación y se vuelve a ocultar con el mismo botón.'},
   {f:'2026-12-04', t:'Fichas Técnicas → Vajilla salón: sección nueva <b>Uniformes</b>, igual que Cristalería y las demás (se elige del maestro de Stock vajilla). Aparece sola en todos los eventos.'},
   {f:'2026-12-02', t:'Fichas Técnicas → Vajilla salón: el botón <b>Desayuno buffet</b> (y formal) queda marcado con ✓ cuando está cargado; si lo tocás de nuevo, saca lo que había cargado. Secciones nuevas <b>Mantelería y ambientación</b> y <b>Equipamiento</b>, y el <b>Kit básico</b> que viene cargado en cada evento (alcohol, rollo de papel, repasador, trapo rejilla, detergente y esponja, guantes, servilletas, botiquín, bolsas, papel film y bandejas de mozo; se pueden sacar). Stock vajilla: se sacó la columna Área.'},
   {f:'2026-12-02', t:'Fichas Técnicas: se sacó la solapa <b>Armado vajilla</b> (todo se arma en el menú de la Comanda, al lado de cada plato). En la Comanda, a un renglón <b>sin plato</b> también se le puede poner vajilla del maestro (sale en el PDF y cuenta para el stock). Se sacó el recuadro de dietas especiales: queda el campo de texto.'},
@@ -15764,7 +15765,14 @@ function renderPresuEstaciones(){
   // el PDF ni en esta lista; visible aparece en su lugar y se mueve como las demás.
   const iBarra=lista.findIndex(presuEsBarra);
   const barraOn=iBarra>=0 && lista[iBarra].incluir!==false;
-  const oculta=e=>presuEsBarra(e) && e.incluir===false;
+  const oculta=e=>(presuEsBarra(e)||presuEsBebidas(e)) && e.incluir===false;
+  // Bebidas: mismo botón que la barra (lista sin alcohol precargada).
+  const iBeb=lista.findIndex(presuEsBebidas);
+  const bebOn=iBeb>=0 && lista[iBeb].incluir!==false;
+  const bebBtn=`<button type="button" class="presu-barra-btn${bebOn?' on':''}" onclick="presuBebidasToggle()" title="${bebOn?'Ocultar las bebidas (no salen en el PDF)':'Mostrar las bebidas sin alcohol en el PDF'}">
+      <span class="pbb-ico">🥤</span><span class="pbb-tit">BEBIDAS</span>
+      <span class="pbb-est">${bebOn?'Visible · sale en el PDF':'Oculta · no sale en el PDF'}</span>
+      <span class="pbb-acc">${bebOn?'Ocultar':'Mostrar'}</span></button>`;
   const barraBtn=`<button type="button" class="presu-barra-btn${barraOn?' on':''}" onclick="presuBarraToggle()" title="${barraOn?'Ocultar la barra (no sale en el PDF)':'Mostrar la barra en el PDF'}">
       <span class="pbb-ico">🍸</span><span class="pbb-tit">BARRA</span>
       <span class="pbb-est">${barraOn?'Visible · sale en el PDF':'Oculta · no sale en el PDF'}</span>
@@ -15792,7 +15800,7 @@ function renderPresuEstaciones(){
     nEst++;
     return estHtml(e,i,nEst,enSeccion);
   }).join('');
-  cont.innerHTML=`<div style="margin-bottom:12px">${barraBtn}</div>`+(cuerpo || '<div style="font-size:11.5px;color:var(--text3)">Sin estaciones todavía.</div>');
+  cont.innerHTML=`<div style="margin-bottom:12px;display:grid;gap:8px">${barraBtn}${bebBtn}</div>`+(cuerpo || '<div style="font-size:11.5px;color:var(--text3)">Sin estaciones todavía.</div>');
   renderPresuFotos();
   presuCabeActualizar();
   function estHtml(e,i,num,dentro){
@@ -15800,7 +15808,7 @@ function renderPresuEstaciones(){
     const borde=dentro?';margin-left:22px;border-left:3px solid var(--mp-gold,#c8a951)':'';
     return `
     <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--surface2)${e.incluir===false&&!esBarra?';opacity:.6':''}${borde}${esBarra?';border-color:var(--mp-gold,#c8a951)':''}">
-      ${esBarra?`<div class="presu-barra-tag">🍸 BARRA</div>`:e.incluir!==undefined?`<label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin:0 0 10px;padding:7px 10px;border-radius:6px;background:var(--surface);border:1px dashed var(--border);font-weight:600"><input type="checkbox" ${e.incluir?'checked':''} onchange="_presuEdit.estaciones[${i}].incluir=this.checked;renderPresuEstaciones()"> Mostrar en el PDF</label>`:''}
+      ${esBarra?`<div class="presu-barra-tag">🍸 BARRA</div>`:presuEsBebidas(e)?`<div class="presu-barra-tag">🥤 BEBIDAS</div>`:e.incluir!==undefined?`<label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin:0 0 10px;padding:7px 10px;border-radius:6px;background:var(--surface);border:1px dashed var(--border);font-weight:600"><input type="checkbox" ${e.incluir?'checked':''} onchange="_presuEdit.estaciones[${i}].incluir=this.checked;renderPresuEstaciones()"> Mostrar en el PDF</label>`:''}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <label style="margin:0">Estación ${num} — título</label>
         <div style="display:flex;gap:4px;flex-wrap:wrap">
@@ -15819,6 +15827,15 @@ function renderPresuEstaciones(){
     </div>`; }
 }
 function presuEsBarra(e){ return !!(e && e.tipo!=='seccion' && (e.barra||/^barra cl[aá]sica$/i.test(String(e.titulo||'').trim()))); }
+function presuEsBebidas(e){ return !!(e && e.tipo!=='seccion' && e.bebidas); }
+// Botón 🥤 BEBIDAS: igual que la barra; si el presupuesto no tiene, la agrega al final.
+function presuBebidasToggle(){
+  if(!_presuEdit) return;
+  const e=_presuEdit.estaciones.find(presuEsBebidas);
+  if(!e){ _presuEdit.estaciones.push({...presuEstacionBebidas(), incluir:true}); }
+  else e.incluir=(e.incluir===false);
+  renderPresuEstaciones();
+}
 // Botón 🍸 BARRA: muestra/oculta la barra; si el presupuesto no tiene, la agrega al final.
 function presuBarraToggle(){
   if(!_presuEdit) return;
@@ -16348,10 +16365,11 @@ function presuEstacionBarraClasica(){
 }
 // Bebidas: como la Barra (va a la solapa BARRA de la ficha, no a Producción)
 // pero sale en el PDF por defecto. Los jugos licuados se suman con su casilla.
-const PRESU_BEBIDAS_ITEMS=['Gaseosas línea Coca-Cola','Agua con y sin gas','Pomelada','Limonada'];
+// Lista sin alcohol (la del evento con más bebidas sin alcohol, Cumpleaños Pablo; 04/12/2026).
+const PRESU_BEBIDAS_ITEMS=['Agua sin gas','Agua con gas','Agua tónica','Coca-Cola común','Coca-Cola Zero','Sprite','Ser lima limón','Jugo de naranja','Limonada'];
 const PRESU_BEBIDAS_JUGOS='Jugos licuados';
 function presuEstacionBebidas(){
-  return {titulo:'Bebidas', items:PRESU_BEBIDAS_ITEMS.join('\n'), precio:'', unaOpcion:false, incluir:true, bebidas:true};
+  return {titulo:'Bebidas', items:PRESU_BEBIDAS_ITEMS.join('\n'), precio:'', unaOpcion:false, incluir:false, bebidas:true};
 }
 function presuBebidasTieneJugos(e){ return rtSinFormato(e.items).split('\n').some(l=>l.trim().toLowerCase()===PRESU_BEBIDAS_JUGOS.toLowerCase()); }
 function presuBebidasJugos(i, poner){
