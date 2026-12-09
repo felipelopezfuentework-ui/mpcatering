@@ -11231,17 +11231,17 @@ function comVajCeldas(datos, vTot, secNombre, secIdx, filaIdx, row){
   const unid=Array.isArray(row)?String(row[1]==null?'':row[1]).trim():'';
   const r=(plato && datos[key][(secNombre||'Sin sección')+'::'+plato]) || comVajFila(row) || {};
   const vx=vajPorId(r.vid);
-  const man=String(r.cantidad_vajilla==null?'':r.cantidad_vajilla).trim(), auto=!man&&!!unid;
+  const man=String(r.cantidad_vajilla==null?'':r.cantidad_vajilla).trim(), sigue=vajCantSigueUnid(r), auto=sigue&&!man&&!!unid;
   return `<td style="padding:2px 2px">${vajInputHtml(vx, r.vajilla, 'armado', key, secIdx, filaIdx)}</td>
-    <td style="padding:2px 2px"><input type="number" data-vajcant="1" value="${escH(man||unid)}" placeholder="${escH(unid)}" class="${auto?'vaj-cant-auto':''}"
-      title="Cantidad de vajilla: sale sola de las Unidades (en gris). Si escribís otro número, queda el tuyo; si lo borrás, vuelve a las Unidades."
+    <td style="padding:2px 2px"><input type="number" data-vajcant="1"${sigue?' data-vajauto="1"':''} value="${escH(man||(sigue?unid:''))}" placeholder="${sigue?escH(unid):''}" class="${auto?'vaj-cant-auto':''}"
+      title="${sigue?'Cantidad de vajilla: sale sola de las Unidades (en gris). Si escribís otro número, queda el tuyo; si lo borrás, vuelve a las Unidades.':'Cantidad de vajilla: se escribe a mano.'}"
       style="width:100%;text-align:center;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
-      oninput="this.classList.toggle('vaj-cant-auto',!this.value.trim());updateArmadoVajillaCampo('${key}',${secIdx},${filaIdx},'cantidad_vajilla',this.value);vajAvisosPintar('${key}','armado')">${vajAvisoHtml(`vaj-av-${key}-${secIdx}-${filaIdx}`, vx, vx?(vTot[vx._id]||0):0)}</td>`;
+      oninput="if(this.dataset.vajauto)this.classList.toggle('vaj-cant-auto',!this.value.trim());updateArmadoVajillaCampo('${key}',${secIdx},${filaIdx},'cantidad_vajilla',this.value);vajAvisosPintar('${key}','armado')">${vajAvisoHtml(`vaj-av-${key}-${secIdx}-${filaIdx}`, vx, vx?(vTot[vx._id]||0):0)}</td>`;
 }
 // Al cambiar las Unidades, la Cantidad de vajilla automática (en gris) la sigue.
 function comVajUnidCambio(el){
   const tr=el.closest('tr'), c=tr && tr.querySelector('input[data-vajcant]');
-  if(!c) return;
+  if(!c || !c.dataset.vajauto) return;
   c.placeholder=el.value;
   if(!c.value.trim() || c.classList.contains('vaj-cant-auto')){ c.value=el.value; c.classList.toggle('vaj-cant-auto', !!el.value.trim()); }
 }
@@ -11608,7 +11608,7 @@ function updateArmadoVajillaCampo(key, secIdx, filaIdx, campo, valor){
     // Renglón sin plato: la vajilla va en el mismo renglón (ver comVajFila).
     if(!Array.isArray(fila)) return;
     for(let i=0;i<COM_VAJ_COL;i++) if(fila[i]===undefined || fila[i]===null) fila[i]='';
-    if(!comVajFila(fila)) fila[COM_VAJ_COL]={};
+    if(!comVajFila(fila)) fila[COM_VAJ_COL]={sinAuto:true};
     fila[COM_VAJ_COL][campo]=valor;
     return;
   }
@@ -11617,7 +11617,7 @@ function updateArmadoVajillaCampo(key, secIdx, filaIdx, campo, valor){
   if(!ev.datos[key][itemKey] || typeof ev.datos[key][itemKey]!=='object'){
     // Si el renglón tenía vajilla de cuando estaba sin plato, pasa al plato.
     const o=comVajFila(fila);
-    ev.datos[key][itemKey]=o?{...o}:{};
+    ev.datos[key][itemKey]=o?{...o}:{sinAuto:true};
     if(o) fila[COM_VAJ_COL]='';
   }
   ev.datos[key][itemKey][campo] = valor;
@@ -11860,9 +11860,15 @@ function vajArmadoUnirCant(r){
   if(!v && p){ r.cantidad_vajilla=r.cantidad_porciones; r.cantidad_porciones=''; }
 }
 // Cantidad de un renglón de Armado vajilla: la escrita a mano o, si no hay, las Unidades del plato en la Comanda.
+// Desde 09/12/2026 (a pedido) la cantidad de vajilla se escribe siempre a mano: los
+// renglones nuevos llevan sinAuto y no copian las Unidades. Solo los armados que ya
+// existían antes siguen tomando las Unidades cuando la cantidad está vacía.
+function vajCantSigueUnid(r){
+  return !!(r && typeof r==='object' && !r.sinAuto && Object.keys(r).length);
+}
 function vajArmadoCant(r, unid){
   const man=r?String(r.cantidad_vajilla==null?'':r.cantidad_vajilla).trim():'';
-  return man || String(unid==null?'':unid).trim() || (r&&r.cantidad_porciones) || '';
+  return man || (vajCantSigueUnid(r) ? String(unid==null?'':unid).trim() : '') || (r&&r.cantidad_porciones) || '';
 }
 // Renglones de Armado vajilla del evento (mismo armado que la pantalla).
 function vajArmadoFilas(datos, key){
