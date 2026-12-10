@@ -7379,10 +7379,70 @@ function mpSnap(clave, fn){
     if(!antes && _mpSrv[clave]){ presuRepararTextos(); prodCompletarMenus(); recetasCorregirCostoMerma(); }
   };
 }
+// ¿Hay internet de verdad? (navigator.onLine dice true si hay wifi aunque el wifi no tenga internet).
+// Prueba dos lugares a la vez: la página publicada y Google (donde está la base); con que conteste uno, hay.
+let _mpSinInternet=false, _mpPingFallos=0, _mpPingando=false, _mpPingUlt=0;
+const MP_PING_SEG=20;
+function mpHayInternet(){
+  if(!navigator.onLine) return Promise.resolve(false);
+  if(location.protocol==='file:') return Promise.resolve(true);
+  const probar=(url,op)=>new Promise(res=>{
+    const ctl=window.AbortController?new AbortController():null;
+    const t=setTimeout(()=>{ try{ctl&&ctl.abort();}catch(e){} res(false); },6000);
+    fetch(url,Object.assign({cache:'no-store',signal:ctl?ctl.signal:undefined},op||{}))
+      .then(()=>{ clearTimeout(t); res(true); }).catch(()=>{ clearTimeout(t); res(false); });
+  });
+  return new Promise(res=>{
+    let n=0, listo=false;
+    const fin=ok=>{ if(listo) return; if(ok){ listo=true; res(true); } else if(++n===2){ listo=true; res(false); } };
+    probar('version.txt?ping='+Date.now()).then(fin);
+    probar('https://firestore.googleapis.com/?ping='+Date.now(),{mode:'no-cors'}).then(fin);
+  });
+}
+// Sin internet: cartel que frena todo (clics y teclado) hasta que vuelva.
+function mpSinInternet(si){
+  if(si){
+    _mpSinInternet=true;
+    const a=document.activeElement;
+    if(a && a!==document.body && a.blur){ try{ a.blur(); }catch(e){} } // lo escrito queda guardado en la cola
+    mpSyncCartel('offline');
+    return;
+  }
+  if(!_mpSinInternet) return;
+  _mpSinInternet=false; _mpPingFallos=0;
+  const ahora=Date.now();
+  _mpArreglo=null;
+  if(_mpLatidoPend) _mpLatidoPend=ahora;
+  if(_mpDesconectadoDesde) _mpDesconectadoDesde=ahora;
+  const ov=document.getElementById('mp-sync-caido'); if(ov && ov.dataset.tipo==='offline') mpSyncCartel(null);
+  try{ fbDb.enableNetwork().catch(()=>{}); }catch(e){}
+  if(typeof actGuardar==='function') setTimeout(()=>{ try{ actGuardar(); }catch(e){} }, 500);
+}
+// Se fija si hay internet; sin internet hace falta que falle 2 veces seguidas
+// (una sola puede ser una conexión lenta), salvo que el navegador ya diga que no hay red.
+function mpRevisarInternet(){
+  if(_mpPingando) return;
+  _mpPingando=true; _mpPingUlt=Date.now();
+  mpHayInternet().then(ok=>{
+    _mpPingando=false;
+    if(ok){ mpSinInternet(false); _mpPingFallos=0; return; }
+    _mpPingFallos++;
+    if(!navigator.onLine || _mpPingFallos>=2 || _mpSinInternet) mpSinInternet(true);
+    else setTimeout(mpRevisarInternet, 2000);
+  });
+}
+window.addEventListener('offline',()=>{ if(fbAuth.currentUser) mpSinInternet(true); });
+window.addEventListener('online',()=>{ if(fbAuth.currentUser) mpRevisarInternet(); });
+// Con el cartel que bloquea puesto, el teclado tampoco escribe en lo que tenía el cursor.
+['keydown','keypress','beforeinput','paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{
+  const ov=document.getElementById('mp-sync-caido');
+  if(!ov || ov.classList.contains('mp-sync-suave') || ov.contains(e.target)) return;
+  e.preventDefault(); e.stopPropagation();
+},true));
 function mpConexion(ok){
-  if(ok){ _mpConectado=true; _mpDesconectadoDesde=0;
+  if(ok){ _mpConectado=true; _mpDesconectadoDesde=0; if(_mpSinInternet){ _mpSinInternet=false; _mpPingFallos=0; }
     const ov=document.getElementById('mp-sync-caido'); if(ov && ov.dataset.tipo==='offline') mpSyncCartel(null); }
-  else if(!_mpDesconectadoDesde) _mpDesconectadoDesde=Date.now();
+  else if(!_mpDesconectadoDesde){ _mpDesconectadoDesde=Date.now(); setTimeout(()=>{ if(_mpDesconectadoDesde && fbAuth.currentUser) mpRevisarInternet(); }, 3000); }
 }
 function mpSyncIniciar(){
   _mpSyncInicio=Date.now(); _mpSyncCaido=false; _mpArreglo=null;
@@ -7391,7 +7451,7 @@ function mpSyncIniciar(){
 function mpSyncDetener(){
   clearInterval(_mpSyncTimer); _mpSyncTimer=null; _mpSyncCaido=false; _mpConectado=false; _mpDesconectadoDesde=0; _mainCargado=false;
   Object.keys(_mpSrv).forEach(k=>delete _mpSrv[k]);
-  _mpEsperadas.clear(); _mpLatidoPend=0; _mpArreglo=null;
+  _mpEsperadas.clear(); _mpLatidoPend=0; _mpArreglo=null; _mpSinInternet=false; _mpPingFallos=0;
   const ov=document.getElementById('mp-sync-caido'); if(ov) ov.remove();
 }
 // Qué anda mal con la sincronización (null = todo bien o todavía arrancando).
@@ -7407,9 +7467,14 @@ function mpSyncProblema(ahora){
 }
 function mpSyncRevisar(){
   if(!fbAuth.currentUser) return;
-  if(_mpSyncCaido){ if(_mpSyncCaido!=='cupo') mpSyncArreglar('error'); return; }
   const ahora=Date.now();
-  if(!navigator.onLine){ mpSyncCartel('offline'); return; }
+  // Internet primero: sin internet no se intenta arreglar ni recargar (saldría la pantalla de error del navegador).
+  if(!navigator.onLine){ mpSinInternet(true); return; }
+  if(_mpSinInternet){ mpRevisarInternet(); return; }
+  const visible=document.visibilityState==='visible';
+  const sospecha=(_mpDesconectadoDesde && ahora-_mpDesconectadoDesde>8000) || (_mpLatidoPend && ahora-_mpLatidoPend>15000) || _mpSyncCaido==='error';
+  if(visible && (sospecha || ahora-_mpPingUlt>MP_PING_SEG*1000)) mpRevisarInternet();
+  if(_mpSyncCaido){ if(_mpSyncCaido!=='cupo') mpSyncArreglar('error'); return; }
   const prob=mpSyncProblema(ahora);
   if(prob){ mpSyncArreglar(prob); return; }
   if(!_mpConectado || _mpDesconectadoDesde) return; // arrancando o reconectándose: se espera
@@ -7465,6 +7530,7 @@ async function mpTerminarDeGuardar(ms){
 // Recarga solo después de guardar todo; si hay algo que no llegó a la base y
 // se perdería, pregunta (a mano) o no recarga (sola).
 async function mpRecargarGuardando(aMano){
+  if(!(await mpHayInternet())){ mpSinInternet(true); return false; } // recargar sin internet = pantalla de error
   const listo=await mpTerminarDeGuardar(aMano?8000:10000);
   if(!listo){
     if(!aMano) return false;
@@ -7474,13 +7540,15 @@ async function mpRecargarGuardando(aMano){
   return true;
 }
 async function mpRecargarSola(){
+  if(_mpSinInternet) return;
+  if(!(await mpHayInternet())){ mpSinInternet(true); return; }
   try{ sessionStorage.setItem('mp_recarga_sola', String(Date.now())); }catch(e){}
   let ov=document.getElementById('mp-sync-caido');
   if(!ov){ ov=document.createElement('div'); ov.id='mp-sync-caido'; document.body.appendChild(ov); }
   ov.dataset.tipo='recargando'; ov.className='mp-sync-suave';
   ov.innerHTML='<div class="mpv-pill"><span class="mpv-giro">⟳</span> Poniendo al día los datos…</div>';
   await new Promise(r=>setTimeout(r,700));
-  if(!(await mpRecargarGuardando(false))){ ov.remove(); mpSyncCartel('poner-al-dia'); }
+  if(!(await mpRecargarGuardando(false))){ if(ov.dataset.tipo==='recargando') ov.remove(); if(!_mpSinInternet) mpSyncCartel('poner-al-dia'); }
 }
 function mpIndicadorPoniendoAlDia(si){
   const el=document.getElementById('autosave-indicator'); if(!el) return;
@@ -7504,7 +7572,7 @@ function mpSyncCartel(tipo, origen, err){
   if(!tipo){ if(ov && ov.dataset.tipo!=='recargando') ov.remove(); return; }
   if(ov && ov.dataset.tipo==='recargando') return;
   const T={
-    offline:['📶','Se cortó internet','Apenas vuelva, el sistema sigue solo.',false],
+    offline:['📶','Se cortó internet','Para que no se pierda nada, el sistema queda frenado hasta que vuelva. Lo que ya escribiste queda guardado y se sube solo: no cierres esta ventana.',false],
     'poner-al-dia':['🔄','Hay que poner al día los datos','Así ves todo completo y actualizado. Lo que ya guardaste no se pierde.',true],
     cupo:['⏳','Por hoy se usó todo el cupo de la base','Firebase (plan gratis) frenó el acceso hasta la madrugada. Avisale a Felipe.',true]
   }[tipo];
@@ -14448,6 +14516,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-10', t:'<b>Sin internet, el sistema se frena</b>: si se corta internet (también si el wifi sigue conectado pero no anda), aparece el cartel «Se cortó internet» y no deja hacer clic ni escribir hasta que vuelva, así nadie trabaja sobre datos que no se guardan. Lo que ya estaba escrito queda guardado y se sube solo cuando vuelve. Sin internet el sistema ya no intenta actualizarse solo (eso dejaba la pantalla de error del navegador).'},
   {f:'2026-12-09', t:'Fichas Técnicas → Comanda: la <b>cantidad de vajilla</b> del menú ya no copia las Unidades del plato (si ponés 3 buñuelos, la vajilla no se pone 3 sola): se escribe a mano. Lo que ya estaba cargado queda como estaba.'},
   {f:'2026-12-04', t:'Presupuestos: botón <b>🥤 BEBIDAS</b> al lado de 🍸 BARRA. Lo apretás y aparece la estación Bebidas con la lista sin alcohol (aguas con y sin gas, tónica, Coca-Cola común y Zero, Sprite, Ser lima limón, jugo de naranja y limonada); se edita como cualquier estación y se vuelve a ocultar con el mismo botón.'},
   {f:'2026-12-04', t:'Fichas Técnicas → Vajilla salón: sección nueva <b>Uniformes</b>, igual que Cristalería y las demás (se elige del maestro de Stock vajilla). Aparece sola en todos los eventos.'},
