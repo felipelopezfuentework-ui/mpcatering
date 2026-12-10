@@ -856,6 +856,8 @@ input.vaj-elegir.vaj-sin{color:var(--red,#c0392b);border-bottom:1px dashed var(-
 #mp-sync-caido .mpv-tit{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--mp-plum);line-height:1.25}
 #mp-sync-caido .mpv-txt{font-size:14px;color:var(--text2);margin:8px 0 20px}
 #mp-sync-caido .mpv-btn{width:100%;padding:13px;font-size:16px;font-weight:700;border-radius:12px;justify-content:center}
+#mp-sync-caido .mpv-alerta{margin:-6px 0 18px;padding:12px 14px;border-radius:12px;background:#fdecec;border:2px solid #c0392b;color:#a5281b;font-size:16px;font-weight:800;line-height:1.3;animation:mpvLatido 1.6s ease-in-out infinite}
+@keyframes mpvLatido{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 #mp-sync-caido .mpv-espera{font-size:13px;color:var(--text3)}
 #mp-sync-caido .mpv-det{margin-top:12px;font-size:10.5px;color:var(--text3)}
 #mp-version-nueva .mpv-luego{margin-top:12px;background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;text-decoration:underline;font-family:inherit}
@@ -7572,7 +7574,7 @@ function mpSyncCartel(tipo, origen, err){
   if(!tipo){ if(ov && ov.dataset.tipo!=='recargando') ov.remove(); return; }
   if(ov && ov.dataset.tipo==='recargando') return;
   const T={
-    offline:['📶','Se cortó internet','Para que no se pierda nada, el sistema queda frenado hasta que vuelva. Lo que ya escribiste queda guardado y se sube solo: no cierres esta ventana.',false],
+    offline:['📶','Se cortó internet','Para que no se pierda nada, el sistema queda frenado hasta que vuelva. Lo que ya escribiste queda guardado y se sube solo cuando vuelva.',false,'⚠️ No cierres ni recargues esta ventana'],
     'poner-al-dia':['🔄','Hay que poner al día los datos','Así ves todo completo y actualizado. Lo que ya guardaste no se pierde.',true],
     cupo:['⏳','Por hoy se usó todo el cupo de la base','Firebase (plan gratis) frenó el acceso hasta la madrugada. Avisale a Felipe.',true]
   }[tipo];
@@ -7583,6 +7585,7 @@ function mpSyncCartel(tipo, origen, err){
   const det=err?String(err.code||err.message||'')+(origen?' · '+origen:''):'';
   ov.innerHTML=`<div class="mpv-card"><div class="mpv-ico">${T[0]}</div><div class="mpv-tit">${T[1]}</div>
     <div class="mpv-txt">${T[2]}</div>
+    ${T[4]?`<div class="mpv-alerta">${T[4]}</div>`:''}
     ${T[3]?'<button type="button" class="btn btn-primary mpv-btn">⟳ Poner al día</button>':'<div class="mpv-espera">Esperando conexión…</div>'}
     ${det?`<div class="mpv-det">${escH(det)}</div>`:''}</div>`;
   const b=ov.querySelector('.mpv-btn');
