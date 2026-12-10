@@ -823,12 +823,14 @@ tr.total-row{background:rgba(92,45,110,.08)!important;font-weight:700;color:var(
 .rec-clic{cursor:pointer;transition:box-shadow .2s,transform .2s,background .2s}
 .card.rec-clic:hover{box-shadow:0 6px 20px rgba(61,26,82,.12);transform:translateY(-1px)}
 tr.rec-clic:hover td{background:var(--accent-light)}
-#mp-version-nueva{position:fixed;inset:0;z-index:100000;background:rgba(13,4,24,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:mpAparece .3s ease}
-#mp-version-nueva .mpv-card{background:var(--surface);border-radius:20px;padding:30px 34px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45);border:2px solid var(--mp-gold);animation:mpModal .45s cubic-bezier(.2,.9,.3,1.1)}
-#mp-version-nueva .mpv-ico{font-size:44px;line-height:1;margin-bottom:10px}
-#mp-version-nueva .mpv-tit{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--mp-plum);line-height:1.25}
-#mp-version-nueva .mpv-txt{font-size:14px;color:var(--text2);margin:8px 0 20px}
-#mp-version-nueva .mpv-btn{width:100%;padding:13px;font-size:16px;font-weight:700;border-radius:12px;justify-content:center}
+/* Carteles del sistema (versión nueva, sin internet, poniendo al día, no se guardó, cupo): todos con la misma forma */
+#mp-version-nueva,#mp-sync-caido{position:fixed;inset:0;z-index:100000;background:rgba(13,4,24,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:mpAparece .3s ease}
+#mp-sync-caido{z-index:100001}
+#mp-version-nueva .mpv-card,#mp-sync-caido .mpv-card{background:var(--surface);border-radius:20px;padding:30px 34px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45);border:2px solid var(--mp-gold);animation:mpModal .45s cubic-bezier(.2,.9,.3,1.1)}
+#mp-version-nueva .mpv-ico,#mp-sync-caido .mpv-ico{font-size:44px;line-height:1;margin-bottom:10px}
+#mp-version-nueva .mpv-tit,#mp-sync-caido .mpv-tit{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--mp-plum);line-height:1.25}
+#mp-version-nueva .mpv-txt,#mp-sync-caido .mpv-txt{font-size:14px;color:var(--text2);margin:8px 0 20px}
+#mp-version-nueva .mpv-btn,#mp-sync-caido .mpv-btn{width:100%;padding:13px;font-size:16px;font-weight:700;border-radius:12px;justify-content:center}
 .vaj-tabla{width:100%;min-width:900px;table-layout:fixed}
 .vaj-tabla td{padding:3px 4px}
 .vaj-tabla input,.vaj-tabla select{width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:4px 5px;font-size:12px;font-family:inherit;outline:none}
@@ -846,17 +848,8 @@ input.vaj-elegir{width:100%;background:transparent;border:none;border-bottom:1px
 input.vaj-elegir:focus{cursor:text;border-bottom-color:var(--mp-violet)}
 input.vaj-elegir.vaj-sin{color:var(--red,#c0392b);border-bottom:1px dashed var(--red,#c0392b)}
 .vaj-falta{font-size:10.5px;font-weight:700;color:var(--red,#c0392b);text-align:center;line-height:1.2;min-height:0}
-#mp-sync-caido{position:fixed;inset:0;z-index:100001;background:rgba(13,4,24,.35);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px;animation:mpAparece .4s ease}
-#mp-sync-caido.mp-sync-suave{background:transparent;backdrop-filter:none;pointer-events:none;align-items:flex-start;padding-top:18px}
-#mp-sync-caido.mp-sync-frena{pointer-events:auto;background:rgba(13,4,24,.18)}
-#mp-sync-caido .mpv-pill{background:var(--surface);color:var(--mp-plum);border:1.5px solid var(--mp-gold);border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:mpModal .35s ease}
 #mp-sync-caido .mpv-giro{display:inline-block;animation:mpGiro 1s linear infinite}
 @keyframes mpGiro{to{transform:rotate(360deg)}}
-#mp-sync-caido .mpv-card{background:var(--surface);border-radius:20px;padding:28px 32px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);border:1.5px solid var(--mp-gold);animation:mpModal .45s cubic-bezier(.2,.9,.3,1.1)}
-#mp-sync-caido .mpv-ico{font-size:44px;line-height:1;margin-bottom:10px}
-#mp-sync-caido .mpv-tit{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--mp-plum);line-height:1.25}
-#mp-sync-caido .mpv-txt{font-size:14px;color:var(--text2);margin:8px 0 20px}
-#mp-sync-caido .mpv-btn{width:100%;padding:13px;font-size:16px;font-weight:700;border-radius:12px;justify-content:center}
 #mp-sync-caido .mpv-alerta{margin:-6px 0 18px;padding:12px 14px;border-radius:12px;background:#fdecec;border:2px solid #c0392b;color:#a5281b;font-size:16px;font-weight:800;line-height:1.3;animation:mpvLatido 1.6s ease-in-out infinite}
 @keyframes mpvLatido{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 #mp-sync-caido .mpv-espera{font-size:13px;color:var(--text3)}
@@ -7443,7 +7436,7 @@ window.addEventListener('online',()=>{ if(fbAuth.currentUser) mpRevisarInternet(
 // Con el cartel que bloquea puesto, el teclado tampoco escribe en lo que tenía el cursor.
 ['keydown','keypress','beforeinput','paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{
   const ov=document.getElementById('mp-sync-caido');
-  if(!ov || (ov.classList.contains('mp-sync-suave') && !ov.classList.contains('mp-sync-frena')) || ov.contains(e.target)) return;
+  if(!ov || ov.contains(e.target)) return;
   e.preventDefault(); e.stopPropagation();
 },true));
 function mpConexion(ok){
@@ -7553,8 +7546,10 @@ async function mpRecargarSola(){
   try{ sessionStorage.setItem('mp_recarga_sola', String(Date.now())); }catch(e){}
   let ov=document.getElementById('mp-sync-caido');
   if(!ov){ ov=document.createElement('div'); ov.id='mp-sync-caido'; document.body.appendChild(ov); }
-  ov.dataset.tipo='recargando'; ov.className='mp-sync-suave mp-sync-frena'; mpSacarFoco();
-  ov.innerHTML='<div class="mpv-pill"><span class="mpv-giro">⟳</span> Poniendo al día los datos…</div>';
+  ov.dataset.tipo='recargando'; ov.className=''; mpSacarFoco();
+  ov.innerHTML='<div class="mpv-card"><div class="mpv-ico">🔄</div><div class="mpv-tit">Poniendo al día los datos</div>'+
+    '<div class="mpv-txt">Se está actualizando la página para que veas todo al día. Lo que ya guardaste no se pierde.</div>'+
+    '<div class="mpv-espera"><span class="mpv-giro">⟳</span> Actualizando…</div></div>';
   await new Promise(r=>setTimeout(r,700));
   if(!(await mpRecargarGuardando(false))){ if(ov.dataset.tipo==='recargando') ov.remove(); if(!_mpSinInternet) mpSyncCartel('poner-al-dia'); }
 }
@@ -7583,6 +7578,7 @@ function mpSyncCartel(tipo, origen, err){
     reconectando:['🔄','Poniendo al día los datos','Un momento: el sistema se está reconectando con la base para que veas todo actualizado. No hace falta hacer nada, sigue solo.',false,'','<span class="mpv-giro">⟳</span> Reconectando…'],
     offline:['📶','Se cortó internet','Para que no se pierda nada, el sistema queda frenado hasta que vuelva. Lo que ya escribiste queda guardado y se sube solo cuando vuelva.',false,'⚠️ No cierres ni recargues esta ventana'],
     'poner-al-dia':['🔄','Hay que poner al día los datos','Así ves todo completo y actualizado. Lo que ya guardaste no se pierde.',true],
+    'no-guardo':['⚠️','No se pudo guardar el último cambio','La base no aceptó lo último que se cambió. Tocá «Poner al día» y fijate si quedó; si no está, volvé a cargarlo.',true,'⚠️ Para que no se pierda más nada, el sistema queda frenado hasta poner al día'],
     cupo:['⏳','Por hoy se usó todo el cupo de la base','Firebase (plan gratis) frenó el acceso hasta la madrugada. Avisale a Felipe.',true]
   }[tipo];
   if(!T) return;
@@ -7621,6 +7617,18 @@ function marcarErrorSincronizacion(e){
   el.classList.remove('header-sync-ok');
   el.classList.add('header-sync-error');
   el.style.opacity='1';
+  mpGuardadoFallo(e);
+}
+// Un guardado que la base rechazó (a pedido 10/12/2026: que no deje seguir trabajando).
+// Sin internet no llega acá (lo guardado queda en la cola); esto es un rechazo de verdad.
+function mpGuardadoFallo(e){
+  if(!fbAuth.currentUser) return; // se cerró la sesión: lo maneja el login
+  const code=(e&&e.code)||'';
+  if(code==='not-found' || code==='cancelled' || code==='aborted') return; // otro lo borró / se canceló: no es falla
+  if(code==='resource-exhausted'){ _mpSyncCaido='cupo'; mpSyncCartel('cupo','guardar',e); return; }
+  if(code==='unavailable' || code==='deadline-exceeded'){ mpRevisarInternet(); return; } // problema de conexión
+  mpSacarFoco();
+  mpSyncCartel('no-guardo','guardar',e);
 }
 // Menú "⚙️" discreto del encabezado (Importar/Exportar JSON, uso técnico).
 function toggleHeaderSettings(e){
@@ -14526,6 +14534,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-10', t:'<b>Si un cambio no se pudo guardar</b>, el sistema ahora frena la pantalla con el cartel «No se pudo guardar el último cambio» (antes solo decía «Error al sincronizar» en chiquito arriba). Y <b>todos los carteles del sistema</b> (versión nueva, sin internet, poniendo al día, no se guardó) tienen ahora la misma forma.'},
   {f:'2026-12-10', t:'<b>Poniendo al día los datos</b>: cuando el sistema deja de recibir los cambios de los demás y se está reconectando, ahora también frena la pantalla con el cartel «Poniendo al día los datos» hasta que vuelve a estar al día (casi siempre son unos segundos y sigue solo). Así nadie trabaja mirando datos viejos.'},
   {f:'2026-12-10', t:'<b>Sin internet, el sistema se frena</b>: si se corta internet (también si el wifi sigue conectado pero no anda), aparece el cartel «Se cortó internet» y no deja hacer clic ni escribir hasta que vuelva, así nadie trabaja sobre datos que no se guardan. Lo que ya estaba escrito queda guardado y se sube solo cuando vuelve. Sin internet el sistema ya no intenta actualizarse solo (eso dejaba la pantalla de error del navegador).'},
   {f:'2026-12-09', t:'Fichas Técnicas → Comanda: la <b>cantidad de vajilla</b> del menú ya no copia las Unidades del plato (si ponés 3 buñuelos, la vajilla no se pone 3 sola): se escribe a mano. Lo que ya estaba cargado queda como estaba.'},
