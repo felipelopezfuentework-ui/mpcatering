@@ -10151,7 +10151,14 @@ function renderEventoSheet(ev, sheetIdx){
     </div>`;
   }
 
-  sheet.campos.forEach(c=>{
+  const chkNuevo = sheet.nombre==='CHECK LIST' && chkPreparar(ev, sheet);
+  sheet.campos.forEach((c,ci)=>{
+    if(chkNuevo){
+      // Sin ítems fijos: la parte de cocina solo se ve si le quedó algo cargado.
+      const sig=sheet.campos[ci+1], k=c.tipo==='seccion'?(sig&&sig.key):c.key;
+      if(k===CHK_COCINA && !(datos[CHK_COCINA]||[]).some(s=>(s.items||[]).length)) return;
+      if(c.tipo==='seccion' && k===CHK_SALON) c={...c, label:'CHECKLIST DE VAJILLA, EQUIPAMIENTO Y BARRA'};
+    }
     if(c.tipo==='titulo'){
       html+=`<h2 style="font-family:'Playfair Display',serif;font-size:18px;color:var(--text);margin-bottom:8px;padding-bottom:8px;border-bottom:2px solid var(--mp-gold)">${escH(c.label)}</h2>`;
     } else if(c.tipo==='info'){
@@ -10648,7 +10655,13 @@ function renderEventoSheet(ev, sheetIdx){
         </select>
       </div>`;
       html+=`<div id="${wrapId}">`;
-      seccionesV.forEach((sec,secIdx)=>{
+      // "OTROS" (lo agregado a mano) va al final.
+      const esOtros=s=>auto && s.nombre===CHK_OTROS ? 1 : 0;
+      seccionesV.map((sec,secIdx)=>({sec,secIdx})).sort((a,b)=>esOtros(a.sec)-esOtros(b.sec)).forEach(({sec,secIdx})=>{
+        if(esOtros(sec) && !(sec.items||[]).length){
+          html+=`<div data-sec-block="${escH(sec.nombre)}" style="margin-bottom:16px"><button class="btn btn-outline" style="font-size:11px" onclick="addChecklistVajillaItem('${key}',${secIdx})">+ Agregar otro ítem</button></div>`;
+          return;
+        }
         html+=`<div data-sec-block="${escH(sec.nombre)}" style="margin-bottom:16px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:rgba(200,169,81,.04)">
           <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:8px">${escH(sec.nombre)}</div>
           <div class="tw" style="overflow-x:auto"><table style="min-width:820px;width:100%;table-layout:fixed">
@@ -11738,6 +11751,46 @@ function updateArmadoVajillaCampo(key, secIdx, filaIdx, campo, valor){
 // automático, con sus tildes y observaciones en datos.checklist_vajilla_auto[k].
 const CHK_AUTO='checklist_vajilla_auto', CHK_SALON='checklist_vajilla_salon', CHK_COCINA='checklist_vajilla_cocina';
 const CHK_AUTO_SEC={'cristaleria':'VAJILLA','cuberteria':'VAJILLA','vajilla':'VAJILLA','manteleria y ambientacion':'AMBIENTACIÓN / MANTELERÍA','kit basico':'KIT BÁSICO'};
+// ── Check list sin ítems fijos (16/12/2026, a pedido) ──
+// En los eventos con fecha desde CHK_DESDE el Check list lleva solo lo de la ficha
+// (Vajilla salón, Comanda y Barra): al abrirlo se sacan una vez los ítems fijos
+// que nadie usó (sin cantidad, tildes ni observaciones; los usados quedan) y se
+// anota datos.chk_sin_fijos. Los eventos anteriores no se tocan. Sin fecha cargada:
+// cuenta el día en que se creó.
+const CHK_DESDE='2026-12-16', CHK_OTROS='OTROS';
+function chkEsNuevo(ev){
+  const d=ev.datos||{};
+  if(d.chk_sin_fijos) return true;
+  const f=String(d.fecha||d.com_fecha||'').slice(0,10);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(f)) return f>=CHK_DESDE;
+  const c=String(ev.creado||''), m=c.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  const cre=m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:c.slice(0,10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(cre) && cre>=CHK_DESDE;
+}
+function chkPreparar(ev, sheet){
+  const datos=ev.datos;
+  if(!chkEsNuevo(ev)) return false;
+  if(!datos.chk_sin_fijos){
+    [CHK_COCINA, CHK_SALON].forEach(key=>{
+      const c=sheet.campos.find(x=>x.key===key), fijos=new Set();
+      ((c&&c.defaultSecciones)||[]).forEach(s=>s.items.forEach(n=>fijos.add(vajNorm(n))));
+      datos[key]=(Array.isArray(datos[key])?datos[key]:[]).map(s=>({...s, items:(s.items||[]).filter(it=>
+        !fijos.has(vajNorm(it.nombre)) || String(it.cantidad||'').trim() || it.armado || it.ingreso || it.egreso || it.reingreso || String(it.obs||'').trim())}))
+        .filter(s=>s.items.length);
+    });
+    // Para poder agregar algo a mano.
+    datos[CHK_SALON].push({nombre:CHK_OTROS, items:[]});
+    datos.chk_sin_fijos=true;
+  }
+  // Se guarda enseguida (sin novedad) para que todas las compus partan de la misma lista.
+  const base=_mpBase.get('ev:'+ev.id);
+  if(_mpSrv.eventos && base && !base.includes('"chk_sin_fijos":true')){
+    const pId=comandaPeriodoActual;
+    mpGuardarCampos(FB_COL_EVENTOS.doc(ev.id), 'ev:'+ev.id, evAlmacenado(ev, pId), {updated_at:new Date().toISOString()})
+      .then(()=>marcarSincronizado()).catch(e=>marcarErrorSincronizacion(e));
+  }
+  return true;
+}
 function chkSumar(cants){
   const con=cants.map(c=>String(c==null?'':c).trim()).filter(Boolean);
   if(!con.length) return '';
@@ -11753,7 +11806,7 @@ function chkAutoArmar(datos){
     const x=libre?null:(vajPorId(o.vid)||vajPorId(mapa[vajNorm(nom)]));
     if(x && x.nombre) nom=x.nombre;
     if(!nom) return;
-    const k=x?'v:'+x._id:'n:'+vajNorm(nom);
+    const k=x?'v:'+x._id:(origen==='Barra'?'b:':'n:')+vajNorm(nom);
     if(!porClave.has(k)) porClave.set(k,{k, nombre:nom, vid:x?x._id:'', sec, partes:{}, obs:[]});
     const a=porClave.get(k);
     (a.partes[origen]=a.partes[origen]||[]).push(cant);
@@ -11762,6 +11815,11 @@ function chkAutoArmar(datos){
   (Array.isArray(datos.vsa_secciones)?datos.vsa_secciones:[]).forEach(s=>(s.items||[]).forEach(it=>
     sumar(it, it.nombre, it.cantidad, 'Vajilla salón', CHK_AUTO_SEC[vajNorm(s.nombre)]||s.nombre||'VAJILLA', vsaSecLibre(s.nombre))));
   vajArmadoFilas(datos,'armado_vajilla').forEach(({row,unid})=>{ if(row) sumar(row, row.vajilla, vajArmadoCant(row,unid), 'Comanda', 'VAJILLA', false); });
+  // Barra: las bebidas con su cantidad a llevar (solo en los eventos sin ítems fijos).
+  if(datos.chk_sin_fijos) (Array.isArray(datos.bar_bebidas)?datos.bar_bebidas:[]).forEach(f=>{
+    const v=Array.isArray(f)?f:Object.values(f||{});
+    sumar({obs:[v[2],v[5]].map(x=>String(x||'').trim()).filter(Boolean).join(' · ')}, v[0], v[1], 'Barra', 'BARRA · BEBIDAS', true);
+  });
   const autos=[...porClave.values()].map(a=>{
     const todas=Object.values(a.partes).flat();
     const de=Object.entries(a.partes).map(([o,cs])=>{
@@ -14633,6 +14691,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-16', t:'Fichas Técnicas → <b>Check list solo con lo de la ficha</b>: en los eventos del 16/12/2026 en adelante ya no trae la lista fija de siempre; lleva lo cargado en la Comanda, Vajilla salón y la Barra (bebidas con su cantidad a llevar). Si algún ítem fijo ya tenía cantidad, tilde u observación, queda. Lo que falte se suma con «+ Agregar otro ítem». Los eventos anteriores quedan como estaban.'},
   {f:'2026-12-16', t:'Fichas Técnicas → <b>Check list automático</b>: la vajilla se completa sola, con cantidades, con lo que se carga en Vajilla salón y en la vajilla del menú de la Comanda (si el mismo ítem está en los dos, se suman; abajo del nombre dice de dónde sale). Lo que ya estaba escrito a mano queda como estaba. Los tildes de armado, ingreso, egreso y reingreso se siguen marcando a mano.'},
   {f:'2026-12-10', t:'<b>Si un cambio no se pudo guardar</b>, el sistema ahora frena la pantalla con el cartel «No se pudo guardar el último cambio» (antes solo decía «Error al sincronizar» en chiquito arriba). Y <b>todos los carteles del sistema</b> (versión nueva, sin internet, poniendo al día, no se guardó) tienen ahora la misma forma.'},
   {f:'2026-12-10', t:'<b>Poniendo al día los datos</b>: cuando el sistema deja de recibir los cambios de los demás y se está reconectando, ahora también frena la pantalla con el cartel «Poniendo al día los datos» hasta que vuelve a estar al día (casi siempre son unos segundos y sigue solo). Así nadie trabaja mirando datos viejos.'},
@@ -14995,7 +15054,7 @@ function novEventoEditado(per, ev){
     if(a.nombre!==ev.nombre) det.push({c:'Nombre', a:novTxt(a.nombre), d:novTxt(ev.nombre)});
     const da=a.datos||{}, dd=ev.datos||{};
     new Set([...Object.keys(da), ...Object.keys(dd)]).forEach(k=>{
-      if(k==='menu_presupuesto') return;
+      if(k==='menu_presupuesto' || k==='chk_sin_fijos') return;
       const ja=JSON.stringify(da[k]===undefined?'':da[k]), jd=JSON.stringify(dd[k]===undefined?'':dd[k]);
       if(ja===jd) return;
       const c=lbl[k]||k.replace(/_/g,' ');

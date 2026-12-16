@@ -24,7 +24,7 @@ Al terminar algo, pasarlo a **Hecho** con la fecha. Lo nuevo que surja se agrega
 - [ ] **Vajilla por plato precargada** en el armado de vajilla, según el criterio de Mariana. *(Necesita la lista de Mariana.)*
 
 ## Hecho
-- 16/12/2026 — **Fichas Técnicas › Check list automático**: la vajilla se completa sola, con cantidades, desde Vajilla salón + Comanda (suma el mismo ítem); lo escrito a mano queda.
+- 16/12/2026 — **Fichas Técnicas › Check list automático**: la vajilla se completa sola, con cantidades, desde Vajilla salón + Comanda (suma el mismo ítem); lo escrito a mano queda. Desde los eventos del 16/12/2026, sin la lista fija y sumando las bebidas de la Barra.
 - 25/11/2026 — **Presupuestos**: lista ordenada por fecha del evento (la más nueva arriba, al final sin fecha). **Clientes/Fichas**: «Dirección de ingreso de proveedores» en el maestro de clientes, la ficha la trae de ahí.
 - 25/11/2026 — **Recetas**: «＋ Agregar insumo» en el buscador de ingredientes. **Presupuestos**: botón 🍸 BARRA para mostrar/ocultar la barra. **Fichas Técnicas**: botón 🧮 Presupuesto en la ficha (solo con acceso a Presupuestos).
 - 25/11/2026 — **Recetas**: botón «📄 PDF» a la vista en cada receta y PDF rediseñado para imprimir. **Presupuesto PDF**: renglón en blanco entre cada ítem de las estaciones.
