@@ -1003,6 +1003,7 @@ body.mp-chat-on .tabs,body.mp-chat-on #ped-flotante{display:none!important}
 .com-foto img{display:block;width:140px;height:105px;object-fit:cover;border-radius:6px;cursor:zoom-in;border:1px solid var(--border)}
 .com-foto input{width:100%;box-sizing:border-box;margin-top:4px;font-size:11px;padding:3px 5px}
 .com-foto-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:11px;cursor:pointer;line-height:22px;padding:0}
+.chk-auto-de{font-size:10.5px;color:var(--text3);padding:0 5px;line-height:1.3}
 .vaj-cant-auto{color:var(--text3)!important;font-style:italic}
 .ev-chat-badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#25d366;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-sizing:border-box}
 .chat-btn-ficha{border:1px solid #d1d7db;background:#fff;border-radius:18px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:#5c2d6e;flex-shrink:0;font-family:inherit}
@@ -10622,6 +10623,20 @@ function renderEventoSheet(ev, sheetIdx){
       const vMapa=c.salon?vajMapaNombres():null;
       if(c.salon) secciones.forEach(s=>{ if(!vsaSecLibre(s.nombre)) (s.items||[]).forEach(it=>vajVincular(it,'nombre',vMapa)); });
       const vTot=c.salon?vajTotales(datos,key,'salon'):{};
+      // Solapa CHECK LIST: se completa sola con Vajilla salón + Comanda (chkAutoArmar).
+      let auto=null, seccionesV=secciones;
+      if(key===CHK_SALON || key===CHK_COCINA){
+        if(!Array.isArray(datos[CHK_SALON])){
+          const cs=sheet.campos.find(x=>x.key===CHK_SALON);
+          datos[CHK_SALON]=((cs&&cs.defaultSecciones)||[]).map(sec=>({nombre:sec.nombre, items:(sec.items||[]).map(nombre=>({nombre, cantidad:'', armado:false, ingreso:false, egreso:false, reingreso:false, obs:''}))}));
+        }
+        auto=chkAutoArmar(datos);
+        if(key===CHK_SALON){
+          const extra=[];
+          auto.sueltos.forEach(a=>{ if(![...secciones,...extra].some(s=>vajNorm(s.nombre)===vajNorm(a.sec))) extra.push({nombre:a.sec, items:[], soloAuto:true}); });
+          seccionesV=[...secciones,...extra];
+        }
+      }
       const wrapId = 'wrap_'+key;
       html+=`<div style="margin-bottom:16px">`;
       if(c.salon) html+=vajSalonBarraHtml(datos);
@@ -10629,11 +10644,11 @@ function renderEventoSheet(ev, sheetIdx){
         <label style="font-size:11px;color:var(--text3);font-weight:600;margin-right:8px">Ver sección:</label>
         <select onchange="filtrarChecklistSeccion(this,'${wrapId}')" style="font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text)">
           <option value="__todas__">Todas las secciones</option>
-          ${secciones.map(s=>`<option value="${escH(s.nombre)}">${escH(s.nombre)}</option>`).join('')}
+          ${seccionesV.map(s=>`<option value="${escH(s.nombre)}">${escH(s.nombre)}</option>`).join('')}
         </select>
       </div>`;
       html+=`<div id="${wrapId}">`;
-      secciones.forEach((sec,secIdx)=>{
+      seccionesV.forEach((sec,secIdx)=>{
         html+=`<div data-sec-block="${escH(sec.nombre)}" style="margin-bottom:16px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:rgba(200,169,81,.04)">
           <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:8px">${escH(sec.nombre)}</div>
           <div class="tw" style="overflow-x:auto"><table style="min-width:820px;width:100%;table-layout:fixed">
@@ -10649,16 +10664,21 @@ function renderEventoSheet(ev, sheetIdx){
               <th></th>
             </tr></thead>
             <tbody>`;
-        (sec.items||[]).forEach((item,itemIdx)=>{
+        if(auto && key===CHK_SALON) auto.sueltos.filter(a=>seccionesV.findIndex(s=>vajNorm(s.nombre)===vajNorm(a.sec))===secIdx).forEach(a=>{ html+=chkAutoFilaHtml(a, datos); });
+        const autoDe=i=>auto?auto.filas[key+'|'+secIdx+'|'+i]:null;
+        // Los renglones que se completaron solos van primero.
+        const orden=(sec.items||[]).map((item,itemIdx)=>({item,itemIdx,au:autoDe(itemIdx)}));
+        [...orden.filter(o=>o.au),...orden.filter(o=>!o.au)].forEach(({item,itemIdx,au})=>{
+          const cantAuto=!!au && !String(item.cantidad||'').trim() && !!au.cant;
           const libre=c.salon && vsaSecLibre(sec.nombre);
           const vx=(c.salon&&!libre)?vajPorId(item.vid):null;
           html+=`<tr>
             <td style="padding:2px 2px">${(c.salon&&!libre)?vajInputHtml(vx,item.nombre,'salon',key,secIdx,itemIdx):`<input type="text" value="${escH(item.nombre||'')}"
               style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
-              oninput="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'nombre',this.value)">`}</td>
-            <td style="padding:2px 2px"><input type="text" value="${escH(item.cantidad||'')}"
+              oninput="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'nombre',this.value)">`}${au?chkAutoDeHtml(au):''}</td>
+            <td style="padding:2px 2px"><input type="text" value="${escH(cantAuto?au.cant:(item.cantidad||''))}"${au?` class="${cantAuto?'vaj-cant-auto':''}" placeholder="${escH(au.cant)}" title="Sale sola de la ficha. Si escribís otro número, queda el tuyo; si lo borrás, vuelve la automática."`:''}
               style="width:100%;text-align:center;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
-              oninput="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'cantidad',this.value)${(c.salon&&!libre)?`;vajAvisosPintar('${key}','salon')`:''}">${(c.salon&&!libre)?vajAvisoHtml(`vaj-av-${key}-${secIdx}-${itemIdx}`,vx,vx?(vTot[vx._id]||0):0):''}</td>
+              oninput="${au?`this.classList.remove('vaj-cant-auto');`:''}updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'cantidad',this.value)${(c.salon&&!libre)?`;vajAvisosPintar('${key}','salon')`:''}">${(c.salon&&!libre)?vajAvisoHtml(`vaj-av-${key}-${secIdx}-${itemIdx}`,vx,vx?(vTot[vx._id]||0):0):''}${au?chkAutoAviso(au):''}</td>
             <td style="text-align:center;padding:2px"><input type="checkbox" ${item.armado?'checked':''}
               onchange="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'armado',this.checked);guardarEventoActual()"
               style="accent-color:var(--mp-violet);width:15px;height:15px"></td>
@@ -10671,14 +10691,14 @@ function renderEventoSheet(ev, sheetIdx){
             <td style="text-align:center;padding:2px"><input type="checkbox" ${item.reingreso?'checked':''}
               onchange="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'reingreso',this.checked);guardarEventoActual()"
               style="accent-color:var(--mp-violet);width:15px;height:15px"></td>
-            <td style="padding:2px 2px"><input type="text" value="${escH(item.obs||'')}"
+            <td style="padding:2px 2px"><input type="text" value="${escH(item.obs||'')}"${au&&au.obs?` placeholder="${escH(au.obs)}"`:''}
               style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
               oninput="updateChecklistVajillaCampo('${key}',${secIdx},${itemIdx},'obs',this.value)"></td>
             <td style="padding:2px"><button class="btn btn-danger" style="padding:2px 5px;font-size:10px" onclick="removeChecklistVajillaItem('${key}',${secIdx},${itemIdx})">🗑</button></td>
           </tr>`;
         });
         html+=`</tbody></table></div>
-          <button class="btn btn-outline" style="margin-top:6px;font-size:11px" onclick="addChecklistVajillaItem('${key}',${secIdx})">+ Agregar ítem</button>
+          ${sec.soloAuto?'':`<button class="btn btn-outline" style="margin-top:6px;font-size:11px" onclick="addChecklistVajillaItem('${key}',${secIdx})">+ Agregar ítem</button>`}
         </div>`;
       });
       html+=`</div>`;
@@ -11707,6 +11727,85 @@ function updateArmadoVajillaCampo(key, secIdx, filaIdx, campo, valor){
     if(o) fila[COM_VAJ_COL]='';
   }
   ev.datos[key][itemKey][campo] = valor;
+}
+
+// ── Check list automático (16/12/2026, a pedido) ──
+// Los checklists de vajilla de la solapa CHECK LIST se completan solos con lo
+// cargado en Vajilla salón + la vajilla del menú de la Comanda, sumando el mismo
+// ítem. Se calcula al dibujar: no escribe ni borra nada de las listas guardadas.
+// Si el ítem ya está en la lista de salón (o en la de cocina) completa la
+// cantidad de ese renglón (lo escrito a mano manda); si no, sale como renglón
+// automático, con sus tildes y observaciones en datos.checklist_vajilla_auto[k].
+const CHK_AUTO='checklist_vajilla_auto', CHK_SALON='checklist_vajilla_salon', CHK_COCINA='checklist_vajilla_cocina';
+const CHK_AUTO_SEC={'cristaleria':'VAJILLA','cuberteria':'VAJILLA','vajilla':'VAJILLA','manteleria y ambientacion':'AMBIENTACIÓN / MANTELERÍA','kit basico':'KIT BÁSICO'};
+function chkSumar(cants){
+  const con=cants.map(c=>String(c==null?'':c).trim()).filter(Boolean);
+  if(!con.length) return '';
+  const num=con.map(c=>/^\d{1,3}(\.\d{3})+$/.test(c)?Number(c.replace(/\./g,'')):/^\d+([.,]\d+)?$/.test(c)?Number(c.replace(',','.')):NaN);
+  if(num.some(isNaN)) return con.join(' + ');
+  return String(Math.round(num.reduce((a,b)=>a+b,0)*100)/100).replace('.',',');
+}
+// {filas:{'<lista>|<sección>|<ítem>':auto}, sueltos:[auto]}; auto={k,nombre,vid,cant,de,obs,sec}
+function chkAutoArmar(datos){
+  const mapa=vajMapaNombres(), porClave=new Map();
+  const sumar=(o, nombre, cant, origen, sec, libre)=>{
+    let nom=String(nombre||'').trim();
+    const x=libre?null:(vajPorId(o.vid)||vajPorId(mapa[vajNorm(nom)]));
+    if(x && x.nombre) nom=x.nombre;
+    if(!nom) return;
+    const k=x?'v:'+x._id:'n:'+vajNorm(nom);
+    if(!porClave.has(k)) porClave.set(k,{k, nombre:nom, vid:x?x._id:'', sec, partes:{}, obs:[]});
+    const a=porClave.get(k);
+    (a.partes[origen]=a.partes[origen]||[]).push(cant);
+    const ob=String(o.obs||'').trim(); if(ob && !a.obs.includes(ob)) a.obs.push(ob);
+  };
+  (Array.isArray(datos.vsa_secciones)?datos.vsa_secciones:[]).forEach(s=>(s.items||[]).forEach(it=>
+    sumar(it, it.nombre, it.cantidad, 'Vajilla salón', CHK_AUTO_SEC[vajNorm(s.nombre)]||s.nombre||'VAJILLA', vsaSecLibre(s.nombre))));
+  vajArmadoFilas(datos,'armado_vajilla').forEach(({row,unid})=>{ if(row) sumar(row, row.vajilla, vajArmadoCant(row,unid), 'Comanda', 'VAJILLA', false); });
+  const autos=[...porClave.values()].map(a=>{
+    const todas=Object.values(a.partes).flat();
+    const de=Object.entries(a.partes).map(([o,cs])=>{
+      const t=chkSumar(cs), sin=cs.filter(c=>!String(c==null?'':c).trim()).length;
+      return o+(t?' '+t:'')+(sin?(t?` (+${sin} sin cantidad)`:' (sin cantidad)'):'');
+    }).join(' · ');
+    return {...a, cant:chkSumar(todas), de, obs:a.obs.join(' · ')};
+  });
+  const filas={}, usados=new Set();
+  [CHK_SALON, CHK_COCINA].forEach(key=>(Array.isArray(datos[key])?datos[key]:[]).forEach((s,si)=>(s.items||[]).forEach((it,ii)=>{
+    const n=vajNorm(it.nombre); if(!n) return;
+    const a=autos.find(y=>!usados.has(y.k) && (vajNorm(y.nombre)===n || (y.vid && mapa[n]===y.vid)));
+    if(a){ usados.add(a.k); filas[key+'|'+si+'|'+ii]=a; }
+  })));
+  return {filas, sueltos:autos.filter(a=>!usados.has(a.k))};
+}
+function chkAutoCampo(k, campo, valor, guardar){
+  const ev=vajSalonEvento(); if(!ev || !k) return;
+  let e=ev.datos[CHK_AUTO];
+  if(!e || typeof e!=='object' || Array.isArray(e)) e=ev.datos[CHK_AUTO]={};
+  // Si el ítem se enganchó después con el maestro, arranca con lo tildado por nombre.
+  if(!e[k]) e[k]={...(chkAutoEstado(ev.datos, k)||{})};
+  e[k][campo]=valor;
+  if(guardar) guardarEventoActual();
+}
+function chkAutoEstado(datos, k){
+  const e=datos[CHK_AUTO]; if(!e || typeof e!=='object') return null;
+  if(e[k]) return e[k];
+  const x=k.startsWith('v:')?VAJ_STOCK[k.slice(2)]:null;
+  if(!x) return null;
+  return [vajNombre(x), ...(x.alias||[])].map(n=>e['n:'+vajNorm(n)]).find(Boolean) || null;
+}
+function chkAutoDeHtml(a){ return `<div class="chk-auto-de" title="Sale solo de lo cargado en la ficha">↻ ${escH(a.de)}</div>`; }
+function chkAutoAviso(a){ const x=vajPorId(a.vid), st=x?vajStockNum(x):null, n=/^[\d,]+$/.test(a.cant)?vajCant(a.cant):0;
+  return st!=null && n>st ? `<div class="vaj-falta" title="Entre Vajilla salón y la Comanda se piden ${escH(a.cant)} y en stock hay ${st}">⚠ Hay ${st}</div>` : ''; }
+function chkAutoFilaHtml(a, datos){
+  const e=chkAutoEstado(datos, a.k)||{}, k=escH(a.k);
+  const chk=c=>`<td style="text-align:center;padding:2px"><input type="checkbox" data-k="${k}" ${e[c]?'checked':''} onchange="chkAutoCampo(this.dataset.k,'${c}',this.checked,true)" style="accent-color:var(--mp-violet);width:15px;height:15px"></td>`;
+  return `<tr class="chk-auto"><td style="padding:3px 7px;font-size:12px">${escH(a.nombre)}${chkAutoDeHtml(a)}</td>
+    <td style="padding:2px;text-align:center;font-size:12px;font-weight:600">${escH(a.cant)}${chkAutoAviso(a)}</td>
+    ${['armado','ingreso','egreso','reingreso'].map(chk).join('')}
+    <td style="padding:2px 2px"><input type="text" data-k="${k}" value="${escH(e.obs||'')}" placeholder="${escH(a.obs)}"
+      style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
+      oninput="chkAutoCampo(this.dataset.k,'obs',this.value)"></td><td></td></tr>`;
 }
 
 // Actualiza un campo (nombre/cantidad/checkboxes/obs) de un ítem del
@@ -14534,6 +14633,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-16', t:'Fichas Técnicas → <b>Check list automático</b>: la vajilla se completa sola, con cantidades, con lo que se carga en Vajilla salón y en la vajilla del menú de la Comanda (si el mismo ítem está en los dos, se suman; abajo del nombre dice de dónde sale). Lo que ya estaba escrito a mano queda como estaba. Los tildes de armado, ingreso, egreso y reingreso se siguen marcando a mano.'},
   {f:'2026-12-10', t:'<b>Si un cambio no se pudo guardar</b>, el sistema ahora frena la pantalla con el cartel «No se pudo guardar el último cambio» (antes solo decía «Error al sincronizar» en chiquito arriba). Y <b>todos los carteles del sistema</b> (versión nueva, sin internet, poniendo al día, no se guardó) tienen ahora la misma forma.'},
   {f:'2026-12-10', t:'<b>Poniendo al día los datos</b>: cuando el sistema deja de recibir los cambios de los demás y se está reconectando, ahora también frena la pantalla con el cartel «Poniendo al día los datos» hasta que vuelve a estar al día (casi siempre son unos segundos y sigue solo). Así nadie trabaja mirando datos viejos.'},
   {f:'2026-12-10', t:'<b>Sin internet, el sistema se frena</b>: si se corta internet (también si el wifi sigue conectado pero no anda), aparece el cartel «Se cortó internet» y no deja hacer clic ni escribir hasta que vuelva, así nadie trabaja sobre datos que no se guardan. Lo que ya estaba escrito queda guardado y se sube solo cuando vuelve. Sin internet el sistema ya no intenta actualizarse solo (eso dejaba la pantalla de error del navegador).'},
