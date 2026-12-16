@@ -12828,9 +12828,10 @@ function pdfDibujarCampos(doc, campos, x, y, width, ps){
 
 // Ancho de columnas por tipo de tabla (proporciones; si no está, iguales).
 const PDF_COL_PESOS={
-  tabla_checks:[26,9,10,10,10,10,25],
+  tabla_checks:[24,11,9.5,10,10,12,23.5],
   tabla_bebidas:[22,12,20,14,12,20],
-  tabla_evaluacion:[14,38,14,34]
+  tabla_evaluacion:[14,38,14,34],
+  tabla_chk_comida:[90,10]
 };
 function renderTableBlock(doc, c, rows, x, y, contentWidth, ps){
   if(!rows.length) return y;
@@ -12868,17 +12869,26 @@ function renderTableBlock(doc, c, rows, x, y, contentWidth, ps){
   const headerLines=Math.max(1, ...headerLineSets.map(l=>l.length));
   const headerHeight=headerLines*lineHeight + padY*2;
 
-  let tableY=ensureSpace(doc, y, headerHeight+9, ps);
-  doc.setTextColor(60,60,60);
-  let cursor=x;
-  cols.forEach((col, idx)=>{
-    drawLinesCentered(doc, headerLineSets[idx], cursor + 1.5, tableY, headerHeight, lineHeight);
-    cursor += colWidths[idx] || 0;
-  });
-  doc.setDrawColor(180,180,180);
-  doc.setLineWidth(0.3);
-  doc.line(x, tableY+headerHeight, x+tableWidth, tableY+headerHeight);
-  let rowY=tableY + headerHeight;
+  const dibujarTitulos=ty=>{
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.setTextColor(60,60,60);
+    let cursor=x;
+    cols.forEach((col, idx)=>{
+      drawLinesCentered(doc, headerLineSets[idx], cursor + 1.5, ty, headerHeight, lineHeight);
+      cursor += colWidths[idx] || 0;
+    });
+    doc.setDrawColor(180,180,180);
+    doc.setLineWidth(0.3);
+    doc.line(x, ty+headerHeight, x+tableWidth, ty+headerHeight);
+    return ty+headerHeight;
+  };
+  // Con c.repetir los títulos de las columnas se repiten en cada hoja.
+  const lugar=(ry, alto)=>{
+    const pag=ps.pageNo, ny=ensureSpace(doc, ry, alto, ps);
+    return (c.repetir && ps.pageNo!==pag) ? dibujarTitulos(ny) : ny;
+  };
+  let rowY=dibujarTitulos(ensureSpace(doc, y, headerHeight+9, ps));
 
   rows.forEach((row)=>{
     // Separador de subsección de menú (ver buildValueItems): fila especial
@@ -12886,7 +12896,7 @@ function renderTableBlock(doc, c, rows, x, y, contentWidth, ps){
     if(row && typeof row==='object' && !Array.isArray(row) && row.__seccion!==undefined){
       const label=limpiarValorPDF(row.__seccion) || 'Sección';
       const sepHeight=lineHeight + padY*2;
-      rowY = ensureSpace(doc, rowY, sepHeight+1.5, ps);
+      rowY = lugar(rowY, sepHeight+1.5+(c.repetir?sepHeight*2:0)); // que no quede sola al pie
       doc.setFillColor(245,238,215);
       doc.rect(x, rowY, tableWidth, sepHeight, 'F');
       doc.setFont('helvetica','bold');
@@ -12903,15 +12913,20 @@ function renderTableBlock(doc, c, rows, x, y, contentWidth, ps){
     doc.setFontSize(10);
     const cellLineSets=cols.map((col, idx)=>{
       const raw=Array.isArray(row)?row[idx]:row[cols[idx]];
+      if(raw && typeof raw==='object' && 'chk' in raw) return []; // casillero: se dibuja abajo
       const disp=raw===true?'Sí':raw===false?'':limpiarValorPDF(raw);
       return disp ? doc.splitTextToSize(disp, Math.max((colWidths[idx]||0)-3, 8)) : [];
     });
     const rowLines=Math.max(1, ...cellLineSets.map(l=>l.length));
     const rowHeight=rowLines*lineHeight + padY*2;
-    rowY = ensureSpace(doc, rowY, rowHeight+1.5, ps);
+    rowY = lugar(rowY, rowHeight+1.5);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(10);
     doc.setTextColor(30,30,30);
     let cursor2=x;
     cellLineSets.forEach((lines, idx)=>{
+      const cel=Array.isArray(row)?row[idx]:null;
+      if(cel && typeof cel==='object' && 'chk' in cel) pdfCasillero(doc, cursor2+3, rowY+(rowHeight-3.8)/2, cel.chk);
       drawLinesCentered(doc, lines, cursor2 + 1.5, rowY, rowHeight, lineHeight);
       cursor2 += colWidths[idx] || 0;
     });
@@ -12921,6 +12936,16 @@ function renderTableBlock(doc, c, rows, x, y, contentWidth, ps){
     rowY += rowHeight;
   });
   return rowY + 2;
+}
+
+// Cuadradito para tildar en papel; si ya está tildado en el sistema, sale con la tilde.
+function pdfCasillero(doc, x, y, tildado){
+  doc.setDrawColor(90,90,90); doc.setLineWidth(0.3);
+  doc.rect(x, y, 3.8, 3.8);
+  if(!tildado) return;
+  doc.setDrawColor(30,30,30); doc.setLineWidth(0.6);
+  doc.line(x+0.8, y+2, x+1.6, y+2.9);
+  doc.line(x+1.6, y+2.9, x+3.1, y+0.9);
 }
 
 function pdfEsTabla(it){ return !!(it && it.type && it.type.indexOf('tabla_')===0); }
@@ -12948,7 +12973,7 @@ function pdfDibujarSecciones(doc, sections, x, y, width, ps){
       if(pdfEsTabla(it)){
         vaciar();
         y=ensureSpace(doc, y, 16, ps);
-        y=renderTableBlock(doc, {cols:it.cols, tipo:it.type}, it.value, x, y, width, ps);
+        y=renderTableBlock(doc, {cols:it.cols, tipo:it.type, repetir:it.repetir}, it.value, x, y, width, ps);
         y += 2;
       } else if(it.label && it.value) campos.push(it);
     });
@@ -12967,12 +12992,56 @@ function pdfFichaNuevo(ev, title){
   return {doc, ps, enc, y};
 }
 
+// Solapa CHECK LIST en "PDF Pestaña": lo mismo que se ve en pantalla (comida del
+// menú + vajilla con lo automático de chkAutoArmar), con casilleros para tildar.
+function chkPdfSecciones(ev, sheet){
+  const d=ev.datos||{}, nuevo=chkEsNuevo(ev), out=[];
+  const lista=k=>Array.isArray(d[k])?d[k]:[];
+  const est=(d.checklist_comida && typeof d.checklist_comida==='object')?d.checklist_comida:{};
+  const menu=lista('com_menu_secciones').length?d.com_menu_secciones:[{nombre:'', filas:lista('com_menu')}];
+  const comida=[];
+  menu.forEach(sec=>{
+    const ps=(sec.filas||[]).map(f=>Array.isArray(f)?String(f[0]||'').trim():'').filter(Boolean);
+    if(!ps.length) return;
+    const n=sec.nombre||'Sin sección';
+    if(sec.nombre || menu.length>1) comida.push({__seccion:n});
+    ps.forEach(p=>comida.push([p, {chk:!!est[n+'::'+p]}]));
+  });
+  if(comida.length) out.push({title:'CHECKLIST DE COMIDA', items:[{label:'', value:comida, type:'tabla_chk_comida', cols:['Plato','Listo'], repetir:true}]});
+  const auto=chkAutoArmar(d);
+  const fila=(nombre, cant, e, obs)=>[nombre, cant, {chk:!!e.armado}, {chk:!!e.ingreso}, {chk:!!e.egreso}, {chk:!!e.reingreso}, obs];
+  [CHK_COCINA, CHK_SALON].forEach(key=>{
+    const secs=lista(key).map((s,si)=>({nombre:s.nombre, si, items:s.items||[]}));
+    if(key===CHK_SALON) auto.sueltos.forEach(a=>{ if(!secs.some(s=>vajNorm(s.nombre)===vajNorm(a.sec))) secs.push({nombre:a.sec, si:-1, items:[]}); });
+    const rows=[], vistos=new Set();
+    secs.sort((a,b)=>(a.nombre===CHK_OTROS?1:0)-(b.nombre===CHK_OTROS?1:0)).forEach(s=>{
+      const n=vajNorm(s.nombre), primero=[], resto=[];
+      if(key===CHK_SALON && !vistos.has(n)) auto.sueltos.filter(a=>vajNorm(a.sec)===n).forEach(a=>{
+        const e=chkAutoEstado(d, a.k)||{}; primero.push(fila(a.nombre, a.cant, e, e.obs||a.obs)); });
+      vistos.add(n);
+      s.items.forEach((it,ii)=>{
+        if(!limpiarValorPDF(it.nombre)) return;
+        const a=auto.filas[key+'|'+s.si+'|'+ii];
+        (a?primero:resto).push(fila(it.nombre, String(it.cantidad||'').trim()||(a?a.cant:''), it, it.obs||(a?a.obs:'')));
+      });
+      if(primero.length+resto.length) rows.push({__seccion:s.nombre}, ...primero, ...resto);
+    });
+    if(!rows.length) return;
+    const tit=sheet.campos[sheet.campos.findIndex(c=>c.key===key)-1];
+    out.push({title:key===CHK_SALON&&nuevo?'CHECKLIST DE VAJILLA, EQUIPAMIENTO Y BARRA':(tit&&tit.label)||'',
+      items:[{label:'', value:rows, type:'tabla_checks', cols:['Ítem','Cantidad','Armado local','Ctrl. Ingreso','Ctrl. Egreso','Reingreso','Observaciones'], repetir:true}]});
+  });
+  return out;
+}
+
 function exportarPestañaPDFById(periodoId, eventoId, sheetIdx){
   const ev = DB.comanda.eventos[periodoId]?.find(e=>e.id===eventoId);
   if(!ev){alert('Evento no encontrado.');return;}
   const sheet = COMANDA_TEMPLATE[sheetIdx];
   const {doc, ps, enc, y}=pdfFichaNuevo(ev, sheet.nombre);
-  const sections=buildRenderableSections(sheet, ev, enc);
+  const esChk=sheet.nombre==='CHECK LIST';
+  const sections=esChk ? chkPdfSecciones(ev, sheet) : buildRenderableSections(sheet, ev, enc);
+  if(esChk && !sections.length){ alert('El Check list todavía no tiene nada cargado.'); return; }
   pdfDibujarSecciones(doc, sections, ps.margin, y, ps.W-ps.margin*2, ps);
   const fname='FichaTecnica_'+enc.eventName.replace(/[^a-zA-Z0-9]/g,'_').slice(0,25)+'_'+sheet.nombre.replace(/[^a-zA-Z0-9]/g,'_')+'.pdf';
   doc.save(fname);
@@ -14691,6 +14760,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-16', t:'Fichas Técnicas → Check list: <b>«PDF Pestaña» ahora sale completo</b> (antes salía vacío): la comida del menú y la vajilla con sus cantidades, con casilleros para tildar en papel; lo que ya está tildado en el sistema sale tildado.'},
   {f:'2026-12-16', t:'Fichas Técnicas → <b>Check list solo con lo de la ficha</b>: en los eventos del 16/12/2026 en adelante ya no trae la lista fija de siempre; lleva lo cargado en la Comanda, Vajilla salón y la Barra (bebidas con su cantidad a llevar). Si algún ítem fijo ya tenía cantidad, tilde u observación, queda. Lo que falte se suma con «+ Agregar otro ítem». Los eventos anteriores quedan como estaban.'},
   {f:'2026-12-16', t:'Fichas Técnicas → <b>Check list automático</b>: la vajilla se completa sola, con cantidades, con lo que se carga en Vajilla salón y en la vajilla del menú de la Comanda (si el mismo ítem está en los dos, se suman; abajo del nombre dice de dónde sale). Lo que ya estaba escrito a mano queda como estaba. Los tildes de armado, ingreso, egreso y reingreso se siguen marcando a mano.'},
   {f:'2026-12-10', t:'<b>Si un cambio no se pudo guardar</b>, el sistema ahora frena la pantalla con el cartel «No se pudo guardar el último cambio» (antes solo decía «Error al sincronizar» en chiquito arriba). Y <b>todos los carteles del sistema</b> (versión nueva, sin internet, poniendo al día, no se guardó) tienen ahora la misma forma.'},
