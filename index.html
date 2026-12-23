@@ -443,7 +443,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .dm-ver-btn{display:inline-flex;align-items:center;gap:8px}
 .dm-ver-res{font-weight:600;color:#412042;background:#f4eef8;border-radius:12px;padding:1px 9px;font-size:11.5px}
-.dm-ver-menu{min-width:230px}
+.dm-ver-menu{min-width:220px}
 .dm-ver-opc{font-size:13px}
 .dm-ver-opc.on{background:#f4eef8;font-weight:700;color:#412042}
 .dm-ver-tilde{width:12px;color:#412042;font-weight:700}
@@ -14626,7 +14626,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
-  {f:'2026-12-23', t:'Daily M: los estados (Pendientes, Señados, Pagados…) y la forma de ver la lista (Por cliente / Por día) ahora están juntos en el botón <b>«⚙ Ver ▾»</b>; al lado se ve lo elegido. En «Platos del día» se sacó «Es el mismo que…».'},
+  {f:'2026-12-23', t:'Daily M: los estados (Pendientes, Señados, Pagados…) y la forma de ver la lista (Por cliente / Por día) ahora salen de dos botones: <b>«⚙ Filtrar ▾»</b> y <b>«👁 Vista ▾»</b>; al lado de cada uno se ve lo elegido. En «Platos del día» se sacó «Es el mismo que…».'},
   {f:'2026-12-23', t:'Daily M: la lista de pedidos está más limpia. Arriba, en una sola fila: buscador, lista <b>«Estado»</b>, Por cliente / Por día y <b>A cobrar</b> en grande. Cada pedido ocupa un renglón: número, cliente, <b>«N productos ▾»</b> (al tocarlo se ven los productos y la seña), monto, estado y <b>«⋯»</b>, donde ahora están <b>Remito</b> y <b>Comprobante</b>. En todo el sistema, los botones del encabezado (Actividad, Cambiar de módulo, Salir) se leen mejor.'},
   {f:'2026-12-23', t:'Daily M · <b>Recorrido</b>: ahora ubica las direcciones <b>exactas</b> (por la altura de la calle, con el servicio de direcciones del Gobierno nacional); las que antes quedaban aproximadas se vuelven a buscar solas. Al tocar una entrega el mapa va justo a esa dirección y su pin se pinta de dorado. Con muchas entregas la lista ya no se desarma: baja con su propia barra.'},
   {f:'2026-12-23', t:'Daily M · <b>Platos del día</b>: junta el mismo plato aunque venga escrito distinto («Vitello tonnato», «Vitello tonnato x kg», «1 Kg»…) pero no mezcla tamaños (250 g y 500 g van aparte), y no cuenta los renglones de descuento. Tocando un plato se ve cómo vino escrito y <b>de qué pedidos sale</b> (un clic abre el pedido); si dos nombres son el mismo plato se juntan con <b>«Es el mismo que…»</b> y queda guardado. <b>Recorrido</b>: la ventana es más amplia y al tocar una entrega el mapa se acerca a esa dirección.'},
@@ -18843,16 +18843,20 @@ function dmBuscarCliente(c){
 function dmPedidosDe(cid){ return DM_PEDIDOS.filter(p=>p.clienteId===cid); }
 function dmPasaFiltro(p){ return _dmFiltro==='todos' || (p.estado||'pendiente')===_dmFiltro; }
 function dmSetFiltro(f){ _dmFiltro=f; renderDailyM(); }
-// Menú «⚙ Ver ▾»: qué pedidos ver (estado) y cómo mostrar la lista.
-function dmVerHtml(){
+// Menús «⚙ Filtrar ▾» (qué pedidos ver, por estado) y «👁 Vista ▾» (cómo mostrar la lista).
+function dmMenuOpc(on, ico, txt, n, acc, ayuda){
+  return `<button type="button" class="mp-menu-item dm-ver-opc${on?' on':''}" onclick="mpMenuCerrar();${acc}"${ayuda?' title="'+ayuda+'"':''}><span class="dm-ver-tilde">${on?'✓':''}</span><span>${ico}</span><span style="flex:1">${txt}</span>${n!=null?`<span class="dm-ver-n">${n}</span>`:''}</button>`;
+}
+function dmFiltroHtml(){
   const cuenta=e=>DM_PEDIDOS.filter(p=>e==='todos'||(p.estado||'pendiente')===e).length;
-  const opc=(on, ico, txt, n, acc, ayuda)=>`<button type="button" class="mp-menu-item dm-ver-opc${on?' on':''}" onclick="mpMenuCerrar();${acc}"${ayuda?' title="'+ayuda+'"':''}><span class="dm-ver-tilde">${on?'✓':''}</span><span>${ico}</span><span style="flex:1">${txt}</span>${n!=null?`<span class="dm-ver-n">${n}</span>`:''}</button>`;
-  return `<div class="dm-ver-menu"><div class="mp-menu-tit">Estado</div>
-    ${['pendiente','senado','entregado','pagado','finalizado','rechazado'].map(e=>opc(_dmFiltro===e, DM_ESTADOS[e].ico, DM_ESTADOS[e].lbl+'s', cuenta(e), `dmSetFiltro('${e}')`, DM_ESTADOS[e].ayuda||'')).join('')}
-    ${opc(_dmFiltro==='todos', '📋', 'Todos', cuenta('todos'), "dmSetFiltro('todos')")}
-    <div class="mp-menu-sep"></div><div class="mp-menu-tit">Mostrar la lista</div>
-    ${opc(_dmVista!=='dia', '👤', 'Por cliente', null, "dmSetVista('cliente')")}
-    ${opc(_dmVista==='dia', '📅', 'Por día', null, "dmSetVista('dia')")}</div>`;
+  return `<div class="dm-ver-menu"><div class="mp-menu-tit">Mostrar pedidos</div>
+    ${['pendiente','senado','entregado','pagado','finalizado','rechazado'].map(e=>dmMenuOpc(_dmFiltro===e, DM_ESTADOS[e].ico, DM_ESTADOS[e].lbl+'s', cuenta(e), `dmSetFiltro('${e}')`, DM_ESTADOS[e].ayuda||'')).join('')}
+    <div class="mp-menu-sep"></div>${dmMenuOpc(_dmFiltro==='todos', '📋', 'Todos', cuenta('todos'), "dmSetFiltro('todos')")}</div>`;
+}
+function dmVistaHtml(){
+  return `<div class="dm-ver-menu"><div class="mp-menu-tit">Ver la lista</div>
+    ${dmMenuOpc(_dmVista!=='dia', '👤', 'Por cliente', null, "dmSetVista('cliente')", 'Cada cliente con sus pedidos')}
+    ${dmMenuOpc(_dmVista==='dia', '📅', 'Por día', null, "dmSetVista('dia')", 'Los pedidos agrupados por fecha de entrega, con platos del día y recorrido')}</div>`;
 }
 function dmSetVista(v){ _dmVista=v; try{ localStorage.setItem('dm_vista',v); }catch(e){} renderDailyM(); }
 function dmBuscar(v){ _dmQ=v; clearTimeout(dmBuscar._t); dmBuscar._t=setTimeout(()=>dmPintarLista(),150); }
@@ -18864,7 +18868,8 @@ function renderDailyM(){
   const est=_dmFiltro==='todos'?'Todos':DM_ESTADOS[_dmFiltro].lbl+'s';
   cont.innerHTML=`<div class="dm-barra">
       <input type="search" class="dm-buscar" placeholder="Buscar cliente, teléfono o producto…" value="${escH(_dmQ)}" oninput="dmBuscar(this.value)">
-      <button type="button" class="btn btn-outline mp-ver-btn dm-ver-btn" onclick="mpMenuAbrir(this,dmVerHtml())" title="Qué pedidos ver y cómo ordenarlos">⚙ Ver ▾ <span class="dm-ver-res">${est} (${cuenta(_dmFiltro)}) · ${_dmVista==='dia'?'por día':'por cliente'}</span></button>
+      <button type="button" class="btn btn-outline mp-ver-btn dm-ver-btn dm-btn-filtro" onclick="mpMenuAbrir(this,dmFiltroHtml())" title="Qué pedidos ver, según su estado">⚙ Filtrar ▾ <span class="dm-ver-res">${est} (${cuenta(_dmFiltro)})</span></button>
+      <button type="button" class="btn btn-outline mp-ver-btn dm-ver-btn dm-btn-vista" onclick="mpMenuAbrir(this,dmVistaHtml())" title="Cómo mostrar la lista">👁 Vista ▾ <span class="dm-ver-res">${_dmVista==='dia'?'📅 Por día':'👤 Por cliente'}</span></button>
       <div class="dm-cobrar" title="Lo que falta cobrar: pedidos sin pagar, descontando las señas (sin los rechazados)"><small>A cobrar</small><b>${dmPesos(aCobrar)}</b></div></div>
     <div id="dm-lista"></div>`;
   dmPintarLista();
