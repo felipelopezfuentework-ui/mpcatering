@@ -3,6 +3,12 @@
 Toda la app está en **`index.html`** (~19k líneas: HTML + CSS + un único `<script>` al final). Sin build. Firebase (Firestore + Auth Google) por CDN; jsPDF 2.5.1, pdf.js, SheetJS por CDN.
 Usuario: dueño del negocio, no técnico. Hablar en español rioplatense, resúmenes breves, sin jerga. Si un pedido es ambiguo, preguntar con opciones antes de programar.
 
+## Cómo explicarle las cosas (a pedido de Felipe)
+- Ordenado e intuitivo: primero lo más importante en una frase, después el detalle en pasos o en una lista corta.
+- Sin palabras técnicas. Si hace falta una (rama, commit, reglas de Firebase), explicarla con un ejemplo de la vida diaria (ej.: rama = un borrador aparte; main = el cuaderno oficial que ven todos).
+- Cuando hay que decidir algo: decir qué pasa hoy, cuáles son las opciones (numeradas), qué recomiendo y por qué, y terminar con una pregunta clara.
+- Si algo no se entendió, volver a explicarlo más simple, con un ejemplo, no repetirlo igual.
+
 ## Cómo trabajar (ahorrar tokens)
 - Buscar por **nombre de función** con Grep (los de abajo) y leer solo ese tramo. No leer el archivo entero.
 - Ediciones grandes: script Python **en un archivo** (no por stdin: rompe los acentos) con `io.open(..., newline='')` + `assert s.count(a)==1`. El archivo mezcla saltos de línea LF y CRLF: si un `old` de varias líneas no aparece, probar con `\r\n`. Evitar `sed` con regex/`$`/`\n`.
