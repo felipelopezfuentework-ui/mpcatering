@@ -18856,7 +18856,7 @@ async function dmProximoNumero(){
     const n=Math.max(Number(d.exists&&d.data().n)||0, maxLocal)+1;
     t.set(DM_CONTADOR_DOC,{n},{merge:true});
     return n;
-  });
+  }).catch(e=>{ console.warn('Daily M: contador de pedidos', e); return maxLocal+1; }); // si la base no deja, como antes
 }
 const DM_DATOS={marca:'Daily M', bajada:'Viandas corpo & mercado · by MP Catering',
   wa:'+54 9 11 5919-1399', mail:'info@mpcatering.com.ar', zona:'CABA y GBA Norte', ig:'@mpcatering'};
