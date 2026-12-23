@@ -14764,6 +14764,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M: el <b>número de pedido</b> ya no se puede repetir aunque dos personas anoten un pedido al mismo tiempo. Y si el mensaje trae una fecha que no existe (ej. 31/02), queda vacía para cargarla a mano en vez de guardarse mal.'},
   {f:'2026-12-23', t:'Daily M: <b>nuevo estado «✅ Finalizado»</b> = pagado y entregado. «Pagado» ahora es 💰 (pagado pero todavía no entregado). Los finalizados no suman en «A cobrar».'},
   {f:'2026-12-23', t:'Presupuestos: <b>🔤 Revisar ortografía</b> ahora marca solo errores de ortografía (palabras mal escritas y tildes). Ya no marca gramática, puntuación ni estilo.'},
   {f:'2026-12-23', t:'Daily M: <b>nuevo estado «🚫 Rechazado»</b> para los pedidos que el cliente finalmente no quiso. No suma en «A cobrar» ni en lo que debe el cliente, se ve tachado en la lista y tiene su propio filtro.'},
@@ -18844,6 +18845,19 @@ const DM_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAYAAACAvzb
 // ══════════════════════════════════════════════════════════════════
 const FB_COL_DM_CLI=fbDb.collection('dm_clientes');
 const FB_COL_DM_PED=fbDb.collection('dm_pedidos');
+// Número correlativo de pedido: lo reparte la base (doc mp_data/dm_contador,
+// campo n) en una transacción, así dos compus que anotan a la vez no sacan el
+// mismo número. Arranca desde el más alto que ya existe.
+const DM_CONTADOR_DOC=fbDb.collection('mp_data').doc('dm_contador');
+async function dmProximoNumero(){
+  const maxLocal=DM_PEDIDOS.reduce((m,x)=>Math.max(m,Number(x.n)||0),0);
+  return fbDb.runTransaction(async t=>{
+    const d=await t.get(DM_CONTADOR_DOC);
+    const n=Math.max(Number(d.exists&&d.data().n)||0, maxLocal)+1;
+    t.set(DM_CONTADOR_DOC,{n},{merge:true});
+    return n;
+  });
+}
 const DM_DATOS={marca:'Daily M', bajada:'Viandas corpo & mercado · by MP Catering',
   wa:'+54 9 11 5919-1399', mail:'info@mpcatering.com.ar', zona:'CABA y GBA Norte', ig:'@mpcatering'};
 const DM_ESTADOS={pendiente:{lbl:'Pendiente', ico:'⏳'}, entregado:{lbl:'Entregado', ico:'🚚'}, pagado:{lbl:'Pagado', ico:'💰'}, finalizado:{lbl:'Finalizado', ico:'✅', ayuda:'Pagado y entregado'}, rechazado:{lbl:'Rechazado', ico:'🚫'}};
@@ -18896,6 +18910,7 @@ function dmParsearFecha(t){
   if(!d||!m||m>12||d>31) return '';
   if(!a){ const hoy=new Date(); a=hoy.getFullYear();
     if(new Date(a,m-1,d) < new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-60)) a++; }
+  const fv=new Date(a,m-1,d); if(fv.getMonth()!==m-1 || fv.getDate()!==d) return ''; // fecha que no existe (ej. 31/02): queda para cargarla a mano
   return a+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 }
 
@@ -19216,7 +19231,7 @@ async function dmGuardarPedido(despues, auto){
     if(c){ const falta={}; ['tel','email','dir'].forEach(k=>{ if(!c[k] && cli[k]) falta[k]=cli[k]; });
       if(Object.keys(falta).length) await FB_COL_DM_CLI.doc(cid).update({...falta, actualizado:new Date().toISOString()}); }
     const nuevo=!p._id;
-    const n=p.n || (DM_PEDIDOS.reduce((m,x)=>Math.max(m,Number(x.n)||0),0)+1);
+    const n=p.n || await dmProximoNumero();
     const datos={n, clienteId:cid, cliente:cli, fecha:p.fecha||'', horario:String(p.horario||'').trim(), items,
       envio:Number(p.envio)||0, pago:String(p.pago||'').trim(), notas:String(p.notas||'').trim(), estado:p.estado||'pendiente',
       mensaje:p.mensaje||'', totalMsj:Number(p.totalMsj)||0, actualizado:new Date().toISOString()};
