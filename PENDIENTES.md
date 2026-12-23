@@ -24,6 +24,7 @@ Al terminar algo, pasarlo a **Hecho** con la fecha. Lo nuevo que surja se agrega
 - [ ] **Vajilla por plato precargada** en el armado de vajilla, según el criterio de Mariana. *(Necesita la lista de Mariana.)*
 
 ## Hecho
+- 23/12/2026 — **Daily M**: «Platos del día» junta el mismo plato escrito distinto (sin mezclar tamaños), muestra de qué pedidos sale cada uno y permite «Es el mismo que…»; no cuenta «Descuento». Recorrido más amplio y, al tocar una entrega, el mapa va a esa dirección.
 - 23/12/2026 — **Daily M**: «🍽 Platos del día» en una ventana con scroll y el PDF para la cocina; en el recorrido «✎ Corregir dirección» con lista de opciones, «📄 Hoja de reparto» (horario, dirección y qué lleva cada entrega), botones ordenados y sin «Volver a la salida».
 - 23/12/2026 — **Daily M**: cantidades del día en grilla compacta con «🖨 Imprimir para la cocina»; botón de recorrido más grande; el recorrido sale de MP Oficinas, se ordena por horario o por distancia, las direcciones que no encuentra se escriben con sugerencias tipo Google Maps, un solo botón de Google Maps y sin «Copiar recorrido».
 - 23/12/2026 — **Daily M**: estados Rechazado, Finalizado (pagado y entregado) y Señado (con monto); bonificación en % por producto; vista por día con cantidades sumadas; recorrido de entregas en mapa (orden automático, reordenable, Google Maps). **Presupuestos**: el corrector marca solo ortografía.
