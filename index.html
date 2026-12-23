@@ -441,9 +441,15 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-head .dm-tit{font-size:16px;font-weight:700;color:var(--text)}
 .dm-head .dm-sub{font-size:12px;color:var(--text3)}
 .dm-barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.dm-estado-sel{border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12.5px;font-family:inherit;color:var(--text);background:var(--surface);cursor:pointer}
+.dm-ver-btn{display:inline-flex;align-items:center;gap:8px}
+.dm-ver-res{font-weight:600;color:#412042;background:#f4eef8;border-radius:12px;padding:1px 9px;font-size:11.5px}
+.dm-ver-menu{min-width:230px}
+.dm-ver-opc{font-size:13px}
+.dm-ver-opc.on{background:#f4eef8;font-weight:700;color:#412042}
+.dm-ver-tilde{width:12px;color:#412042;font-weight:700}
+.dm-ver-n{color:var(--text3);font-variant-numeric:tabular-nums;font-size:12px}
 .dm-buscar{flex:1;min-width:200px;max-width:360px}
-.dm-cobrar{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;padding-left:6px}
+.dm-cobrar{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;padding-left:6px;margin-left:auto}
 .dm-cobrar small{font-size:11px;color:var(--text3)}
 .dm-cobrar b{font-size:19px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
 .dm-cli{border:1px solid var(--border);border-radius:12px;margin-bottom:12px;background:var(--surface);overflow:hidden}
@@ -509,9 +515,6 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-pie{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .dm-e-senado{background:#efe6fb;color:#5c2d6e}
 .dm-totales .dm-tot-saldo{border-top:1px dashed #412042;margin-top:4px;padding-top:6px;font-size:15px;color:#7a5410}
-.dm-vista{display:inline-flex;border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-left:auto}
-.dm-vista button{border:none;background:var(--surface);padding:5px 12px;font-size:12px;cursor:pointer;color:var(--text2);font-family:inherit}
-.dm-vista button.on{background:#efe6f5;color:#412042;font-weight:700}
 .dm-dia{border:1px solid var(--border);border-radius:12px;margin-bottom:12px;background:var(--surface);overflow:hidden}
 .dm-dia-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:linear-gradient(90deg,#f7f1fa,#fdfbff)}
 .dm-dia-tit{font-weight:700;font-size:14px;color:var(--text)}
@@ -538,9 +541,6 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-pl-ped:hover{background:#efe6f5;color:var(--text)}
 .dm-pl-ped b{display:inline-block;min-width:26px;color:#412042}
 .dm-pl-est{color:var(--text3);font-size:11.5px;margin-left:4px}
-.dm-pl-junta{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--text2)}
-.dm-pl-junta select{flex:1;min-width:0;font-size:12px;padding:4px 6px}
-.dm-pl-sep{border:none;background:none;color:#a03030;font-size:11px;cursor:pointer;text-decoration:underline;font-weight:400}
 .dm-acc-pie{display:flex;gap:8px;margin-top:12px}
 .dm-acc-pie .btn{flex:1;justify-content:center;text-align:center;text-decoration:none;padding:9px 12px;font-weight:600}
 .dm-acc-pie .btn.dm-off{opacity:.4;pointer-events:none}
@@ -590,7 +590,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 @media(max-width:760px){
   .dm-ped{grid-template-columns:1fr auto 34px;grid-template-areas:"izq total mas" "prod est est" "det det det";row-gap:6px}
   .dm-ped-izq{grid-area:izq}.dm-ped-total{grid-area:total}.dm-ped-mas{grid-area:mas}.dm-ped-prod{grid-area:prod}.dm-estado{grid-area:est;justify-self:end}.dm-ped-det{grid-area:det;padding-left:0}
-  .dm-vista{margin-left:0}.dm-cobrar{align-items:flex-start;padding-left:0}
+  .dm-cobrar{align-items:flex-start;padding-left:0}
   .dm-grid{grid-template-columns:1fr}.dm-campo-ancho{grid-column:span 1}
   .dm-cli-hd{flex-wrap:wrap}.dm-cobrar{margin-left:0}
   .dm-ruta{grid-template-columns:1fr;grid-template-rows:auto;height:auto}.dm-ruta-lista{max-height:none}.dm-mapa{min-height:360px;order:-1}.dm-dia-der{margin-left:0}
@@ -14626,6 +14626,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M: los estados (Pendientes, Señados, Pagados…) y la forma de ver la lista (Por cliente / Por día) ahora están juntos en el botón <b>«⚙ Ver ▾»</b>; al lado se ve lo elegido. En «Platos del día» se sacó «Es el mismo que…».'},
   {f:'2026-12-23', t:'Daily M: la lista de pedidos está más limpia. Arriba, en una sola fila: buscador, lista <b>«Estado»</b>, Por cliente / Por día y <b>A cobrar</b> en grande. Cada pedido ocupa un renglón: número, cliente, <b>«N productos ▾»</b> (al tocarlo se ven los productos y la seña), monto, estado y <b>«⋯»</b>, donde ahora están <b>Remito</b> y <b>Comprobante</b>. En todo el sistema, los botones del encabezado (Actividad, Cambiar de módulo, Salir) se leen mejor.'},
   {f:'2026-12-23', t:'Daily M · <b>Recorrido</b>: ahora ubica las direcciones <b>exactas</b> (por la altura de la calle, con el servicio de direcciones del Gobierno nacional); las que antes quedaban aproximadas se vuelven a buscar solas. Al tocar una entrega el mapa va justo a esa dirección y su pin se pinta de dorado. Con muchas entregas la lista ya no se desarma: baja con su propia barra.'},
   {f:'2026-12-23', t:'Daily M · <b>Platos del día</b>: junta el mismo plato aunque venga escrito distinto («Vitello tonnato», «Vitello tonnato x kg», «1 Kg»…) pero no mezcla tamaños (250 g y 500 g van aparte), y no cuenta los renglones de descuento. Tocando un plato se ve cómo vino escrito y <b>de qué pedidos sale</b> (un clic abre el pedido); si dos nombres son el mismo plato se juntan con <b>«Es el mismo que…»</b> y queda guardado. <b>Recorrido</b>: la ventana es más amplia y al tocar una entrega el mapa se acerca a esa dirección.'},
@@ -18742,11 +18743,6 @@ function iniciarListenersDailyM(){
     DM_CLIENTES=snap.docs.map(d=>({...d.data(), _id:d.id}));
     refrescarVistaSiCorresponde();
   }, err=>mpSyncFallo('dm_clientes', err)));
-  _dmUnsubs.push(DM_CONFIG_DOC.onSnapshot(d=>{
-    const a=(d.exists && d.data().alias) || {};
-    if(JSON.stringify(a)===JSON.stringify(DM_ALIAS)) return;
-    DM_ALIAS=a; refrescarVistaSiCorresponde(); dmPlatosRepintar();
-  }, err=>console.warn('Daily M: platos juntados', err)));
   _dmUnsubs.push(FB_COL_DM_PED.onSnapshot(snap=>{
     DM_PEDIDOS=snap.docs.map(d=>({...d.data(), _id:d.id}));
     refrescarVistaSiCorresponde();
@@ -18847,6 +18843,17 @@ function dmBuscarCliente(c){
 function dmPedidosDe(cid){ return DM_PEDIDOS.filter(p=>p.clienteId===cid); }
 function dmPasaFiltro(p){ return _dmFiltro==='todos' || (p.estado||'pendiente')===_dmFiltro; }
 function dmSetFiltro(f){ _dmFiltro=f; renderDailyM(); }
+// Menú «⚙ Ver ▾»: qué pedidos ver (estado) y cómo mostrar la lista.
+function dmVerHtml(){
+  const cuenta=e=>DM_PEDIDOS.filter(p=>e==='todos'||(p.estado||'pendiente')===e).length;
+  const opc=(on, ico, txt, n, acc, ayuda)=>`<button type="button" class="mp-menu-item dm-ver-opc${on?' on':''}" onclick="mpMenuCerrar();${acc}"${ayuda?' title="'+ayuda+'"':''}><span class="dm-ver-tilde">${on?'✓':''}</span><span>${ico}</span><span style="flex:1">${txt}</span>${n!=null?`<span class="dm-ver-n">${n}</span>`:''}</button>`;
+  return `<div class="dm-ver-menu"><div class="mp-menu-tit">Estado</div>
+    ${['pendiente','senado','entregado','pagado','finalizado','rechazado'].map(e=>opc(_dmFiltro===e, DM_ESTADOS[e].ico, DM_ESTADOS[e].lbl+'s', cuenta(e), `dmSetFiltro('${e}')`, DM_ESTADOS[e].ayuda||'')).join('')}
+    ${opc(_dmFiltro==='todos', '📋', 'Todos', cuenta('todos'), "dmSetFiltro('todos')")}
+    <div class="mp-menu-sep"></div><div class="mp-menu-tit">Mostrar la lista</div>
+    ${opc(_dmVista!=='dia', '👤', 'Por cliente', null, "dmSetVista('cliente')")}
+    ${opc(_dmVista==='dia', '📅', 'Por día', null, "dmSetVista('dia')")}</div>`;
+}
 function dmSetVista(v){ _dmVista=v; try{ localStorage.setItem('dm_vista',v); }catch(e){} renderDailyM(); }
 function dmBuscar(v){ _dmQ=v; clearTimeout(dmBuscar._t); dmBuscar._t=setTimeout(()=>dmPintarLista(),150); }
 function renderDailyM(){
@@ -18854,12 +18861,10 @@ function renderDailyM(){
   document.querySelectorAll('.dm-logo-img').forEach(i=>{ if(!i.getAttribute('src')) i.setAttribute('src',DM_LOGO); });
   const cuenta=e=>DM_PEDIDOS.filter(p=>e==='todos'||(p.estado||'pendiente')===e).length;
   const aCobrar=DM_PEDIDOS.filter(dmCuentaCobrar).reduce((a,p)=>a+dmSaldo(p),0);
-  const estados=['pendiente','senado','entregado','pagado','finalizado','rechazado','todos'].map(e=>`<option value="${e}"${_dmFiltro===e?' selected':''}>Estado: ${e==='todos'?'Todos':DM_ESTADOS[e].lbl+'s'} (${cuenta(e)})</option>`).join('');
-  const vista=`<span class="dm-vista" title="Cómo ver los pedidos"><button type="button" class="${_dmVista!=='dia'?'on':''}" onclick="dmSetVista('cliente')">👤 Por cliente</button><button type="button" class="${_dmVista==='dia'?'on':''}" onclick="dmSetVista('dia')">📅 Por día</button></span>`;
+  const est=_dmFiltro==='todos'?'Todos':DM_ESTADOS[_dmFiltro].lbl+'s';
   cont.innerHTML=`<div class="dm-barra">
       <input type="search" class="dm-buscar" placeholder="Buscar cliente, teléfono o producto…" value="${escH(_dmQ)}" oninput="dmBuscar(this.value)">
-      <select class="dm-estado-sel" onchange="dmSetFiltro(this.value)" title="Qué pedidos ver">${estados}</select>
-      ${vista}
+      <button type="button" class="btn btn-outline mp-ver-btn dm-ver-btn" onclick="mpMenuAbrir(this,dmVerHtml())" title="Qué pedidos ver y cómo ordenarlos">⚙ Ver ▾ <span class="dm-ver-res">${est} (${cuenta(_dmFiltro)}) · ${_dmVista==='dia'?'por día':'por cliente'}</span></button>
       <div class="dm-cobrar" title="Lo que falta cobrar: pedidos sin pagar, descontando las señas (sin los rechazados)"><small>A cobrar</small><b>${dmPesos(aCobrar)}</b></div></div>
     <div id="dm-lista"></div>`;
   dmPintarLista();
@@ -18974,17 +18979,13 @@ function dmPlatoBase(desc){
   t=t.replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   return t+(gr?' '+gr+'g':'');
 }
-// Platos que se marcaron a mano como el mismo («Es el mismo que…»): mp_data/dm_config.alias {base: base destino}.
-const DM_CONFIG_DOC=fbDb.collection('mp_data').doc('dm_config');
-let DM_ALIAS={};
-function dmPlatoClave(k){ for(let i=0;i<10 && DM_ALIAS[k] && DM_ALIAS[k]!==k;i++) k=DM_ALIAS[k]; return k; }
 // Platos del día sumados (sin rechazados). Cada uno: {k, desc, cant, vars:[{desc, kb, cant, peds:[{p,cant}]}]}
 // = las formas en que vino escrito, con los pedidos de donde sale.
 function dmCantidadesDia(peds){
   const fams=new Map();
   peds.filter(p=>(p.estado||'pendiente')!=='rechazado').forEach(p=>(p.items||[]).forEach(it=>{
     const desc=String(it.desc||'').trim(); if(!desc || DM_NO_PLATO.test(desc)) return;
-    const cant=Number(it.cant)||0, kb=dmPlatoBase(desc)||dmSinAcentos(desc), kf=dmPlatoClave(kb), kv=dmSinAcentos(desc).replace(/\s+/g,' ');
+    const cant=Number(it.cant)||0, kb=dmPlatoBase(desc)||dmSinAcentos(desc), kf=kb, kv=dmSinAcentos(desc).replace(/\s+/g,' ');
     let f=fams.get(kf); if(!f){ f={k:kf, cant:0, vars:new Map()}; fams.set(kf,f); }
     let v=f.vars.get(kv); if(!v){ v={desc, kb, cant:0, peds:[]}; f.vars.set(kv,v); }
     v.cant+=cant; f.cant+=cant; v.peds.push({p, cant});
@@ -18994,15 +18995,6 @@ function dmCantidadesDia(peds){
     const prin=vars.find(v=>v.kb===f.k)||vars[0];
     return {k:f.k, desc:dmPlatoCorto(prin.desc), cant:f.cant, vars};
   }).sort((a,b)=>a.desc.localeCompare(b.desc,'es'));
-}
-function dmPlatoJuntar(k, dest){
-  if(!k || !dest || k===dest) return;
-  DM_ALIAS={...DM_ALIAS, [k]:dest}; dmPlatosRepintar();
-  DM_CONFIG_DOC.set({alias:{[k]:dest}},{merge:true}).then(()=>marcarSincronizado()).catch(e=>marcarErrorSincronizacion(e));
-}
-function dmPlatoSeparar(k){
-  const a={...DM_ALIAS}; delete a[k]; DM_ALIAS=a; dmPlatosRepintar();
-  DM_CONFIG_DOC.set({alias:{[k]:firebase.firestore.FieldValue.delete()}},{merge:true}).then(()=>marcarSincronizado()).catch(e=>marcarErrorSincronizacion(e));
 }
 function dmPedidosDelDia(f){ return DM_PEDIDOS.filter(p=>(p.fecha||'')===f); }
 function dmPintarPorDia(el, q){
@@ -19033,12 +19025,7 @@ function dmPintarPorDia(el, q){
 function dmCantTxt(n){ return String(Math.round((Number(n)||0)*100)/100).replace('.',','); }
 // Ventana con los platos del día sumados (se scrollea) y el PDF para la cocina. Tocando un plato
 // se ve cómo vino escrito en cada pedido y de qué pedidos sale (un clic abre el pedido).
-let _dmPlatosFecha=null;
-function dmPlatosRepintar(){ if(_dmPlatosFecha!=null && document.getElementById('dm-platos-modal')) dmPlatosAbrir(_dmPlatosFecha, true); }
-function dmPlatosAbrir(f, repintar){
-  const abiertos=repintar?[...document.querySelectorAll('#dm-platos-modal .dm-pl[open]')].map(d=>d.dataset.k):[];
-  const scroll=repintar?(document.querySelector('#dm-platos-modal .dm-platos-lista')||{}).scrollTop||0:0;
-  _dmPlatosFecha=f;
+function dmPlatosAbrir(f){
   const peds=dmPedidosDelDia(f).filter(p=>(p.estado||'pendiente')!=='rechazado'), cants=dmCantidadesDia(peds);
   if(!cants.length){ alert('No hay platos para ese día.'); return; }
   const unid=cants.reduce((a,x)=>a+x.cant,0);
@@ -19048,19 +19035,13 @@ function dmPlatosAbrir(f, repintar){
     <div class="dm-platos-res">Suma los <b>${peds.length} pedidos</b> del día (pendientes, señados, pagados, entregados; no los rechazados), aunque en la lista tengas un filtro. <b>Tocá un plato</b> para ver de qué pedidos sale.</div>
     <div class="dm-platos-lista">${cants.map(x=>{
       const n=x.vars.reduce((a,v)=>a+v.peds.length,0);
-      const otros=cants.filter(o=>o.k!==x.k).map(o=>`<option value="${escH(o.k)}">${escH(o.desc)}</option>`).join('');
       return `<details class="dm-pl" data-k="${escH(x.k)}"><summary><b>${dmCantTxt(x.cant)}</b><span>${escH(x.desc)}</span><small>${n} pedido${n!==1?'s':''}${x.vars.length>1?' · escrito de '+x.vars.length+' formas':''} ▾</small></summary>
-        <div class="dm-pl-det">${x.vars.map(v=>(x.vars.length>1?`<div class="dm-pl-var"><b>${dmCantTxt(v.cant)}</b> «${escH(v.desc)}»${v.kb!==x.k?` <button type="button" class="dm-pl-sep" data-k="${escH(v.kb)}" onclick="dmPlatoSeparar(this.dataset.k)" title="No es el mismo plato: volver a separarlo">✕ separar</button>`:''}</div>`:'')+v.peds.map(pedTxt).join('')).join('')}
-          ${otros?`<label class="dm-pl-junta">Es el mismo que <select data-k="${escH(x.k)}" onchange="dmPlatoJuntar(this.dataset.k, this.value)"><option value="">elegí otro plato de la lista…</option>${otros}</select></label>`:''}</div></details>`;
+        <div class="dm-pl-det">${x.vars.map(v=>(x.vars.length>1?`<div class="dm-pl-var"><b>${dmCantTxt(v.cant)}</b> «${escH(v.desc)}»</div>`:'')+v.peds.map(pedTxt).join('')).join('')}</div></details>`;
     }).join('')}</div>
     <div class="dm-platos-res" style="margin:10px 0 0">Total: <b>${dmCantTxt(unid)} unidades</b></div>
     <div class="dm-acc-pie">
       <button type="button" class="btn btn-outline" onclick="dmCopiarCantidades('${f}')">📋 Copiar lista</button>
       <button type="button" class="btn btn-primary" onclick="dmProduccionPDF('${f}')">🖨 Imprimir para la cocina</button></div>`, 680);
-  if(repintar){
-    document.querySelectorAll('#dm-platos-modal .dm-pl').forEach(d=>{ if(abiertos.includes(d.dataset.k)) d.open=true; });
-    const l=document.querySelector('#dm-platos-modal .dm-platos-lista'); if(l) l.scrollTop=scroll;
-  }
 }
 function dmCopiarCantidades(f){
   const cants=dmCantidadesDia(dmPedidosDelDia(f));
