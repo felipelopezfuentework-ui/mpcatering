@@ -497,11 +497,59 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-totales .dm-tot-final{border-top:2px solid #412042;margin-top:4px;padding-top:6px;font-size:16px;color:#412042}
 .dm-tot-aviso{display:block!important;color:#a07010;font-size:12px;margin-top:6px}
 .dm-pie{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dm-e-senado{background:#efe6fb;color:#5c2d6e}
+.dm-sena{display:block;font-size:10.5px;font-weight:600;color:#7a5410;margin-top:2px}
+.dm-totales .dm-tot-saldo{border-top:1px dashed #412042;margin-top:4px;padding-top:6px;font-size:15px;color:#7a5410}
+.dm-vista{display:inline-flex;border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-left:6px}
+.dm-vista button{border:none;background:var(--surface);padding:5px 12px;font-size:12px;cursor:pointer;color:var(--text2);font-family:inherit}
+.dm-vista button.on{background:#412042;color:#fff}
+.dm-dia{border:1px solid var(--border);border-radius:12px;margin-bottom:12px;background:var(--surface);overflow:hidden}
+.dm-dia-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:linear-gradient(90deg,#f7f1fa,#fdfbff)}
+.dm-dia-tit{font-weight:700;font-size:14px;color:var(--text)}
+.dm-dia-pill{font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;background:#412042;color:#e8d9c0}
+.dm-dia-info{font-size:12px;color:var(--text2)}
+.dm-dia-der{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.dm-dia-cant{padding:10px 14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fcfaf6}
+.dm-dia-cant .dm-lbl{margin-right:4px}
+.dm-cant-chip{background:#f4edf7;border-radius:8px;padding:4px 9px;font-size:12.5px;color:var(--text)}
+.dm-cant-chip b{color:#412042}
+.dm-ped-cli{font-weight:700}
+.dm-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#412042;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:3000;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.dm-ruta{display:grid;grid-template-columns:360px 1fr;gap:14px;min-height:560px}
+.dm-ruta-izq{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dm-ruta-salida{display:flex;gap:6px}
+.dm-ruta-salida input{flex:1;min-width:0}
+.dm-ruta-link{font-size:11.5px;color:var(--text3)}
+.dm-ruta-volver{font-size:12.5px;color:var(--text2);display:flex;gap:6px;align-items:center}
+.dm-ruta-acc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dm-ruta-acc a.btn{text-decoration:none}
+.dm-ruta-resumen{font-size:12.5px;color:var(--text2);background:var(--surface2);border-radius:8px;padding:8px 10px;min-height:18px}
+.dm-ruta-ayuda{font-size:11.5px;color:var(--text3)}
+.dm-ruta-lista{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:430px;padding-right:2px}
+.dm-ruta-item{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--surface);cursor:grab}
+.dm-ruta-item.ubicando{border-color:var(--mp-violet);box-shadow:0 0 0 2px rgba(92,45,110,.2)}
+.dm-ruta-nro{width:26px;height:26px;border-radius:50%;background:#5c2d6e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.dm-ruta-nro.sin{background:#c9bfcf}
+.dm-ruta-info{flex:1;min-width:0;font-size:12.5px;color:var(--text)}
+.dm-ruta-n{color:var(--text3);font-size:11px}
+.dm-ruta-hor{font-size:11px;color:#1f5d85;white-space:nowrap}
+.dm-ruta-dir{color:var(--text2);font-size:12px}
+.dm-ruta-av{color:#a07010;font-size:11.5px;margin-top:2px}
+.dm-ruta-av.gris{color:var(--text3)}
+.dm-ruta-btns{display:flex;flex-direction:column;gap:2px}
+.dm-ruta-btns button{border:1px solid var(--border);background:var(--surface);border-radius:6px;font-size:11px;cursor:pointer;padding:1px 6px;line-height:1.4}
+.dm-ruta-btns button:disabled{opacity:.3;cursor:default}
+.dm-mapa{border-radius:12px;min-height:560px;border:1px solid var(--border);z-index:0}
+.dm-pin{background:none;border:none}
+.dm-pin span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#5c2d6e;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.dm-pin span i{transform:rotate(45deg);font-style:normal;color:#fff;font-weight:700;font-size:12px}
+.dm-pin-salida span{background:#c8a951}
 @media(max-width:760px){
   .dm-ped{grid-template-columns:40px 1fr auto;grid-template-areas:"n f t" "i i i" "e a a"}
   .dm-ped-n{grid-area:n}.dm-ped-fecha{grid-area:f}.dm-ped-total{grid-area:t}.dm-ped-items{grid-area:i}.dm-estado{grid-area:e;justify-self:start}.dm-ped-acc{grid-area:a}
   .dm-grid{grid-template-columns:1fr}.dm-campo-ancho{grid-column:span 1}
   .dm-cli-hd{flex-wrap:wrap}.dm-cobrar{margin-left:0}
+  .dm-ruta{grid-template-columns:1fr}.dm-mapa{min-height:360px;order:-1}.dm-dia-der{margin-left:0}
 }
 .mod-ilu .rayos line{opacity:.45;transition:opacity .3s}
 .mod-card:hover .mod-ilu .rayos line{animation:pedRayo 1.1s ease-in-out infinite}
@@ -14534,6 +14582,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M: <b>estado «🪙 Señado»</b> con el monto de la seña (se descuenta de «A cobrar» y el comprobante muestra el saldo); <b>bonificación en %</b> en cada producto del pedido; vista <b>«📅 Por día»</b> con las cantidades sumadas de cada producto para ese día; y <b>🗺 Recorrido</b> de entregas en un mapa: arma solo el mejor orden, se puede reordenar a mano, corregir un punto arrastrándolo y abrirlo en Google Maps.'},
   {f:'2026-12-23', t:'Daily M: el <b>número de pedido</b> ya no se puede repetir aunque dos personas anoten un pedido al mismo tiempo. Y si el mensaje trae una fecha que no existe (ej. 31/02), queda vacía para cargarla a mano en vez de guardarse mal.'},
   {f:'2026-12-23', t:'Daily M: <b>nuevo estado «✅ Finalizado»</b> = pagado y entregado. «Pagado» ahora es 💰 (pagado pero todavía no entregado). Los finalizados no suman en «A cobrar».'},
   {f:'2026-12-23', t:'Presupuestos: <b>🔤 Revisar ortografía</b> ahora marca solo errores de ortografía (palabras mal escritas y tildes). Ya no marca gramática, puntuación ni estilo.'},
@@ -18608,7 +18657,10 @@ const DM_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAYAAACAvzb
 //  Colecciones: dm_clientes {nombre,tel,email,dir,notas} y dm_pedidos
 //  {n, clienteId, cliente{nombre,tel,email,dir}, fecha 'AAAA-MM-DD',
 //  horario, items[{cant,desc,precio}], envio, pago, notas,
-//  estado 'pendiente'|'entregado'|'pagado'|'finalizado' (pagado y entregado)|'rechazado', mensaje, totalMsj, creado, quien}.
+//  estado 'pendiente'|'senado'|'entregado'|'pagado'|'finalizado' (pagado y entregado)|'rechazado',
+//  sena (monto de la seña), items[].bonif (% de bonificación), mensaje, totalMsj, creado, quien}.
+//  dm_recorridos/<fecha> {orden[ids de pedido], salida{dir,lat,lng}, volver}; mp_data/dm_config {cocina{dir,lat,lng}};
+//  dm_clientes.geo {dir,lat,lng,manual} = ubicación en el mapa de la dirección.
 // ══════════════════════════════════════════════════════════════════
 const FB_COL_DM_CLI=fbDb.collection('dm_clientes');
 const FB_COL_DM_PED=fbDb.collection('dm_pedidos');
@@ -18627,8 +18679,11 @@ async function dmProximoNumero(){
 }
 const DM_DATOS={marca:'Daily M', bajada:'Viandas corpo & mercado · by MP Catering',
   wa:'+54 9 11 5919-1399', mail:'info@mpcatering.com.ar', zona:'CABA y GBA Norte', ig:'@mpcatering'};
-const DM_ESTADOS={pendiente:{lbl:'Pendiente', ico:'⏳'}, entregado:{lbl:'Entregado', ico:'🚚'}, pagado:{lbl:'Pagado', ico:'💰'}, finalizado:{lbl:'Finalizado', ico:'✅', ayuda:'Pagado y entregado'}, rechazado:{lbl:'Rechazado', ico:'🚫'}};
+const DM_ESTADOS={pendiente:{lbl:'Pendiente', ico:'⏳'}, senado:{lbl:'Señado', ico:'🪙', ayuda:'Dejó seña'}, entregado:{lbl:'Entregado', ico:'🚚'}, pagado:{lbl:'Pagado', ico:'💰'}, finalizado:{lbl:'Finalizado', ico:'✅', ayuda:'Pagado y entregado'}, rechazado:{lbl:'Rechazado', ico:'🚫'}};
 function dmCuentaCobrar(p){ const e=p.estado||'pendiente'; return e!=='pagado' && e!=='finalizado' && e!=='rechazado'; }
+// Lo que falta cobrar de un pedido: total menos la seña.
+function dmSaldo(p){ return Math.max(0, dmTotal(p)-(Number(p.sena)||0)); }
+let _dmVista=localStorage.getItem('dm_vista')||'cliente'; // 'cliente' | 'dia'
 let DM_CLIENTES=[], DM_PEDIDOS=[], _dmUnsubs=[], _dmFiltro='pendiente', _dmQ='', _dmEdit=null, _dmCliEdit=null, _dmCliBase=null;
 
 function iniciarListenersDailyM(){
@@ -18654,7 +18709,11 @@ function dmNum(v){
 }
 function dmPesos(n){ n=Number(n)||0; const dec=Math.round(n*100)%100!==0;
   return '$ '+n.toLocaleString('es-AR',{minimumFractionDigits:dec?2:0, maximumFractionDigits:2}); }
-function dmSubtotal(p){ return (p.items||[]).reduce((a,it)=>a+(Number(it.cant)||0)*(Number(it.precio)||0),0); }
+// Bonificación por renglón: it.bonif = % de descuento sobre ese producto.
+function dmBonif(it){ return Math.min(100, Math.max(0, Number(it.bonif)||0)); }
+function dmItemSub(it){ return (Number(it.cant)||0)*(Number(it.precio)||0)*(1-dmBonif(it)/100); }
+function dmBruto(p){ return (p.items||[]).reduce((a,it)=>a+(Number(it.cant)||0)*(Number(it.precio)||0),0); }
+function dmSubtotal(p){ return (p.items||[]).reduce((a,it)=>a+dmItemSub(it),0); }
 function dmTotal(p){ return dmSubtotal(p)+(Number(p.envio)||0); }
 const DM_DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 function dmFechaTxt(iso, largo){
@@ -18733,22 +18792,25 @@ function dmBuscarCliente(c){
 function dmPedidosDe(cid){ return DM_PEDIDOS.filter(p=>p.clienteId===cid); }
 function dmPasaFiltro(p){ return _dmFiltro==='todos' || (p.estado||'pendiente')===_dmFiltro; }
 function dmSetFiltro(f){ _dmFiltro=f; renderDailyM(); }
+function dmSetVista(v){ _dmVista=v; try{ localStorage.setItem('dm_vista',v); }catch(e){} renderDailyM(); }
 function dmBuscar(v){ _dmQ=v; clearTimeout(dmBuscar._t); dmBuscar._t=setTimeout(()=>dmPintarLista(),150); }
 function renderDailyM(){
   const cont=document.getElementById('dm-cont'); if(!cont) return;
   document.querySelectorAll('.dm-logo-img').forEach(i=>{ if(!i.getAttribute('src')) i.setAttribute('src',DM_LOGO); });
   const cuenta=e=>DM_PEDIDOS.filter(p=>e==='todos'||(p.estado||'pendiente')===e).length;
-  const aCobrar=DM_PEDIDOS.filter(dmCuentaCobrar).reduce((a,p)=>a+dmTotal(p),0);
-  const chips=['pendiente','entregado','pagado','finalizado','rechazado','todos'].map(e=>`<button type="button" class="dm-chip${_dmFiltro===e?' on':''}"${e!=='todos'&&DM_ESTADOS[e].ayuda?' title="'+DM_ESTADOS[e].ayuda+'"':''} onclick="dmSetFiltro('${e}')">${e==='todos'?'Todos':DM_ESTADOS[e].ico+' '+DM_ESTADOS[e].lbl+'s'} <b>${cuenta(e)}</b></button>`).join('');
-  cont.innerHTML=`<div class="dm-barra">${chips}
+  const aCobrar=DM_PEDIDOS.filter(dmCuentaCobrar).reduce((a,p)=>a+dmSaldo(p),0);
+  const chips=['pendiente','senado','entregado','pagado','finalizado','rechazado','todos'].map(e=>`<button type="button" class="dm-chip${_dmFiltro===e?' on':''}"${e!=='todos'&&DM_ESTADOS[e].ayuda?' title="'+DM_ESTADOS[e].ayuda+'"':''} onclick="dmSetFiltro('${e}')">${e==='todos'?'Todos':DM_ESTADOS[e].ico+' '+DM_ESTADOS[e].lbl+'s'} <b>${cuenta(e)}</b></button>`).join('');
+  const vista=`<span class="dm-vista" title="Cómo ver los pedidos"><button type="button" class="${_dmVista!=='dia'?'on':''}" onclick="dmSetVista('cliente')">👤 Por cliente</button><button type="button" class="${_dmVista==='dia'?'on':''}" onclick="dmSetVista('dia')">📅 Por día</button></span>`;
+  cont.innerHTML=`<div class="dm-barra">${chips}${vista}
       <input type="search" class="dm-buscar" placeholder="Buscar cliente, teléfono o producto…" value="${escH(_dmQ)}" oninput="dmBuscar(this.value)">
-      <span class="dm-cobrar" title="Suma de los pedidos que todavía no están pagados (sin los rechazados)">A cobrar: <b>${dmPesos(aCobrar)}</b></span></div>
+      <span class="dm-cobrar" title="Lo que falta cobrar: pedidos sin pagar, descontando las señas (sin los rechazados)">A cobrar: <b>${dmPesos(aCobrar)}</b></span></div>
     <div id="dm-lista"></div>`;
   dmPintarLista();
 }
 function dmPintarLista(){
   const el=document.getElementById('dm-lista'); if(!el) return;
   const q=String(_dmQ||'').toLowerCase().trim();
+  if(_dmVista==='dia') return dmPintarPorDia(el, q);
   const hoy=dmHoyISO();
   const filas=DM_CLIENTES.map(c=>{
     const peds=dmPedidosDe(c._id).filter(dmPasaFiltro)
@@ -18764,7 +18826,7 @@ function dmPintarLista(){
     return;
   }
   el.innerHTML=filas.map(({c,peds})=>{
-    const debe=dmPedidosDe(c._id).filter(dmCuentaCobrar).reduce((a,p)=>a+dmTotal(p),0);
+    const debe=dmPedidosDe(c._id).filter(dmCuentaCobrar).reduce((a,p)=>a+dmSaldo(p),0);
     const datos=[c.tel&&'📱 '+escH(c.tel), c.dir&&'📍 '+escH(c.dir)].filter(Boolean).join(' · ');
     return `<div class="dm-cli">
       <div class="dm-cli-hd">
@@ -18778,15 +18840,17 @@ function dmPintarLista(){
     </div>`;
   }).join('');
 }
-function dmFilaPedido(p){
+function dmFilaPedido(p, conCliente){
   const e=DM_ESTADOS[p.estado||'pendiente']||DM_ESTADOS.pendiente;
+  const sena=Number(p.sena)||0;
   const items=(p.items||[]);
   const res=items.slice(0,3).map(i=>(Number(i.cant)||0)+'× '+escH(i.desc)).join(' · ')+(items.length>3?' · y '+(items.length-3)+' más':'');
   return `<div class="dm-ped${(p.estado||'pendiente')==='rechazado'?' dm-ped-rech':''}" onclick="if(!event.target.closest('button'))dmAbrirPedido('${p._id}')">
     <div class="dm-ped-n">#${p.n||'?'}</div>
-    <div class="dm-ped-fecha">📅 ${escH(dmFechaTxt(p.fecha))}${p.horario?'<small>'+escH(p.horario)+'</small>':''}</div>
+    ${conCliente?`<div class="dm-ped-fecha dm-ped-cli">${escH((p.cliente&&p.cliente.nombre)||'Sin nombre')}${p.horario?'<small>🕑 '+escH(p.horario)+'</small>':''}</div>`
+      :`<div class="dm-ped-fecha">📅 ${escH(dmFechaTxt(p.fecha))}${p.horario?'<small>'+escH(p.horario)+'</small>':''}</div>`}
     <div class="dm-ped-items">${res||'<span style="color:var(--text3)">Sin productos</span>'}</div>
-    <div class="dm-ped-total">${dmPesos(dmTotal(p))}</div>
+    <div class="dm-ped-total">${dmPesos(dmTotal(p))}${sena&&dmCuentaCobrar(p)?`<span class="dm-sena">Seña ${dmPesos(sena)} · falta ${dmPesos(dmSaldo(p))}</span>`:''}</div>
     <button type="button" class="dm-estado dm-e-${p.estado||'pendiente'}" onclick="dmEstadoMenu(this,'${p._id}')" title="Cambiar estado">${e.ico} ${e.lbl} ▾</button>
     <div class="dm-ped-acc">
       <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmRemitoPDF('${p._id}')" title="Remito para la entrega (sin precios)">📦 Remito</button>
@@ -18801,11 +18865,352 @@ function dmEstadoMenu(btn, id){
 async function dmCambiarEstado(id, estado){
   const p=DM_PEDIDOS.find(x=>x._id===id); if(!p || (p.estado||'pendiente')===estado) return;
   const antes=DM_ESTADOS[p.estado||'pendiente'].lbl;
+  const extra={};
+  if(estado==='senado'){
+    const v=prompt('¿Cuánto dejó de seña? (en pesos)\n\nTotal del pedido: '+dmPesos(dmTotal(p)), p.sena?String(p.sena):'');
+    if(v===null) return;
+    extra.sena=dmNum(v);
+  }
   try{
-    await FB_COL_DM_PED.doc(id).update({estado, actualizado:new Date().toISOString()});
+    await FB_COL_DM_PED.doc(id).update({estado, ...extra, actualizado:new Date().toISOString()});
     marcarSincronizado();
-    novRegistrar({mod:'dailym', acc:'estado', que:'el pedido', titulo:'#'+(p.n||'?')+' · '+((p.cliente&&p.cliente.nombre)||''), det:[{c:'Estado', a:antes, d:DM_ESTADOS[estado].lbl}], ref:{tipo:'dailym', id}});
+    const det=[{c:'Estado', a:antes, d:DM_ESTADOS[estado].lbl}];
+    if('sena' in extra) det.push({c:'Seña', a:p.sena?dmPesos(p.sena):'', d:dmPesos(extra.sena)});
+    novRegistrar({mod:'dailym', acc:'estado', que:'el pedido', titulo:'#'+(p.n||'?')+' · '+((p.cliente&&p.cliente.nombre)||''), det, ref:{tipo:'dailym', id}});
   }catch(e){ marcarErrorSincronizacion(e); alert('No se pudo cambiar el estado: '+e.message); }
+}
+
+// ── Vista por día: pedidos agrupados por fecha de entrega + cantidades sumadas ──
+function dmDiaPill(f){
+  if(!f) return '';
+  const hoy=dmHoyISO(), m=new Date(); m.setDate(m.getDate()+1);
+  const man=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
+  return f===hoy?'Hoy':f===man?'Mañana':f<hoy?'Ya pasó':'';
+}
+// Suma las cantidades de cada producto (mismo nombre = mismo producto). Sin los rechazados.
+function dmCantidadesDia(peds){
+  const m=new Map();
+  peds.filter(p=>(p.estado||'pendiente')!=='rechazado').forEach(p=>(p.items||[]).forEach(it=>{
+    const desc=String(it.desc||'').trim(); if(!desc) return;
+    const k=desc.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+    const x=m.get(k)||{desc, cant:0}; x.cant+=Number(it.cant)||0; m.set(k,x);
+  }));
+  return [...m.values()].sort((a,b)=>a.desc.localeCompare(b.desc,'es'));
+}
+function dmPedidosDelDia(f){ return DM_PEDIDOS.filter(p=>(p.fecha||'')===f); }
+function dmPintarPorDia(el, q){
+  const peds=DM_PEDIDOS.filter(dmPasaFiltro).filter(p=>!q || [p.cliente&&p.cliente.nombre, p.cliente&&p.cliente.tel, p.cliente&&p.cliente.dir, ...(p.items||[]).map(i=>i.desc)].join(' ').toLowerCase().includes(q));
+  if(!peds.length){ el.innerHTML=`<div class="empty">No hay pedidos ${_dmFiltro==='todos'?'':DM_ESTADOS[_dmFiltro].lbl.toLowerCase()+'s'}${q?' con esa búsqueda':''}.</div>`; return; }
+  const dias=new Map();
+  peds.forEach(p=>{ const f=p.fecha||''; if(!dias.has(f)) dias.set(f,[]); dias.get(f).push(p); });
+  const claves=[...dias.keys()].sort((a,b)=>(a||'9999').localeCompare(b||'9999'));
+  el.innerHTML=claves.map(f=>{
+    const ps=dias.get(f).sort((a,b)=>String(a.horario||'zz').localeCompare(String(b.horario||'zz')) || (a.n||0)-(b.n||0));
+    const activos=ps.filter(p=>(p.estado||'pendiente')!=='rechazado');
+    const cants=dmCantidadesDia(ps), unid=cants.reduce((a,x)=>a+x.cant,0);
+    const total=activos.reduce((a,p)=>a+dmTotal(p),0), pill=dmDiaPill(f);
+    const aEntregar=f?dmPedidosDelDia(f).filter(p=>DM_RUTA_ESTADOS.includes(p.estado||'pendiente')).length:0;
+    return `<div class="dm-dia">
+      <div class="dm-dia-hd">
+        <div class="dm-dia-tit">📅 ${f?escH(dmFechaTxt(f,true)):'Sin fecha de entrega'}</div>${pill?`<span class="dm-dia-pill">${pill}</span>`:''}
+        <div class="dm-dia-info">${activos.length} pedido${activos.length!==1?'s':''} · ${unid} unidad${unid!==1?'es':''} · ${dmPesos(total)}</div>
+        <div class="dm-dia-der">
+          ${cants.length?`<button type="button" class="btn btn-outline dm-btn-chico" onclick="dmCopiarCantidades('${f}')" title="Copiar la lista de cantidades del día">📋 Copiar cantidades</button>`:''}
+          ${f&&aEntregar?`<button type="button" class="btn btn-primary dm-btn-chico" onclick="dmRutaAbrir('${f}')" title="Armar el recorrido de entregas en el mapa">🗺 Recorrido (${aEntregar})</button>`:''}
+        </div></div>
+      ${cants.length?`<div class="dm-dia-cant"><span class="dm-lbl">Total del día</span>${cants.map(x=>`<span class="dm-cant-chip"><b>${String(x.cant).replace('.',',')}</b> × ${escH(x.desc)}</span>`).join('')}</div>`:''}
+      <div class="dm-peds">${ps.map(p=>dmFilaPedido(p,true)).join('')}</div>
+    </div>`;
+  }).join('');
+}
+function dmCopiarCantidades(f){
+  // Usa los mismos pedidos que se ven (filtro y búsqueda) para ese día.
+  const q=String(_dmQ||'').toLowerCase().trim();
+  const ps=dmPedidosDelDia(f).filter(dmPasaFiltro).filter(p=>!q || [p.cliente&&p.cliente.nombre, p.cliente&&p.cliente.tel, p.cliente&&p.cliente.dir, ...(p.items||[]).map(i=>i.desc)].join(' ').toLowerCase().includes(q));
+  const cants=dmCantidadesDia(ps);
+  const txt='Daily M · '+(f?dmFechaTxt(f,true):'Sin fecha')+'\n'+cants.map(x=>String(x.cant).replace('.',',')+' × '+x.desc).join('\n')
+    +'\nTotal: '+cants.reduce((a,x)=>a+x.cant,0)+' unidades';
+  navigator.clipboard.writeText(txt).then(()=>mpToastCopiado('Cantidades copiadas'),()=>prompt('Copiá la lista:',txt));
+}
+function mpToastCopiado(t){
+  const d=document.createElement('div'); d.className='dm-toast'; d.textContent='✓ '+t; document.body.appendChild(d);
+  setTimeout(()=>d.remove(),1800);
+}
+
+// ── Recorrido de entregas: mapa OpenStreetMap (Leaflet), direcciones con
+//    Nominatim (1 consulta por segundo, se guardan en el cliente: dm_clientes.geo)
+//    y orden/camino con OSRM. Todo gratis, sin claves. El orden queda en
+//    dm_recorridos/<fecha> para que lo vean las demás compus. ──
+const DM_CONFIG_DOC=fbDb.collection('mp_data').doc('dm_config');
+const FB_COL_DM_RUTAS=fbDb.collection('dm_recorridos');
+const DM_RUTA_ESTADOS=['pendiente','senado','pagado']; // lo que todavía hay que entregar
+let _dmRuta=null, _dmGeoCache={}, _dmGeoUlt=0;
+function dmCargarLeaflet(){
+  if(window.L && window.L.map) return Promise.resolve();
+  if(dmCargarLeaflet._p) return dmCargarLeaflet._p;
+  dmCargarLeaflet._p=new Promise((ok,mal)=>{
+    const css=document.createElement('link'); css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const sc=document.createElement('script'); sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    sc.onload=()=>ok(); sc.onerror=()=>{ dmCargarLeaflet._p=null; mal(new Error('No se pudo cargar el mapa')); };
+    document.head.appendChild(sc);
+  });
+  return dmCargarLeaflet._p;
+}
+function dmDirNorm(d){ return String(d||'').trim().replace(/\s+/g,' '); }
+async function dmGeo(dir){
+  dir=dmDirNorm(dir); if(!dir) return null;
+  if(Object.prototype.hasOwnProperty.call(_dmGeoCache,dir)) return _dmGeoCache[dir];
+  const espera=_dmGeoUlt+1100-Date.now(); if(espera>0) await new Promise(r=>setTimeout(r,espera));
+  _dmGeoUlt=Date.now();
+  const q=dir+(/argentina/i.test(dir)?'':', Argentina');
+  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&accept-language=es&viewbox=-59.2,-34.1,-58.0,-34.95&q='+encodeURIComponent(q);
+  try{
+    const r=await fetch(url); if(!r.ok) return null;
+    const j=await r.json(); const g=j&&j[0]?{lat:+j[0].lat, lng:+j[0].lon}:null;
+    _dmGeoCache[dir]=g; return g;
+  }catch(e){ console.warn('Daily M: buscar dirección', e); return null; }
+}
+function dmRutaResumen(t){ const el=document.getElementById('dm-ruta-resumen'); if(el) el.innerHTML=t; }
+async function dmRutaAbrir(fecha){
+  const peds=DM_PEDIDOS.filter(p=>p.fecha===fecha && DM_RUTA_ESTADOS.includes(p.estado||'pendiente'));
+  if(!peds.length){ alert('No hay entregas pendientes para ese día.\n\n(Los entregados, finalizados y rechazados no entran en el recorrido.)'); return; }
+  _dmRuta={fecha, salida:{dir:'',lat:null,lng:null}, volver:false, paradas:[], map:null, marcas:[], linea:null, cocina:null, ubicando:-1, primera:true};
+  const R=_dmRuta;
+  dmVentana('dm-ruta-modal', '🗺 Recorrido · '+escH(dmFechaTxt(fecha,true))+' <span style="color:var(--text3);font-weight:500">· Daily M</span>', `
+    <div class="dm-ruta">
+      <div class="dm-ruta-izq">
+        <div class="dm-campo"><label class="dm-lbl">Salida</label>
+          <div class="dm-ruta-salida"><input id="dm-ruta-salida" placeholder="Dirección de salida" onchange="dmRutaSalidaCambio(this.value)">
+            <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmRutaCocina()" title="Salir desde la cocina de MP Catering">🏠 Cocina MP</button></div>
+          <a href="#" class="dm-ruta-link" onclick="event.preventDefault();dmRutaGuardarCocina()">Guardar esta salida como la cocina</a></div>
+        <label class="dm-ruta-volver"><input type="checkbox" id="dm-ruta-volver" onchange="_dmRuta.volver=this.checked;dmRutaOptimizar()"> Volver al punto de salida al terminar</label>
+        <div class="dm-ruta-acc">
+          <button type="button" class="btn btn-primary dm-btn-chico" onclick="dmRutaOptimizar()" title="Ordena las entregas por el camino más corto">⚡ Ordenar automático</button>
+          <span id="dm-ruta-gmaps"></span>
+          <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmRutaCopiar()" title="Copia el recorrido para mandarlo por WhatsApp">📋 Copiar recorrido</button></div>
+        <div id="dm-ruta-resumen" class="dm-ruta-resumen">Cargando…</div>
+        <div class="dm-ruta-ayuda">Para cambiar el orden: ▲▼ o arrastrá las tarjetas. Si un punto quedó mal ubicado, arrastralo en el mapa.</div>
+        <div id="dm-ruta-lista" class="dm-ruta-lista"></div>
+      </div>
+      <div id="dm-mapa" class="dm-mapa"></div>
+    </div>`, 1180);
+  let guardada=null;
+  try{
+    const [d,cfg]=await Promise.all([FB_COL_DM_RUTAS.doc(fecha).get(), DM_CONFIG_DOC.get()]);
+    guardada=d.exists?d.data():null; R.cocina=(cfg.exists&&cfg.data().cocina)||null;
+  }catch(e){ console.warn('Daily M: recorrido guardado', e); }
+  if(_dmRuta!==R) return; // se cerró
+  const orden=(guardada&&guardada.orden)||[];
+  const pos=id=>{ const i=orden.indexOf(id); return i<0?9999:i; };
+  R.paradas=peds.slice().sort((a,b)=>pos(a._id)-pos(b._id) || String(a.horario||'zz').localeCompare(String(b.horario||'zz'))).map(p=>{
+    const c=DM_CLIENTES.find(x=>x._id===p.clienteId)||{};
+    const dir=dmDirNorm((p.cliente&&p.cliente.dir)||c.dir);
+    const g=(c.geo && dmDirNorm(c.geo.dir)===dir && c.geo.lat!=null)?c.geo:null;
+    return {id:p._id, cid:p.clienteId||'', n:p.n, nombre:(p.cliente&&p.cliente.nombre)||c.nombre||'', tel:(p.cliente&&p.cliente.tel)||c.tel||'',
+      horario:p.horario||'', dir, lat:g?g.lat:null, lng:g?g.lng:null, estado:dir?(g?'ok':'buscar'):'sin-dir'};
+  });
+  let sal=null; try{ sal=JSON.parse(localStorage.getItem('dm_ruta_salida')||'null'); }catch(e){}
+  sal=(guardada&&guardada.salida&&guardada.salida.dir)?guardada.salida:(sal||R.cocina);
+  if(sal) R.salida={dir:sal.dir||'', lat:sal.lat!=null?sal.lat:null, lng:sal.lng!=null?sal.lng:null};
+  R.volver=!!(guardada&&guardada.volver);
+  const inp=document.getElementById('dm-ruta-salida'); if(inp) inp.value=R.salida.dir;
+  const vol=document.getElementById('dm-ruta-volver'); if(vol) vol.checked=R.volver;
+  dmRutaLista();
+  try{ await dmCargarLeaflet(); }catch(e){ dmRutaResumen('⚠ No se pudo cargar el mapa. Revisá la conexión a internet.'); return; }
+  if(_dmRuta!==R) return;
+  const map=L.map('dm-mapa'); R.map=map;
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+  map.setView([-34.55,-58.5], 11);
+  map.on('click', e=>dmRutaClicMapa(e.latlng));
+  setTimeout(()=>{ if(R.map) R.map.invalidateSize(); },200);
+  if(R.salida.dir && R.salida.lat==null){ dmRutaResumen('Buscando la dirección de salida…'); const g=await dmGeo(R.salida.dir); if(g) Object.assign(R.salida,g); }
+  const faltan=R.paradas.filter(x=>x.estado==='buscar');
+  for(let i=0;i<faltan.length;i++){
+    if(_dmRuta!==R) return;
+    dmRutaResumen('Buscando direcciones en el mapa: '+(i+1)+' de '+faltan.length+'…');
+    const x=faltan[i], g=await dmGeo(x.dir);
+    if(g){ x.lat=g.lat; x.lng=g.lng; x.estado='ok'; dmRutaGuardarGeo(x,false); } else x.estado='no-encontrada';
+    dmRutaLista();
+  }
+  if(_dmRuta!==R) return;
+  if(orden.length) dmRutaDibujar(); else dmRutaOptimizar();
+}
+function dmRutaLista(){
+  const R=_dmRuta, el=document.getElementById('dm-ruta-lista'); if(!R||!el) return;
+  el.innerHTML=R.paradas.map((x,i)=>{
+    const aviso=x.estado==='sin-dir'?'<div class="dm-ruta-av">⚠ El pedido no tiene dirección de entrega</div>'
+      : x.estado==='no-encontrada'?'<div class="dm-ruta-av">⚠ No encontré la dirección. Tocá 📍 y después hacé clic en el mapa donde va.</div>'
+      : x.estado==='buscar'?'<div class="dm-ruta-av gris">Buscando en el mapa…</div>':'';
+    return `<div class="dm-ruta-item${R.ubicando===i?' ubicando':''}" draggable="true" ondragstart="dmRutaArrastre(event,${i})" ondragover="event.preventDefault()" ondrop="dmRutaSoltar(event,${i})">
+      <div class="dm-ruta-nro${x.lat==null?' sin':''}">${i+1}</div>
+      <div class="dm-ruta-info"><b>${escH(x.nombre||'Sin nombre')}</b> <span class="dm-ruta-n">#${x.n||'?'}</span>${x.horario?` <span class="dm-ruta-hor">🕑 ${escH(x.horario)}</span>`:''}
+        <div class="dm-ruta-dir">${escH(x.dir||'')}</div>${aviso}</div>
+      <div class="dm-ruta-btns">
+        <button type="button" title="Antes" onclick="dmRutaMover(${i},-1)" ${i?'':'disabled'}>▲</button>
+        <button type="button" title="Después" onclick="dmRutaMover(${i},1)" ${i<R.paradas.length-1?'':'disabled'}>▼</button>
+        ${x.dir?`<button type="button" title="Ubicar a mano: después hacé clic en el mapa" onclick="dmRutaUbicar(${i})">📍</button>`:''}
+      </div></div>`;
+  }).join('');
+}
+function dmRutaReordenado(){ dmRutaGuardar(); dmRutaLista(); dmRutaDibujar(); }
+function dmRutaMover(i,d){
+  const R=_dmRuta; if(!R) return; const j=i+d; if(j<0||j>=R.paradas.length) return;
+  [R.paradas[i],R.paradas[j]]=[R.paradas[j],R.paradas[i]]; dmRutaReordenado();
+}
+function dmRutaArrastre(ev,i){ try{ ev.dataTransfer.setData('text/plain', String(i)); ev.dataTransfer.effectAllowed='move'; }catch(e){} }
+function dmRutaSoltar(ev,j){
+  ev.preventDefault(); const R=_dmRuta; if(!R) return;
+  const i=parseInt(ev.dataTransfer.getData('text/plain'),10); if(isNaN(i)||i===j) return;
+  const [x]=R.paradas.splice(i,1); R.paradas.splice(j,0,x); dmRutaReordenado();
+}
+function dmRutaUbicar(i){
+  const R=_dmRuta; if(!R) return;
+  R.ubicando=R.ubicando===i?-1:i; dmRutaLista();
+  if(R.map) R.map.getContainer().style.cursor=R.ubicando>=0?'crosshair':'';
+  if(R.ubicando>=0) dmRutaResumen('📍 Hacé clic en el mapa donde queda la entrega de <b>'+escH(R.paradas[i].nombre)+'</b>.');
+}
+function dmRutaClicMapa(ll){
+  const R=_dmRuta; if(!R||R.ubicando<0) return;
+  const x=R.paradas[R.ubicando]; R.ubicando=-1;
+  if(R.map) R.map.getContainer().style.cursor='';
+  if(!x) return;
+  x.lat=ll.lat; x.lng=ll.lng; x.estado='ok'; dmRutaGuardarGeo(x,true); dmRutaLista(); dmRutaDibujar();
+}
+// La ubicación queda en el cliente, así la próxima vez no hay que buscarla.
+function dmRutaGuardarGeo(x, manual){
+  if(!x.cid || x.lat==null) return;
+  FB_COL_DM_CLI.doc(x.cid).update({geo:{dir:x.dir, lat:x.lat, lng:x.lng, manual:!!manual}}).catch(e=>console.warn('Daily M: ubicación del cliente', e));
+  _dmGeoCache[x.dir]={lat:x.lat, lng:x.lng};
+}
+function dmRutaGuardar(){
+  const R=_dmRuta; if(!R) return;
+  const salida={dir:R.salida.dir||'', lat:R.salida.lat, lng:R.salida.lng};
+  try{ if(salida.dir) localStorage.setItem('dm_ruta_salida', JSON.stringify(salida)); }catch(e){}
+  FB_COL_DM_RUTAS.doc(R.fecha).set({orden:R.paradas.map(x=>x.id), salida, volver:!!R.volver, actualizado:new Date().toISOString(), quien:novMail()},{merge:true})
+    .then(()=>marcarSincronizado()).catch(e=>marcarErrorSincronizacion(e));
+}
+async function dmRutaSalidaCambio(v){
+  const R=_dmRuta; if(!R) return;
+  v=dmDirNorm(v); R.salida={dir:v, lat:null, lng:null};
+  if(!v){ dmRutaDibujar(); return; }
+  dmRutaResumen('Buscando la dirección de salida…');
+  const g=await dmGeo(v); if(_dmRuta!==R) return;
+  if(!g){ dmRutaResumen('⚠ No encontré la dirección de salida. Probá escribirla con calle, número y localidad.'); return; }
+  Object.assign(R.salida,g); R.primera=true; dmRutaOptimizar();
+}
+async function dmRutaCocina(){
+  const R=_dmRuta; if(!R) return;
+  if(!(R.cocina && R.cocina.dir)){
+    const d=prompt('Escribí la dirección de la cocina de MP Catering (calle, número y localidad).\nQueda guardada para la próxima vez.');
+    if(!d||!d.trim()) return;
+    dmRutaResumen('Buscando la dirección de la cocina…');
+    const g=await dmGeo(d); if(_dmRuta!==R) return;
+    if(!g){ dmRutaResumen(''); alert('No encontré esa dirección. Probá con calle, número y localidad.'); return; }
+    R.cocina={dir:dmDirNorm(d), lat:g.lat, lng:g.lng};
+    DM_CONFIG_DOC.set({cocina:R.cocina},{merge:true}).catch(e=>marcarErrorSincronizacion(e));
+  }
+  R.salida={...R.cocina};
+  if(R.salida.lat==null){ const g=await dmGeo(R.salida.dir); if(g) Object.assign(R.salida,g); }
+  const inp=document.getElementById('dm-ruta-salida'); if(inp) inp.value=R.salida.dir;
+  R.primera=true; dmRutaOptimizar();
+}
+function dmRutaGuardarCocina(){
+  const R=_dmRuta; if(!R) return;
+  if(!R.salida.dir || R.salida.lat==null){ alert('Primero escribí una dirección de salida (y esperá a que aparezca en el mapa).'); return; }
+  if(!confirm('¿Guardar «'+R.salida.dir+'» como la dirección de la cocina de MP?')) return;
+  R.cocina={dir:R.salida.dir, lat:R.salida.lat, lng:R.salida.lng};
+  DM_CONFIG_DOC.set({cocina:R.cocina},{merge:true}).then(()=>mpToastCopiado('Cocina guardada')).catch(e=>marcarErrorSincronizacion(e));
+}
+// Mejor orden: OSRM (por calles); si no responde, siempre al más cercano en línea recta.
+async function dmRutaOptimizar(){
+  const R=_dmRuta; if(!R) return;
+  const con=R.paradas.filter(x=>x.lat!=null);
+  if(R.salida.lat==null){ dmRutaGuardar(); dmRutaDibujar(); dmRutaResumen('Elegí la dirección de salida (o 🏠 Cocina MP) para armar el recorrido.'); return; }
+  if(con.length<2){ dmRutaGuardar(); dmRutaDibujar(); return; }
+  dmRutaResumen('Armando el mejor recorrido…');
+  const pts=[R.salida, ...con];
+  let orden=null;
+  try{
+    const url='https://router.project-osrm.org/trip/v1/driving/'+pts.map(p=>p.lng+','+p.lat).join(';')
+      +'?source=first'+(R.volver?'&roundtrip=true':'&roundtrip=false&destination=any')+'&overview=false';
+    const j=await (await fetch(url)).json();
+    if(j && j.code==='Ok') orden=j.waypoints.map((w,i)=>({i, k:w.waypoint_index})).slice(1).sort((a,b)=>a.k-b.k).map(o=>con[o.i-1]);
+  }catch(e){ console.warn('Daily M: ordenar recorrido', e); }
+  if(_dmRuta!==R) return;
+  if(!orden){
+    const quedan=con.slice(); orden=[]; let act=R.salida;
+    while(quedan.length){ let mi=0, md=Infinity;
+      quedan.forEach((x,i)=>{ const d=(x.lat-act.lat)**2+((x.lng-act.lng)*Math.cos(act.lat*Math.PI/180))**2; if(d<md){ md=d; mi=i; } });
+      act=quedan.splice(mi,1)[0]; orden.push(act); }
+  }
+  R.paradas=[...orden, ...R.paradas.filter(x=>x.lat==null)];
+  dmRutaReordenado();
+}
+async function dmRutaDibujar(){
+  const R=_dmRuta; if(!R||!R.map||!window.L) return;
+  const map=R.map;
+  R.marcas.forEach(m=>map.removeLayer(m)); R.marcas=[];
+  const icono=(txt,cls)=>L.divIcon({className:'dm-pin '+(cls||''), html:'<span><i>'+txt+'</i></span>', iconSize:[30,30], iconAnchor:[15,30], popupAnchor:[0,-28]});
+  if(R.salida.lat!=null){
+    const m=L.marker([R.salida.lat,R.salida.lng],{icon:icono('🏠','dm-pin-salida'), draggable:true, title:'Salida'}).addTo(map)
+      .bindPopup('<b>Salida</b><br>'+escH(R.salida.dir||''));
+    m.on('dragend',()=>{ const ll=m.getLatLng(); R.salida.lat=ll.lat; R.salida.lng=ll.lng; dmRutaGuardar(); dmRutaDibujar(); });
+    R.marcas.push(m);
+  }
+  const con=R.paradas.filter(x=>x.lat!=null);
+  con.forEach(x=>{
+    const nro=R.paradas.indexOf(x)+1;
+    const m=L.marker([x.lat,x.lng],{icon:icono(nro), draggable:true, title:x.nombre}).addTo(map)
+      .bindPopup('<b>'+nro+'. '+escH(x.nombre)+'</b><br>'+escH(x.dir)+(x.horario?'<br>🕑 '+escH(x.horario):'')+(x.tel?'<br>📱 '+escH(x.tel):'')
+        +'<br><small style="color:#888">¿Está mal ubicado? Arrastralo al lugar correcto.</small>');
+    m.on('dragend',()=>{ const ll=m.getLatLng(); x.lat=ll.lat; x.lng=ll.lng; x.estado='ok'; dmRutaGuardarGeo(x,true); dmRutaLista(); dmRutaDibujar(); });
+    R.marcas.push(m);
+  });
+  const conSal=R.salida.lat!=null;
+  const pts=[...(conSal?[R.salida]:[]), ...con, ...(R.volver&&conSal?[R.salida]:[])];
+  if(R.primera && pts.length){ map.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])).pad(0.15), {maxZoom:15}); R.primera=false; }
+  dmRutaGmaps();
+  const sinUbicar=R.paradas.length-con.length;
+  const nota=sinUbicar?' · <b>'+sinUbicar+' sin ubicar</b> (no entran en el camino)':'';
+  if(pts.length<2){ if(R.linea){ map.removeLayer(R.linea); R.linea=null; } dmRutaResumen((conSal?'':'Elegí la dirección de salida (o 🏠 Cocina MP).')+nota); return; }
+  const firma=pts.map(p=>p.lat.toFixed(5)+','+p.lng.toFixed(5)).join(';'); R.firma=firma;
+  let geo=null, km=0, min=0;
+  try{
+    const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+pts.map(p=>p.lng+','+p.lat).join(';')+'?overview=full&geometries=geojson')).json();
+    if(j && j.code==='Ok'){ geo=j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]); km=j.routes[0].distance/1000; min=j.routes[0].duration/60; }
+  }catch(e){ console.warn('Daily M: camino del recorrido', e); }
+  if(_dmRuta!==R || R.firma!==firma) return; // llegó otro cambio mientras tanto
+  if(R.linea) map.removeLayer(R.linea);
+  R.linea=L.polyline(geo||pts.map(p=>[p.lat,p.lng]),{color:'#5c2d6e', weight:5, opacity:.75, dashArray:geo?null:'6 8'}).addTo(map);
+  R.marcas.forEach(m=>m.setZIndexOffset(1000));
+  dmRutaResumen((geo?'🚗 <b>'+km.toLocaleString('es-AR',{maximumFractionDigits:1})+' km</b> · unos <b>'+Math.round(min)+' min</b> de manejo para '+con.length+' entrega'+(con.length!==1?'s':'')+' (sin contar el tiempo en cada parada)'
+    :'⚠ No se pudo calcular el camino por calles; la línea punteada une los puntos en orden.')+nota);
+}
+// Links a Google Maps con el orden elegido (de a 10 puntos por link, lo que acepta en el celular).
+function dmRutaLinks(){
+  const R=_dmRuta; if(!R||R.salida.lat==null) return [];
+  const con=R.paradas.filter(x=>x.lat!=null); if(!con.length) return [];
+  const pts=[...con, ...(R.volver?[R.salida]:[])], ll=p=>p.lat.toFixed(6)+','+p.lng.toFixed(6);
+  const links=[]; let origen=R.salida;
+  for(let i=0;i<pts.length;i+=10){
+    const tramo=pts.slice(i,i+10), dest=tramo[tramo.length-1], way=tramo.slice(0,-1);
+    links.push('https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+ll(origen)+'&destination='+ll(dest)+(way.length?'&waypoints='+encodeURIComponent(way.map(ll).join('|')):''));
+    origen=dest;
+  }
+  return links;
+}
+function dmRutaGmaps(){
+  const el=document.getElementById('dm-ruta-gmaps'); if(!el) return;
+  const ls=dmRutaLinks();
+  el.innerHTML=ls.map((u,k)=>`<a class="btn btn-outline dm-btn-chico" href="${escH(u)}" target="_blank" rel="noopener" title="Abrir el recorrido en Google Maps (sirve en el celular del repartidor)">🧭 Google Maps${ls.length>1?' · tramo '+(k+1):''}</a>`).join(' ');
+}
+function dmRutaCopiar(){
+  const R=_dmRuta; if(!R) return;
+  const ls=dmRutaLinks();
+  const txt='🚚 Recorrido Daily M · '+dmFechaTxt(R.fecha,true)+'\n'+(R.salida.dir?'Salida: '+R.salida.dir+'\n':'')+'\n'
+    +R.paradas.map((x,i)=>(i+1)+'. '+x.nombre+(x.horario?' ('+x.horario+')':'')+'\n   📍 '+(x.dir||'sin dirección')+(x.tel?'\n   📱 '+x.tel:'')).join('\n')
+    +(ls.length?'\n\n🧭 Google Maps:\n'+ls.join('\n'):'');
+  navigator.clipboard.writeText(txt).then(()=>mpToastCopiado('Recorrido copiado'),()=>prompt('Copiá el recorrido:',txt));
 }
 
 // ── Ventana propia (no se cierra al tocar afuera, para no perder lo cargado) ──
@@ -18823,17 +19228,19 @@ function dmVentana(id, titulo, html, ancho){
 }
 // Cerrar (✕ / Cerrar): si quedó algo sin guardar de un pedido o cliente ya existente, se guarda antes.
 async function dmCerrarGuardando(id){
+  if(id!=='dm-modal' && id!=='dm-cli-modal'){ dmVentanaCerrar(id); return; }
   const v=id==='dm-modal'?MP_VV.dmp:MP_VV.dmc;
   if(v && v.abierta() && (v.sucio || v.guardando)){ while(v.guardando) await new Promise(r=>setTimeout(r,100)); if(v.sucio) await mpVVGuardar(v); }
   dmVentanaCerrar(id);
 }
-function dmVentanaCerrar(id){ const el=document.getElementById(id); if(el) el.remove(); if(id==='dm-modal') _dmEdit=null; if(id==='dm-cli-modal') _dmCliEdit=null; }
+function dmVentanaCerrar(id){ const el=document.getElementById(id); if(el) el.remove();
+  if(id==='dm-ruta-modal' && _dmRuta){ try{ if(_dmRuta.map) _dmRuta.map.remove(); }catch(e){} _dmRuta=null; } if(id==='dm-modal') _dmEdit=null; if(id==='dm-cli-modal') _dmCliEdit=null; }
 
 // ── Pedido: anotar / editar ──
 function dmNuevoPedido(clienteId){
   const c=clienteId?DM_CLIENTES.find(x=>x._id===clienteId):null;
   _dmEdit={_id:null, n:null, clienteId:c?c._id:'', cliente:c?{nombre:c.nombre||'',tel:c.tel||'',email:c.email||'',dir:c.dir||''}:{nombre:'',tel:'',email:'',dir:''},
-    fecha:'', horario:'', items:[], envio:0, pago:'', notas:'', estado:'pendiente', mensaje:'', totalMsj:0};
+    fecha:'', horario:'', items:[], envio:0, sena:0, pago:'', notas:'', estado:'pendiente', mensaje:'', totalMsj:0};
   dmEditorAbrir();
 }
 function dmAbrirPedido(id){
@@ -18845,7 +19252,7 @@ function dmAbrirPedido(id){
 }
 function dmDuplicarPedido(id){
   const p=DM_PEDIDOS.find(x=>x._id===id); if(!p) return;
-  _dmEdit=JSON.parse(JSON.stringify(p)); _dmEdit._id=null; _dmEdit.n=null; _dmEdit.fecha=''; _dmEdit.estado='pendiente'; _dmEdit.mensaje=''; _dmEdit.totalMsj=0;
+  _dmEdit=JSON.parse(JSON.stringify(p)); _dmEdit._id=null; _dmEdit.n=null; _dmEdit.fecha=''; _dmEdit.estado='pendiente'; _dmEdit.sena=0; _dmEdit.mensaje=''; _dmEdit.totalMsj=0;
   dmEditorAbrir();
 }
 function dmEditorAbrir(){
@@ -18875,17 +19282,18 @@ function dmEditorAbrir(){
       <div class="dm-grid">
         <div class="dm-campo"><label class="dm-lbl">Fecha de entrega</label><input type="date" id="dm-fecha" value="${escH(p.fecha||'')}" onchange="_dmEdit.fecha=this.value"></div>
         <div class="dm-campo"><label class="dm-lbl">Horario</label><input id="dm-horario" value="${escH(p.horario||'')}" placeholder="13:00 a 14:00" oninput="_dmEdit.horario=this.value"></div>
-        <div class="dm-campo"><label class="dm-lbl">Estado</label><select id="dm-estado" onchange="_dmEdit.estado=this.value">${Object.entries(DM_ESTADOS).map(([k,e])=>`<option value="${k}"${(p.estado||'pendiente')===k?' selected':''}>${e.ico} ${e.lbl}${e.ayuda?' ('+e.ayuda.toLowerCase()+')':''}</option>`).join('')}</select></div>
+        <div class="dm-campo"><label class="dm-lbl">Estado</label><select id="dm-estado" onchange="_dmEdit.estado=this.value;if(this.value==='senado'){const x=document.getElementById('dm-sena');if(x)x.focus();}">${Object.entries(DM_ESTADOS).map(([k,e])=>`<option value="${k}"${(p.estado||'pendiente')===k?' selected':''}>${e.ico} ${e.lbl}${e.ayuda?' ('+e.ayuda.toLowerCase()+')':''}</option>`).join('')}</select></div>
       </div>
     </div>
     <div class="dm-sec">
       <div class="dm-sec-tit">🛒 Pedido</div>
-      <table class="dm-tabla"><thead><tr><th style="width:70px">Cant.</th><th>Producto</th><th style="width:130px">Precio c/u</th><th style="width:120px;text-align:right">Subtotal</th><th style="width:34px"></th></tr></thead>
+      <table class="dm-tabla"><thead><tr><th style="width:70px">Cant.</th><th>Producto</th><th style="width:120px">Precio c/u</th><th style="width:80px" title="Descuento en % sobre ese producto">Bonif. %</th><th style="width:120px;text-align:right">Subtotal</th><th style="width:34px"></th></tr></thead>
         <tbody id="dm-items"></tbody></table>
       <button type="button" class="btn btn-outline dm-btn-chico" style="margin-top:8px" onclick="dmItemAgregar()">＋ Agregar producto</button>
       <div class="dm-grid" style="margin-top:14px">
         <div class="dm-campo"><label class="dm-lbl">Envío ($)</label><input id="dm-envio" inputmode="decimal" value="${p.envio?escH(String(p.envio)):''}" placeholder="0" oninput="_dmEdit.envio=dmNum(this.value);dmTotalesPintar()"></div>
         <div class="dm-campo"><label class="dm-lbl">Método de pago</label><input id="dm-pago" value="${escH(p.pago||'')}" placeholder="Transferencia" oninput="_dmEdit.pago=this.value"></div>
+        <div class="dm-campo"><label class="dm-lbl">Seña recibida ($)</label><input id="dm-sena" inputmode="decimal" value="${p.sena?escH(String(p.sena)):''}" placeholder="0" oninput="_dmEdit.sena=dmNum(this.value);dmTotalesPintar()"></div>
         <div class="dm-campo dm-campo-ancho"><label class="dm-lbl">Notas (salen en el remito y en el comprobante)</label><input id="dm-notas" value="${escH(p.notas||'')}" oninput="_dmEdit.notas=this.value"></div>
       </div>
       <div id="dm-totales" class="dm-totales"></div>
@@ -18949,15 +19357,17 @@ function dmItemsPintar(){
     <td><input inputmode="decimal" value="${escH(String(it.cant||''))}" oninput="dmItemSet(${i},'cant',this.value)"></td>
     <td><input value="${escH(it.desc||'')}" oninput="dmItemSet(${i},'desc',this.value)" placeholder="Producto"></td>
     <td><input inputmode="decimal" value="${it.precio?escH(String(it.precio)):''}" placeholder="$" oninput="dmItemSet(${i},'precio',this.value)"></td>
-    <td class="dm-sub" id="dm-sub-${i}">${dmPesos((Number(it.cant)||0)*(Number(it.precio)||0))}</td>
+    <td><input inputmode="decimal" value="${dmBonif(it)?escH(String(dmBonif(it))):''}" placeholder="0" oninput="dmItemSet(${i},'bonif',this.value)"></td>
+    <td class="dm-sub" id="dm-sub-${i}">${dmPesos(dmItemSub(it))}</td>
     <td><button type="button" class="dm-x" title="Quitar" onclick="dmItemQuitar(${i})">✕</button></td></tr>`).join('');
   dmTotalesPintar();
 }
 function dmItemSet(i,k,v){
   const it=_dmEdit.items[i]; if(!it) return;
   it[k]=k==='desc'?v:dmNum(v);
+  if(k==='bonif') it.bonif=dmBonif(it);
   if(it.revisar && it.desc && it.precio){ it.revisar=false; const tr=document.getElementById('dm-sub-'+i); if(tr) tr.parentElement.classList.remove('dm-revisar'); }
-  const s=document.getElementById('dm-sub-'+i); if(s) s.textContent=dmPesos((Number(it.cant)||0)*(Number(it.precio)||0));
+  const s=document.getElementById('dm-sub-'+i); if(s) s.textContent=dmPesos(dmItemSub(it));
   dmTotalesPintar();
 }
 function dmItemAgregar(){ _dmEdit.items.push({cant:1, desc:'', precio:0}); dmItemsPintar();
@@ -18965,17 +19375,19 @@ function dmItemAgregar(){ _dmEdit.items.push({cant:1, desc:'', precio:0}); dmIte
 function dmItemQuitar(i){ _dmEdit.items.splice(i,1); dmItemsPintar(); }
 function dmTotalesPintar(){
   const el=document.getElementById('dm-totales'); if(!el||!_dmEdit) return;
-  const sub=dmSubtotal(_dmEdit), env=Number(_dmEdit.envio)||0, tot=sub+env;
+  const bruto=dmBruto(_dmEdit), sub=dmSubtotal(_dmEdit), env=Number(_dmEdit.envio)||0, tot=sub+env, sena=Number(_dmEdit.sena)||0;
   const dif=_dmEdit.totalMsj && Math.abs(_dmEdit.totalMsj-tot)>=1;
-  el.innerHTML=`<div><span>Subtotal</span><b>${dmPesos(sub)}</b></div><div><span>Envío</span><b>${dmPesos(env)}</b></div>
+  el.innerHTML=`${bruto-sub>0.005?`<div><span>Sin bonificar</span><b>${dmPesos(bruto)}</b></div><div><span>Bonificaciones</span><b>− ${dmPesos(bruto-sub)}</b></div>`:''}
+    <div><span>Subtotal</span><b>${dmPesos(sub)}</b></div><div><span>Envío</span><b>${dmPesos(env)}</b></div>
     <div class="dm-tot-final"><span>Total</span><b>${dmPesos(tot)}</b></div>
+    ${sena?`<div><span>Seña recibida</span><b>− ${dmPesos(sena)}</b></div><div class="dm-tot-saldo"><span>Saldo a pagar</span><b>${dmPesos(Math.max(0,tot-sena))}</b></div>`:''}
     ${dif?`<div class="dm-tot-aviso">⚠ El mensaje decía ${dmPesos(_dmEdit.totalMsj)}: revisá cantidades y precios.</div>`:''}`;
 }
 async function dmGuardarPedido(despues, auto){
   const p=_dmEdit; if(!p) return false;
   // Automático: solo pedidos ya guardados, sin tocar los renglones que se están cargando.
   if(auto && (!p._id || !p.clienteId)) return false;
-  const items=(p.items||[]).filter(i=>String(i.desc||'').trim()).map(i=>({cant:Number(i.cant)||0, desc:String(i.desc).trim(), precio:Number(i.precio)||0}));
+  const items=(p.items||[]).filter(i=>String(i.desc||'').trim()).map(i=>({cant:Number(i.cant)||0, desc:String(i.desc).trim(), precio:Number(i.precio)||0, ...(dmBonif(i)?{bonif:dmBonif(i)}:{})}));
   const cli={nombre:String(p.cliente.nombre||'').trim(), tel:String(p.cliente.tel||'').trim(), email:String(p.cliente.email||'').trim(), dir:String(p.cliente.dir||'').trim()};
   if(auto && (!cli.nombre || !items.length)) return false;
   if(!auto) p.items=items;
@@ -19000,7 +19412,7 @@ async function dmGuardarPedido(despues, auto){
     const nuevo=!p._id;
     const n=p.n || await dmProximoNumero();
     const datos={n, clienteId:cid, cliente:cli, fecha:p.fecha||'', horario:String(p.horario||'').trim(), items,
-      envio:Number(p.envio)||0, pago:String(p.pago||'').trim(), notas:String(p.notas||'').trim(), estado:p.estado||'pendiente',
+      envio:Number(p.envio)||0, sena:Number(p.sena)||0, pago:String(p.pago||'').trim(), notas:String(p.notas||'').trim(), estado:p.estado||'pendiente',
       mensaje:p.mensaje||'', totalMsj:Number(p.totalMsj)||0, actualizado:new Date().toISOString()};
     const ref=nuevo?FB_COL_DM_PED.doc():FB_COL_DM_PED.doc(p._id);
     if(nuevo){ datos.creado=new Date().toISOString(); datos.quien=novMail(); }
@@ -19118,14 +19530,16 @@ function dmPdfEncabezado(doc, titulo, p, W){
 }
 function dmPdfTabla(doc, p, y, conPrecios, W){
   const PL=[65,32,66], GR=[110,100,115];
-  const xC=14, xD=34, xP=W-14-62, xS=W-14;
+  const xC=14, xD=34, xS=W-14;
+  const hayB=conPrecios && (p.items||[]).some(i=>dmBonif(i)>0);
+  const xPr=hayB?xS-52:xS-34, xB=xS-34; // bordes derechos de Precio c/u y Bonif.
   const cab=()=>{ doc.setFillColor(...PL); doc.rect(14, y, W-28, 8, 'F');
     doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(255,255,255);
     doc.text('Cant.', xC+3, y+5.4); doc.text('Producto', xD, y+5.4);
-    if(conPrecios){ doc.text('Precio c/u', xP+28, y+5.4, {align:'right'}); doc.text('Subtotal', xS-3, y+5.4, {align:'right'}); }
+    if(conPrecios){ doc.text('Precio c/u', xPr, y+5.4, {align:'right'}); if(hayB) doc.text('Bonif.', xB, y+5.4, {align:'right'}); doc.text('Subtotal', xS-3, y+5.4, {align:'right'}); }
     y+=8; };
   cab();
-  const anchoD=(conPrecios?xP-6:W-14-4)-xD;
+  const anchoD=(conPrecios?(hayB?xS-82:xS-70):W-14-4)-xD;
   (p.items||[]).forEach((it,i)=>{
     doc.setFont('helvetica','normal'); doc.setFontSize(10);
     const l=doc.splitTextToSize(String(it.desc||''), anchoD), h=Math.max(8, l.length*4.6+3.4);
@@ -19134,8 +19548,9 @@ function dmPdfTabla(doc, p, y, conPrecios, W){
     doc.setTextColor(30,10,46);
     doc.setFont('helvetica','bold'); doc.text(String(it.cant||0), xC+3, y+5.4);
     doc.setFont('helvetica','normal'); doc.text(l, xD, y+5.4);
-    if(conPrecios){ doc.setTextColor(...GR); doc.text(dmPesos(it.precio), xP+28, y+5.4, {align:'right'});
-      doc.setTextColor(30,10,46); doc.text(dmPesos((Number(it.cant)||0)*(Number(it.precio)||0)), xS-3, y+5.4, {align:'right'}); }
+    if(conPrecios){ doc.setTextColor(...GR); doc.text(dmPesos(it.precio), xPr, y+5.4, {align:'right'});
+      if(hayB && dmBonif(it)) doc.text(String(dmBonif(it)).replace('.',',')+'%', xB, y+5.4, {align:'right'});
+      doc.setTextColor(30,10,46); doc.text(dmPesos(dmItemSub(it)), xS-3, y+5.4, {align:'right'}); }
     y+=h;
   });
   doc.setDrawColor(208,190,221); doc.setLineWidth(0.3); doc.line(14, y, W-14, y);
@@ -19185,14 +19600,18 @@ function dmComprobantePDF(id, ped){
   const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
   let y=dmPdfEncabezado(doc, 'COMPROBANTE', p, W);
   y=dmPdfTabla(doc, p, y, true, W);
-  if(y>225){ doc.addPage(); y=20; }
-  const sub=dmSubtotal(p), env=Number(p.envio)||0, tot=sub+env, x1=W-14-80, yTabla=y;
+  if(y>200){ doc.addPage(); y=20; }
+  const bruto=dmBruto(p), sub=dmSubtotal(p), env=Number(p.envio)||0, tot=sub+env, sena=Number(p.sena)||0, x1=W-14-80, yTabla=y;
   const fila=(lbl,val,yy)=>{ doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(110,100,115); doc.text(lbl, x1+4, yy);
     doc.setTextColor(30,10,46); doc.text(val, W-17, yy, {align:'right'}); };
-  y+=8; fila('Subtotal', dmPesos(sub), y); y+=6; fila('Envío', env?dmPesos(env):'Sin cargo', y); y+=4;
-  doc.setFillColor(65,32,66); doc.roundedRect(x1, y, 80, 13, 2, 2, 'F');
-  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(232,217,192); doc.text('TOTAL A PAGAR', x1+4, y+8.4);
-  doc.setFontSize(14); doc.setTextColor(255,255,255); doc.text(dmPesos(tot), W-17, y+8.8, {align:'right'});
+  const caja=(lbl,val,yy)=>{ doc.setFillColor(65,32,66); doc.roundedRect(x1, yy, 80, 13, 2, 2, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(232,217,192); doc.text(lbl, x1+4, yy+8.4);
+    doc.setFontSize(14); doc.setTextColor(255,255,255); doc.text(dmPesos(val), W-17, yy+8.8, {align:'right'}); };
+  y+=8;
+  if(bruto-sub>0.005){ fila('Sin bonificar', dmPesos(bruto), y); y+=6; fila('Bonificaciones', '− '+dmPesos(bruto-sub), y); y+=6; }
+  fila('Subtotal', dmPesos(sub), y); y+=6; fila('Envío', env?dmPesos(env):'Sin cargo', y); y+=4;
+  caja(sena?'TOTAL':'TOTAL A PAGAR', tot, y);
+  if(sena){ y+=13+6; fila('Seña recibida', '− '+dmPesos(sena), y); y+=4; caja('SALDO A PAGAR', Math.max(0,tot-sena), y); }
   const yi=yTabla+9;
   if(p.pago){ doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(110,100,115); doc.text('MÉTODO DE PAGO', 14, yi);
     doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(30,10,46); doc.text(doc.splitTextToSize(p.pago, x1-24), 14, yi+5); }

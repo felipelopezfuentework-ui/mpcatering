@@ -24,6 +24,7 @@ Al terminar algo, pasarlo a **Hecho** con la fecha. Lo nuevo que surja se agrega
 - [ ] **Vajilla por plato precargada** en el armado de vajilla, según el criterio de Mariana. *(Necesita la lista de Mariana.)*
 
 ## Hecho
+- 23/12/2026 — **Daily M**: estados Rechazado, Finalizado (pagado y entregado) y Señado (con monto); bonificación en % por producto; vista por día con cantidades sumadas; recorrido de entregas en mapa (orden automático, reordenable, Google Maps). **Presupuestos**: el corrector marca solo ortografía.
 - 16/12/2026 — **Fichas Técnicas › Check list**: «PDF Pestaña» salía vacío; ahora lleva la comida y la vajilla con casilleros para tildar.
 - 16/12/2026 — **Fichas Técnicas › Check list automático**: la vajilla se completa sola, con cantidades, desde Vajilla salón + Comanda (suma el mismo ítem); lo escrito a mano queda. Desde los eventos del 16/12/2026, sin la lista fija y sumando las bebidas de la Barra.
 - 25/11/2026 — **Presupuestos**: lista ordenada por fecha del evento (la más nueva arriba, al final sin fecha). **Clientes/Fichas**: «Dirección de ingreso de proveedores» en el maestro de clientes, la ficha la trae de ahí.
