@@ -474,6 +474,9 @@ tr.total-row{background:rgba(92,45,110,.08)!important;font-weight:700;color:var(
 .dm-e-pendiente{background:#fff3d6;color:#8a5a00}
 .dm-e-entregado{background:#dcecf7;color:#1f5d85}
 .dm-e-pagado{background:#dcf2e6;color:#1d6b47}
+.dm-e-rechazado{background:#f3e1e1;color:#9b2c2c}
+.dm-ped-rech .dm-ped-items,.dm-ped-rech .dm-ped-fecha,.dm-ped-rech .dm-ped-n{opacity:.55}
+.dm-ped-rech .dm-ped-total{text-decoration:line-through;color:var(--text3)}
 .dm-modal-body{display:flex;flex-direction:column;gap:14px}
 .dm-pegar textarea{width:100%;font-family:inherit;font-size:13px;border:2px dashed var(--mp-mid);border-radius:10px;padding:10px;background:#fbf8fd;resize:vertical}
 .dm-aviso-msj{font-size:12.5px;color:var(--text2);margin-top:6px;min-height:16px}
@@ -14760,6 +14763,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M: <b>nuevo estado «🚫 Rechazado»</b> para los pedidos que el cliente finalmente no quiso. No suma en «A cobrar» ni en lo que debe el cliente, se ve tachado en la lista y tiene su propio filtro.'},
   {f:'2026-12-16', t:'Fichas Técnicas → Check list: <b>«PDF Pestaña» ahora sale completo</b> (antes salía vacío): la comida del menú y la vajilla con sus cantidades, con casilleros para tildar en papel; lo que ya está tildado en el sistema sale tildado.'},
   {f:'2026-12-16', t:'Fichas Técnicas → <b>Check list solo con lo de la ficha</b>: en los eventos del 16/12/2026 en adelante ya no trae la lista fija de siempre; lleva lo cargado en la Comanda, Vajilla salón y la Barra (bebidas con su cantidad a llevar). Si algún ítem fijo ya tenía cantidad, tilde u observación, queda. Lo que falte se suma con «+ Agregar otro ítem». Los eventos anteriores quedan como estaban.'},
   {f:'2026-12-16', t:'Fichas Técnicas → <b>Check list automático</b>: la vajilla se completa sola, con cantidades, con lo que se carga en Vajilla salón y en la vajilla del menú de la Comanda (si el mismo ítem está en los dos, se suman; abajo del nombre dice de dónde sale). Lo que ya estaba escrito a mano queda como estaba. Los tildes de armado, ingreso, egreso y reingreso se siguen marcando a mano.'},
@@ -18831,13 +18835,14 @@ const DM_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAYAAACAvzb
 //  Colecciones: dm_clientes {nombre,tel,email,dir,notas} y dm_pedidos
 //  {n, clienteId, cliente{nombre,tel,email,dir}, fecha 'AAAA-MM-DD',
 //  horario, items[{cant,desc,precio}], envio, pago, notas,
-//  estado 'pendiente'|'entregado'|'pagado', mensaje, totalMsj, creado, quien}.
+//  estado 'pendiente'|'entregado'|'pagado'|'rechazado', mensaje, totalMsj, creado, quien}.
 // ══════════════════════════════════════════════════════════════════
 const FB_COL_DM_CLI=fbDb.collection('dm_clientes');
 const FB_COL_DM_PED=fbDb.collection('dm_pedidos');
 const DM_DATOS={marca:'Daily M', bajada:'Viandas corpo & mercado · by MP Catering',
   wa:'+54 9 11 5919-1399', mail:'info@mpcatering.com.ar', zona:'CABA y GBA Norte', ig:'@mpcatering'};
-const DM_ESTADOS={pendiente:{lbl:'Pendiente', ico:'⏳'}, entregado:{lbl:'Entregado', ico:'🚚'}, pagado:{lbl:'Pagado', ico:'✅'}};
+const DM_ESTADOS={pendiente:{lbl:'Pendiente', ico:'⏳'}, entregado:{lbl:'Entregado', ico:'🚚'}, pagado:{lbl:'Pagado', ico:'✅'}, rechazado:{lbl:'Rechazado', ico:'🚫'}};
+function dmCuentaCobrar(p){ const e=p.estado||'pendiente'; return e!=='pagado' && e!=='rechazado'; }
 let DM_CLIENTES=[], DM_PEDIDOS=[], _dmUnsubs=[], _dmFiltro='pendiente', _dmQ='', _dmEdit=null, _dmCliEdit=null, _dmCliBase=null;
 
 function iniciarListenersDailyM(){
@@ -18946,11 +18951,11 @@ function renderDailyM(){
   const cont=document.getElementById('dm-cont'); if(!cont) return;
   document.querySelectorAll('.dm-logo-img').forEach(i=>{ if(!i.getAttribute('src')) i.setAttribute('src',DM_LOGO); });
   const cuenta=e=>DM_PEDIDOS.filter(p=>e==='todos'||(p.estado||'pendiente')===e).length;
-  const aCobrar=DM_PEDIDOS.filter(p=>p.estado!=='pagado').reduce((a,p)=>a+dmTotal(p),0);
-  const chips=['pendiente','entregado','pagado','todos'].map(e=>`<button type="button" class="dm-chip${_dmFiltro===e?' on':''}" onclick="dmSetFiltro('${e}')">${e==='todos'?'Todos':DM_ESTADOS[e].ico+' '+DM_ESTADOS[e].lbl+'s'} <b>${cuenta(e)}</b></button>`).join('');
+  const aCobrar=DM_PEDIDOS.filter(dmCuentaCobrar).reduce((a,p)=>a+dmTotal(p),0);
+  const chips=['pendiente','entregado','pagado','rechazado','todos'].map(e=>`<button type="button" class="dm-chip${_dmFiltro===e?' on':''}" onclick="dmSetFiltro('${e}')">${e==='todos'?'Todos':DM_ESTADOS[e].ico+' '+DM_ESTADOS[e].lbl+'s'} <b>${cuenta(e)}</b></button>`).join('');
   cont.innerHTML=`<div class="dm-barra">${chips}
       <input type="search" class="dm-buscar" placeholder="Buscar cliente, teléfono o producto…" value="${escH(_dmQ)}" oninput="dmBuscar(this.value)">
-      <span class="dm-cobrar" title="Suma de los pedidos que todavía no están pagados">A cobrar: <b>${dmPesos(aCobrar)}</b></span></div>
+      <span class="dm-cobrar" title="Suma de los pedidos que todavía no están pagados (sin los rechazados)">A cobrar: <b>${dmPesos(aCobrar)}</b></span></div>
     <div id="dm-lista"></div>`;
   dmPintarLista();
 }
@@ -18972,7 +18977,7 @@ function dmPintarLista(){
     return;
   }
   el.innerHTML=filas.map(({c,peds})=>{
-    const debe=dmPedidosDe(c._id).filter(p=>p.estado!=='pagado').reduce((a,p)=>a+dmTotal(p),0);
+    const debe=dmPedidosDe(c._id).filter(dmCuentaCobrar).reduce((a,p)=>a+dmTotal(p),0);
     const datos=[c.tel&&'📱 '+escH(c.tel), c.dir&&'📍 '+escH(c.dir)].filter(Boolean).join(' · ');
     return `<div class="dm-cli">
       <div class="dm-cli-hd">
@@ -18990,7 +18995,7 @@ function dmFilaPedido(p){
   const e=DM_ESTADOS[p.estado||'pendiente']||DM_ESTADOS.pendiente;
   const items=(p.items||[]);
   const res=items.slice(0,3).map(i=>(Number(i.cant)||0)+'× '+escH(i.desc)).join(' · ')+(items.length>3?' · y '+(items.length-3)+' más':'');
-  return `<div class="dm-ped" onclick="if(!event.target.closest('button'))dmAbrirPedido('${p._id}')">
+  return `<div class="dm-ped${(p.estado||'pendiente')==='rechazado'?' dm-ped-rech':''}" onclick="if(!event.target.closest('button'))dmAbrirPedido('${p._id}')">
     <div class="dm-ped-n">#${p.n||'?'}</div>
     <div class="dm-ped-fecha">📅 ${escH(dmFechaTxt(p.fecha))}${p.horario?'<small>'+escH(p.horario)+'</small>':''}</div>
     <div class="dm-ped-items">${res||'<span style="color:var(--text3)">Sin productos</span>'}</div>
