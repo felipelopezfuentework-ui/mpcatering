@@ -590,6 +590,10 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-ruta-hor.sin{color:var(--text3);background:var(--surface2);font-weight:500}
 .dm-ruta-dir{color:var(--text2);font-size:12px}
 .dm-ruta-av{color:#a07010;font-size:11.5px;margin-top:2px}
+.dm-ruta-av.rojo{color:#b42318;font-weight:600}
+.dm-ruta-item.sinmapa{background:#fff4f3;border-color:#f3b4ae;border-left:4px solid #d92d20}
+.dm-ruta-item.sinmapa .dm-ruta-nro{background:#d92d20}
+.dm-ruta-item.sinmapa .dm-ruta-dir{color:#7a271a}
 .dm-ruta-av.gris{color:var(--text3)}
 .dm-ruta-btns{display:flex;flex-direction:column;gap:2px}
 .dm-ruta-btns button{border:1px solid var(--border);background:var(--surface);border-radius:6px;font-size:11px;cursor:pointer;padding:1px 6px;line-height:1.4}
@@ -14640,6 +14644,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M · Recorrido: las entregas sin dirección o que no se encontraron en el mapa se marcan en rojo, y arriba dice cuántas faltan ubicar.'},
   {f:'2026-12-23', t:'Daily M · Recorrido: mientras trabaja se ve una <b>barra de progreso</b> con lo que está haciendo: «Ubicando las direcciones de entrega · 3 de 10», «Calculando el orden de las entregas…» y «Armando la ruta por calles…».'},
   {f:'2026-12-23', t:'Daily M: en el pedido, al lado de la dirección, se elige <b>«🚚 Envío a domicilio»</b> o <b>«🏪 Retira en el local»</b>; los que retiran no entran en el recorrido, llevan la etiqueta «🏪 Retira» en la lista y el remito dice «Retira en el local». Si el mensaje de la web dice «Retira en…», se marca sola. En el recorrido, la lista de opciones al escribir una dirección ya no se corre ni se traba.'},
   {f:'2026-12-23', t:'Daily M: los estados (Pendientes, Señados, Pagados…) y la forma de ver la lista (Por cliente / Por día) ahora salen de dos botones: <b>«⚙ Filtrar ▾»</b> y <b>«👁 Vista ▾»</b>; al lado de cada uno se ve lo elegido. En «Platos del día» se sacó «Es el mismo que…».'},
@@ -19323,11 +19328,13 @@ function dmRutaLista(){
   if(act && act.classList && act.classList.contains('dm-ruta-buscar') && el.contains(act)){ R.listaPend=true; return; }
   R.listaPend=false;
   el.innerHTML=R.paradas.map((x,i)=>{
-    const aviso=x.estado==='no-encontrada'?'<div class="dm-ruta-av">No la encontré: escribila abajo y elegila de la lista</div>'
+    const sinMapa=x.estado==='no-encontrada'||x.estado==='sin-dir';
+    const aviso=x.estado==='sin-dir'?'<div class="dm-ruta-av rojo">⚠ Sin dirección de entrega: no está en el mapa</div>'
+      : x.estado==='no-encontrada'?'<div class="dm-ruta-av rojo">⚠ No está en el mapa: escribí la dirección abajo y elegila de la lista</div>'
       : x.estado==='aprox'?'<div class="dm-ruta-av" title="No encontré el número exacto: el punto está en la calle o la zona.">≈ Aproximada: si está mal, escribila abajo</div>'
       : x.estado==='buscar'?'<div class="dm-ruta-av gris">Buscando…</div>':'';
     const buscar=x.estado==='no-encontrada'||x.estado==='aprox'||x.estado==='sin-dir'||R.ubicando===i;
-    return `<div class="dm-ruta-item${R.ubicando===i?' ubicando':''}${R.sel===x.id?' sel':''}" data-id="${x.id}" onclick="dmRutaVer(${i},event)" draggable="true" ondragstart="dmRutaArrastre(event,${i})" ondragover="event.preventDefault()" ondrop="dmRutaSoltar(event,${i})">
+    return `<div class="dm-ruta-item${sinMapa?' sinmapa':''}${R.ubicando===i?' ubicando':''}${R.sel===x.id?' sel':''}" data-id="${x.id}" onclick="dmRutaVer(${i},event)" draggable="true" ondragstart="dmRutaArrastre(event,${i})" ondragover="event.preventDefault()" ondrop="dmRutaSoltar(event,${i})">
       <div class="dm-ruta-nro${x.lat==null?' sin':''}">${i+1}</div>
       <div class="dm-ruta-info">${x.horario?`<span class="dm-ruta-hor">🕑 ${escH(x.horario)}</span>`:(R.modo==='horario'?'<span class="dm-ruta-hor sin">Sin horario</span>':'')}
         <div><b>${escH(x.nombre||'Sin nombre')}</b> <span class="dm-ruta-n">#${x.n||'?'}</span></div>
@@ -19591,7 +19598,7 @@ async function dmRutaDibujar(){
   if(R.primera && pts.length){ map.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])).pad(0.15), {maxZoom:15}); R.primera=false; }
   dmRutaGmaps();
   const sinUbicar=R.paradas.length-con.length;
-  const nota=sinUbicar?' · <b>'+sinUbicar+' sin ubicar</b>':'';
+  const nota=sinUbicar?' · <b style="color:#b42318">⚠ '+sinUbicar+' sin ubicar en el mapa</b>':'';
   if(pts.length<2){ if(R.linea){ map.removeLayer(R.linea); R.linea=null; } dmRutaResumen((conSal?'':'Elegí la salida (o 🏢 MP Oficinas)')+nota); return; }
   const firma=pts.map(p=>p.lat.toFixed(5)+','+p.lng.toFixed(5)).join(';'); R.firma=firma;
   dmRutaProgreso('Armando la ruta por calles…', null);
