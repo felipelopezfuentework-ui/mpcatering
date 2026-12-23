@@ -469,6 +469,8 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-ped-izq{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
 .dm-ped-nom{font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis}
 .dm-ped-hor{font-size:11px;color:var(--text3)}
+.dm-ped-retira{font-size:10.5px;font-weight:700;color:#1d6b47;background:#dcf2e6;border-radius:10px;padding:1px 7px;flex-shrink:0}
+.dm-retira{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;padding:8px 0}
 .dm-ped-tog{border:none;background:none;padding:2px 0;font-size:12.5px;color:var(--text2);cursor:pointer;font-family:inherit}
 .dm-ped-tog:hover{color:#412042;text-decoration:underline}
 .dm-ped-tog span{display:inline-block;transition:transform .15s}
@@ -547,7 +549,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-ruta-corr{border:none;background:none;color:#5c2d6e;font-size:11.5px;cursor:pointer;padding:2px 0;text-decoration:underline}
 .dm-sug-wrap{position:relative;flex:1;min-width:0}
 .dm-sug-wrap input{width:100%;box-sizing:border-box}
-.dm-sug{position:fixed;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);z-index:5000;overflow:hidden}
+.dm-sug{position:fixed;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);z-index:5000}
 .dm-sug-it{padding:7px 10px;cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;border-bottom:1px solid #f3eef6}
 .dm-sug-it span{color:var(--text3);font-size:11.5px}
 .dm-sug-msj{padding:8px 10px;font-size:12px;color:var(--text3)}
@@ -14626,6 +14628,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M: en el pedido hay una casilla <b>«🏪 Retira en el local»</b>: esos pedidos no entran en el recorrido, llevan la etiqueta «🏪 Retira» en la lista y el remito dice «Retira en el local». Si el mensaje de la web dice «Retira en…», se marca sola. En el recorrido, la lista de opciones al escribir una dirección ya no se corre ni se traba.'},
   {f:'2026-12-23', t:'Daily M: los estados (Pendientes, Señados, Pagados…) y la forma de ver la lista (Por cliente / Por día) ahora salen de dos botones: <b>«⚙ Filtrar ▾»</b> y <b>«👁 Vista ▾»</b>; al lado de cada uno se ve lo elegido. En «Platos del día» se sacó «Es el mismo que…».'},
   {f:'2026-12-23', t:'Daily M: la lista de pedidos está más limpia. Arriba, en una sola fila: buscador, lista <b>«Estado»</b>, Por cliente / Por día y <b>A cobrar</b> en grande. Cada pedido ocupa un renglón: número, cliente, <b>«N productos ▾»</b> (al tocarlo se ven los productos y la seña), monto, estado y <b>«⋯»</b>, donde ahora están <b>Remito</b> y <b>Comprobante</b>. En todo el sistema, los botones del encabezado (Actividad, Cambiar de módulo, Salir) se leen mejor.'},
   {f:'2026-12-23', t:'Daily M · <b>Recorrido</b>: ahora ubica las direcciones <b>exactas</b> (por la altura de la calle, con el servicio de direcciones del Gobierno nacional); las que antes quedaban aproximadas se vuelven a buscar solas. Al tocar una entrega el mapa va justo a esa dirección y su pin se pinta de dorado. Con muchas entregas la lista ya no se desarma: baja con su propia barra.'},
@@ -18805,6 +18808,7 @@ function dmParsear(texto){
   let enPedido=false;
   lineas.forEach(l=>{
     let v;
+    if(/^retira\b/i.test(l)){ r.retira=true; return; } // la web: «📍 Retira en Vicente López»
     if((v=et(l,/^nombre\s*(?:y apellido)?\s*:\s*(.+)$/i))!=null){ r.cliente.nombre=v; return; }
     if((v=et(l,/^direcci[oó]n(?: de entrega)?\s*:\s*(.+)$/i))!=null){ r.cliente.dir=v; return; }
     if((v=et(l,/^(?:tel[eé]fono|tel|celular|cel|whatsapp)\s*:\s*(.+)$/i))!=null){ r.cliente.tel=v; return; }
@@ -18928,7 +18932,7 @@ function dmFilaPedido(p, conCliente){
     : `<b class="dm-ped-nom">📅 ${p.fecha?escH(dmFechaTxt(p.fecha)):'Sin fecha'}</b>${p.horario?`<span class="dm-ped-hor">${escH(p.horario)}</span>`:''}`;
   const menu=`[{icon:'📦',label:'Remito (para la entrega, sin precios)',accion:()=>dmRemitoPDF('${p._id}')},{icon:'💲',label:'Comprobante (con precios)',accion:()=>dmComprobantePDF('${p._id}')},'-',{icon:'✎',label:'Editar pedido',accion:()=>dmAbrirPedido('${p._id}')},{icon:'⧉',label:'Duplicar (pedido nuevo igual)',accion:()=>dmDuplicarPedido('${p._id}')},'-',{icon:'🗑',label:'Borrar pedido',accion:()=>dmBorrarPedido('${p._id}'),peligro:true}]`;
   return `<div class="dm-ped${(p.estado||'pendiente')==='rechazado'?' dm-ped-rech':''}${abierto?' abierto':''}" onclick="if(!event.target.closest('button'))dmAbrirPedido('${p._id}')">
-    <div class="dm-ped-izq"><span class="dm-ped-n">#${p.n||'?'}</span>${izq}</div>
+    <div class="dm-ped-izq"><span class="dm-ped-n">#${p.n||'?'}</span>${izq}${p.retira?'<span class="dm-ped-retira" title="Retira en el local: no entra en el recorrido">🏪 Retira</span>':''}</div>
     <div class="dm-ped-prod">${items.length?`<button type="button" class="dm-ped-tog" onclick="dmPedToggle('${p._id}',this)">${items.length} producto${items.length!==1?'s':''} <span>▾</span></button>`:'<span class="dm-ped-vacio">Sin productos</span>'}</div>
     <div class="dm-ped-total${total?'':' dm-cero'}"${sena&&dmCuentaCobrar(p)?` title="Seña ${dmPesos(sena)} · falta ${dmPesos(dmSaldo(p))}"`:''}>${dmPesos(total)}</div>
     <button type="button" class="dm-estado dm-e-${p.estado||'pendiente'}" onclick="dmEstadoMenu(this,'${p._id}')" title="Cambiar estado">${e.ico} ${e.lbl} ▾</button>
@@ -19014,7 +19018,7 @@ function dmPintarPorDia(el, q){
     const activos=(f?dmPedidosDelDia(f):ps).filter(p=>(p.estado||'pendiente')!=='rechazado'); // el día completo, aunque haya filtro
     const cants=f?dmCantidadesDia(dmPedidosDelDia(f)):dmCantidadesDia(ps), unid=cants.reduce((a,x)=>a+x.cant,0); // todo lo del día, aunque haya filtro
     const total=activos.reduce((a,p)=>a+dmTotal(p),0), pill=dmDiaPill(f);
-    const aEntregar=f?dmPedidosDelDia(f).filter(p=>DM_RUTA_ESTADOS.includes(p.estado||'pendiente')).length:0;
+    const aEntregar=f?dmPedidosDelDia(f).filter(p=>DM_RUTA_ESTADOS.includes(p.estado||'pendiente') && !p.retira).length:0;
     return `<div class="dm-dia${f?'':' dm-dia-sinf'}">
       <div class="dm-dia-hd">
         <div class="dm-dia-tit">📅 ${f?escH(dmFechaTxt(f,true)):'Sin fecha de entrega'}</div>${pill?`<span class="dm-dia-pill">${pill}</span>`:''}
@@ -19231,8 +19235,8 @@ async function dmGeo(dir){
 }
 function dmRutaResumen(t){ const el=document.getElementById('dm-ruta-resumen'); if(el) el.innerHTML=t; }
 async function dmRutaAbrir(fecha){
-  const peds=DM_PEDIDOS.filter(p=>p.fecha===fecha && DM_RUTA_ESTADOS.includes(p.estado||'pendiente'));
-  if(!peds.length){ alert('No hay entregas pendientes para ese día.\n\n(Los entregados, finalizados y rechazados no entran en el recorrido.)'); return; }
+  const peds=DM_PEDIDOS.filter(p=>p.fecha===fecha && DM_RUTA_ESTADOS.includes(p.estado||'pendiente') && !p.retira);
+  if(!peds.length){ alert('No hay entregas pendientes para ese día.\n\n(Los entregados, finalizados, rechazados y los que retiran en el local no entran en el recorrido.)'); return; }
   _dmRuta={fecha, salida:{...DM_SALIDA_DEF}, volver:false, modo:'horario', paradas:[], map:null, marcas:[], linea:null, ubicando:-1, primera:true};
   const R=_dmRuta;
   dmVentana('dm-ruta-modal', '🗺 Recorrido · '+escH(dmFechaTxt(fecha,true))+' <span style="color:var(--text3);font-weight:500">· Daily M</span>', `
@@ -19298,6 +19302,9 @@ async function dmRutaAbrir(fecha){
 }
 function dmRutaLista(){
   const R=_dmRuta, el=document.getElementById('dm-ruta-lista'); if(!R||!el) return;
+  const act=document.activeElement;
+  if(act && act.classList && act.classList.contains('dm-ruta-buscar') && el.contains(act)){ R.listaPend=true; return; }
+  R.listaPend=false;
   el.innerHTML=R.paradas.map((x,i)=>{
     const aviso=x.estado==='no-encontrada'?'<div class="dm-ruta-av">No la encontré: escribila abajo y elegila de la lista</div>'
       : x.estado==='aprox'?'<div class="dm-ruta-av" title="No encontré el número exacto: el punto está en la calle o la zona.">≈ Aproximada: si está mal, escribila abajo</div>'
@@ -19309,7 +19316,7 @@ function dmRutaLista(){
         <div><b>${escH(x.nombre||'Sin nombre')}</b> <span class="dm-ruta-n">#${x.n||'?'}</span></div>
         <div class="dm-ruta-dir">${escH(x.dir||'Sin dirección')}</div>${aviso}
         ${buscar?`<div class="dm-sug-wrap"><input class="dm-ruta-buscar" data-i="${i}" placeholder="Escribí la dirección y elegí de la lista" autocomplete="off"
-          onfocus="this.closest('.dm-ruta-item').draggable=false" onblur="this.closest('.dm-ruta-item').draggable=true"></div>
+          onfocus="this.closest('.dm-ruta-item').draggable=false" onblur="this.closest('.dm-ruta-item').draggable=true;dmRutaListaPend()"></div>
           ${R.ubicando===i?`<button type="button" class="dm-ruta-corr" onclick="dmRutaUbicar(${i})">Cancelar</button>`:''}`
           :(x.dir?`<button type="button" class="dm-ruta-corr" onclick="dmRutaUbicar(${i})">✎ Corregir dirección</button>`:'')}</div>
       <div class="dm-ruta-btns">
@@ -19327,6 +19334,7 @@ function dmRutaLista(){
     });
   });
 }
+function dmRutaListaPend(){ setTimeout(()=>{ const R=_dmRuta; if(R && R.listaPend) dmRutaLista(); }, 200); }
 // Hora de inicio en minutos ("12:00 a 13:00", "13 a 14", "12.30hs"); null si no tiene.
 function dmHoraIni(h){
   const m=String(h||'').match(/(\d{1,2})(?:\s*[:.h]\s*(\d{2}))?/); if(!m) return null;
@@ -19375,15 +19383,32 @@ async function dmSugerenciasMapa(q){
 function dmSugerir(inp, elegir, texto){
   if(!inp || inp._dmSug) return; inp._dmSug=true;
   let caja=null, items=[], sel=-1, t=null, pedido=0, msj='';
-  const cerrar=()=>{ if(caja){ caja.remove(); caja=null; } items=[]; sel=-1; msj=''; };
-  const usar=i=>{ const g=items[i]; if(!g) return; inp.value=g.dir; cerrar(); elegir(g); };
+  // La lista va en <body> (la de entregas corta lo que sobresale): se acomoda al cuadro cada vez que algo se mueve,
+  // y se abre hacia arriba si abajo no entra.
+  const ubicar=()=>{
+    if(!caja) return;
+    if(!inp.isConnected){ cerrar(); return; }
+    const r=inp.getBoundingClientRect();
+    if(r.bottom<0 || r.top>window.innerHeight){ caja.style.visibility='hidden'; return; }
+    caja.style.visibility='';
+    const abajo=window.innerHeight-r.bottom-10, arriba=r.top-10;
+    caja.style.maxHeight='none'; const h=caja.scrollHeight;
+    const haciaArriba=h>abajo && arriba>abajo, alto=Math.max(120, Math.min(h, haciaArriba?arriba:abajo));
+    Object.assign(caja.style,{left:Math.max(8,Math.min(r.left, window.innerWidth-Math.max(r.width,260)-8))+'px', width:Math.max(r.width,260)+'px', maxHeight:alto+'px',
+      top:(haciaArriba?r.top-2-Math.min(h,alto):r.bottom+2)+'px'});
+  };
+  const cerrar=()=>{ if(caja){ caja.remove(); caja=null; window.removeEventListener('scroll', ubicar, true); window.removeEventListener('resize', ubicar); } items=[]; sel=-1; msj=''; };
+  const usar=i=>{ const g=items[i]; if(!g) return; inp.value=g.dir; cerrar(); inp.blur(); elegir(g); };
   const pintar=()=>{
     if(!items.length && !msj){ cerrar(); return; }
-    if(!caja){ caja=document.createElement('div'); caja.className='dm-sug'; document.body.appendChild(caja); } // encima de todo (la lista corta lo que sobresale)
-    const r=inp.getBoundingClientRect(); Object.assign(caja.style,{left:r.left+'px', top:(r.bottom+2)+'px', width:Math.max(r.width,260)+'px'});
+    if(!inp.isConnected || document.activeElement!==inp){ cerrar(); return; }
+    if(!caja){ caja=document.createElement('div'); caja.className='dm-sug'; document.body.appendChild(caja);
+      window.addEventListener('scroll', ubicar, true); window.addEventListener('resize', ubicar); }
     caja.innerHTML=items.length?items.map((g,i)=>`<div class="dm-sug-it${i===sel?' on':''}" data-i="${i}"><b>${escH(g.t1)}</b>${g.t2?`<span>${escH(g.t2)}</span>`:''}</div>`).join('')
       :`<div class="dm-sug-msj">${msj}</div>`;
     caja.querySelectorAll('.dm-sug-it').forEach(d=>{ d.onmousedown=e=>{ e.preventDefault(); usar(+d.dataset.i); }; });
+    ubicar();
+    const on=caja.querySelector('.dm-sug-it.on'); if(on) on.scrollIntoView({block:'nearest'});
   };
   inp.addEventListener('input',()=>{
     clearTimeout(t); const q=inp.value.trim(); pedido++;
@@ -19395,7 +19420,7 @@ function dmSugerir(inp, elegir, texto){
   });
   inp.addEventListener('keydown',e=>{
     if((e.key==='ArrowDown'||e.key==='ArrowUp') && items.length){ e.preventDefault(); sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length; pintar(); }
-    else if(e.key==='Enter'){ e.preventDefault(); if(sel>=0) usar(sel); else { const q=inp.value.trim(); cerrar(); if(q && texto) texto(q); } }
+    else if(e.key==='Enter'){ e.preventDefault(); if(sel>=0) usar(sel); else { const q=inp.value.trim(); cerrar(); if(q && texto){ inp.blur(); texto(q); } } }
     else if(e.key==='Escape' && caja){ e.stopPropagation(); cerrar(); }
   });
   inp.addEventListener('blur',()=>setTimeout(cerrar,150));
@@ -19680,6 +19705,7 @@ function dmEditorAbrir(){
       <div class="dm-grid">
         <div class="dm-campo"><label class="dm-lbl">Fecha de entrega</label><input type="date" id="dm-fecha" value="${escH(p.fecha||'')}" onchange="_dmEdit.fecha=this.value"></div>
         <div class="dm-campo"><label class="dm-lbl">Horario</label><input id="dm-horario" value="${escH(p.horario||'')}" placeholder="13:00 a 14:00" oninput="_dmEdit.horario=this.value"></div>
+        <div class="dm-campo"><label class="dm-lbl">Cómo lo recibe</label><label class="dm-retira"><input type="checkbox" id="dm-retira"${p.retira?' checked':''} onchange="_dmEdit.retira=this.checked"> 🏪 Retira en el local</label></div>
         <div class="dm-campo"><label class="dm-lbl">Estado</label><select id="dm-estado" onchange="_dmEdit.estado=this.value;if(this.value==='senado'){const x=document.getElementById('dm-sena');if(x)x.focus();}">${Object.entries(DM_ESTADOS).map(([k,e])=>`<option value="${k}"${(p.estado||'pendiente')===k?' selected':''}>${e.ico} ${e.lbl}${e.ayuda?' ('+e.ayuda.toLowerCase()+')':''}</option>`).join('')}</select></div>
       </div>
     </div>
@@ -19719,7 +19745,7 @@ function dmMsjCambio(){
     const ya=dmBuscarCliente(r.cliente);
     _dmEdit.clienteId=ya?ya._id:'';
     _dmEdit.cliente={nombre:r.cliente.nombre||(ya&&ya.nombre)||'', tel:r.cliente.tel||(ya&&ya.tel)||'', email:r.cliente.email||(ya&&ya.email)||'', dir:r.cliente.dir||(ya&&ya.dir)||''};
-    _dmEdit.fecha=r.fecha||_dmEdit.fecha; _dmEdit.horario=r.horario||_dmEdit.horario;
+    _dmEdit.fecha=r.fecha||_dmEdit.fecha; _dmEdit.horario=r.horario||_dmEdit.horario; if(r.retira) _dmEdit.retira=true;
     _dmEdit.items=r.items.map(i=>({cant:i.cant, desc:i.desc, precio:i.precio, revisar:i.revisar}));
     _dmEdit.envio=r.envio; _dmEdit.pago=r.pago||_dmEdit.pago; if(r.notas) _dmEdit.notas=r.notas;
     _dmEdit.totalMsj=r.totalMsj||0;
@@ -19727,6 +19753,7 @@ function dmMsjCambio(){
     set('dm-cli-sel', _dmEdit.clienteId); set('dm-c-nombre',_dmEdit.cliente.nombre); set('dm-c-tel',_dmEdit.cliente.tel);
     set('dm-c-email',_dmEdit.cliente.email); set('dm-c-dir',_dmEdit.cliente.dir); set('dm-fecha',_dmEdit.fecha); set('dm-horario',_dmEdit.horario);
     set('dm-envio', _dmEdit.envio?String(_dmEdit.envio):''); set('dm-pago',_dmEdit.pago); set('dm-notas',_dmEdit.notas||'');
+    { const rt=document.getElementById('dm-retira'); if(rt) rt.checked=!!_dmEdit.retira; }
     dmItemsPintar(); dmClienteNota();
     const falta=[!r.fecha&&'la fecha de entrega', r.items.some(i=>i.revisar)&&'algunos productos (en amarillo)'].filter(Boolean);
     if(av) av.innerHTML='✨ Pedido ordenado: '+r.items.length+' producto'+(r.items.length!==1?'s':'')+(falta.length?' · <b>Revisá '+falta.join(' y ')+'</b>':' · revisalo y guardá');
@@ -19809,7 +19836,7 @@ async function dmGuardarPedido(despues, auto){
       if(Object.keys(falta).length) await FB_COL_DM_CLI.doc(cid).update({...falta, actualizado:new Date().toISOString()}); }
     const nuevo=!p._id;
     const n=p.n || await dmProximoNumero();
-    const datos={n, clienteId:cid, cliente:cli, fecha:p.fecha||'', horario:String(p.horario||'').trim(), items,
+    const datos={n, clienteId:cid, cliente:cli, fecha:p.fecha||'', horario:String(p.horario||'').trim(), retira:!!p.retira, items,
       envio:Number(p.envio)||0, sena:Number(p.sena)||0, pago:String(p.pago||'').trim(), notas:String(p.notas||'').trim(), estado:p.estado||'pendiente',
       mensaje:p.mensaje||'', totalMsj:Number(p.totalMsj)||0, actualizado:new Date().toISOString()};
     const ref=nuevo?FB_COL_DM_PED.doc():FB_COL_DM_PED.doc(p._id);
@@ -19922,7 +19949,7 @@ function dmPdfEncabezado(doc, titulo, p, W){
     const l=doc.splitTextToSize(String(val||'—'), w); doc.text(l.slice(0,2), x, yy+4.6); };
   fila('Cliente', c.nombre, 19, y, 85); fila('Teléfono', c.tel, 110, y, 40); fila('Email', c.email, 152, y, W-14-152-4);
   y+=13;
-  fila('Dirección de entrega', c.dir, 19, y, 85);
+  if(p.retira) fila('Cómo lo recibe', 'Retira en el local', 19, y, 85); else fila('Dirección de entrega', c.dir, 19, y, 85);
   fila('Entrega', dmFechaTxt(p.fecha, true)+(p.horario?'  ·  '+p.horario:''), 110, y, W-14-110-4);
   return 92;
 }
