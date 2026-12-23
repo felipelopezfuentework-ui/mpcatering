@@ -570,6 +570,12 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-ruta-izq{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
 .dm-ruta-salida{display:flex;gap:6px}
 .dm-ruta-salida input{flex:1;min-width:0}
+.dm-prog{display:flex;flex-direction:column;gap:6px}
+.dm-prog-txt{font-size:12.5px;color:#412042;font-weight:600}
+.dm-prog-barra{height:6px;border-radius:4px;background:#e4d8ee;overflow:hidden;position:relative}
+.dm-prog-barra i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#5c2d6e,#8a5aa3);transition:width .4s}
+.dm-prog-barra.indet i{position:absolute;animation:dmProg 1.2s ease-in-out infinite}
+@keyframes dmProg{0%{left:-35%}100%{left:100%}}
 .dm-ruta-resumen{font-size:12.5px;color:var(--text2);background:var(--surface2);border-radius:8px;padding:8px 10px;min-height:18px}
 .dm-ruta-lista{display:flex;flex-direction:column;gap:6px;overflow:auto;flex:1;min-height:0;padding-right:2px}
 .dm-ruta-item{flex-shrink:0;display:flex;gap:8px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--surface);cursor:grab}
@@ -14634,6 +14640,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M · Recorrido: mientras trabaja se ve una <b>barra de progreso</b> con lo que está haciendo: «Ubicando las direcciones de entrega · 3 de 10», «Calculando el orden de las entregas…» y «Armando la ruta por calles…».'},
   {f:'2026-12-23', t:'Daily M: en el pedido, al lado de la dirección, se elige <b>«🚚 Envío a domicilio»</b> o <b>«🏪 Retira en el local»</b>; los que retiran no entran en el recorrido, llevan la etiqueta «🏪 Retira» en la lista y el remito dice «Retira en el local». Si el mensaje de la web dice «Retira en…», se marca sola. En el recorrido, la lista de opciones al escribir una dirección ya no se corre ni se traba.'},
   {f:'2026-12-23', t:'Daily M: los estados (Pendientes, Señados, Pagados…) y la forma de ver la lista (Por cliente / Por día) ahora salen de dos botones: <b>«⚙ Filtrar ▾»</b> y <b>«👁 Vista ▾»</b>; al lado de cada uno se ve lo elegido. En «Platos del día» se sacó «Es el mismo que…».'},
   {f:'2026-12-23', t:'Daily M: la lista de pedidos está más limpia. Arriba, en una sola fila: buscador, lista <b>«Estado»</b>, Por cliente / Por día y <b>A cobrar</b> en grande. Cada pedido ocupa un renglón: número, cliente, <b>«N productos ▾»</b> (al tocarlo se ven los productos y la seña), monto, estado y <b>«⋯»</b>, donde ahora están <b>Remito</b> y <b>Comprobante</b>. En todo el sistema, los botones del encabezado (Actividad, Cambiar de módulo, Salir) se leen mejor.'},
@@ -19240,6 +19247,10 @@ async function dmGeo(dir){
   _dmGeoCache[dir]=g; return g;
 }
 function dmRutaResumen(t){ const el=document.getElementById('dm-ruta-resumen'); if(el) el.innerHTML=t; }
+// Barra de progreso en el recuadro de arriba, para que se sepa por qué tarda. frac 0..1, o null = sin cantidad (barra en movimiento).
+function dmRutaProgreso(txt, frac){
+  dmRutaResumen(`<div class="dm-prog"><div class="dm-prog-txt">${txt}</div><div class="dm-prog-barra${frac==null?' indet':''}"><i style="width:${frac==null?35:Math.max(4,Math.round(frac*100))}%"></i></div></div>`);
+}
 async function dmRutaAbrir(fecha){
   const peds=DM_PEDIDOS.filter(p=>p.fecha===fecha && DM_RUTA_ESTADOS.includes(p.estado||'pendiente') && !p.retira);
   if(!peds.length){ alert('No hay entregas pendientes para ese día.\n\n(Los entregados, finalizados, rechazados y los que retiran en el local no entran en el recorrido.)'); return; }
@@ -19255,7 +19266,7 @@ async function dmRutaAbrir(fecha){
           <div class="dm-ruta-orden">
             <button type="button" class="dm-seg" id="dm-ord-horario" onclick="dmRutaModo('horario')" title="Primero los horarios más temprano; con el mismo horario, el más cercano">🕑 Horario</button>
             <button type="button" class="dm-seg" id="dm-ord-distancia" onclick="dmRutaModo('distancia')" title="El camino más corto, sin mirar el horario">📍 Distancia</button></div></div>
-        <div id="dm-ruta-resumen" class="dm-ruta-resumen">Cargando…</div>
+        <div id="dm-ruta-resumen" class="dm-ruta-resumen"><div class="dm-prog"><div class="dm-prog-txt">Preparando el recorrido…</div><div class="dm-prog-barra indet"><i style="width:35%"></i></div></div></div>
         <div id="dm-ruta-lista" class="dm-ruta-lista"></div>
         <div class="dm-acc-pie">
           <button type="button" class="btn btn-outline" onclick="dmRutaHojaPDF()" title="PDF con cada entrega en orden: horario, dirección y qué lleva">📄 Hoja de reparto</button>
@@ -19294,11 +19305,11 @@ async function dmRutaAbrir(fecha){
   map.setView([-34.55,-58.5], 11);
   map.on('click', e=>dmRutaClicMapa(e.latlng));
   setTimeout(()=>{ if(R.map) R.map.invalidateSize(); },200);
-  if(R.salida.dir && R.salida.lat==null){ dmRutaResumen('Buscando la salida…'); const g=await dmGeo(R.salida.dir); if(g) Object.assign(R.salida,g); }
+  if(R.salida.dir && R.salida.lat==null){ dmRutaProgreso('Ubicando el punto de salida…', null); const g=await dmGeo(R.salida.dir); if(g) Object.assign(R.salida,g); }
   const faltan=R.paradas.filter(x=>x.estado==='buscar');
   for(let i=0;i<faltan.length;i++){
     if(_dmRuta!==R) return;
-    dmRutaResumen('Buscando direcciones… '+(i+1)+'/'+faltan.length);
+    dmRutaProgreso('Ubicando las direcciones de entrega · '+(i+1)+' de '+faltan.length, i/faltan.length);
     const x=faltan[i], g=await dmGeo(x.dir);
     if(g){ x.lat=g.lat; x.lng=g.lng; x.estado=g.aprox?'aprox':'ok'; dmRutaGuardarGeo(x,false,!!g.aprox); } else x.estado='no-encontrada';
     dmRutaLista();
@@ -19333,7 +19344,7 @@ function dmRutaLista(){
   el.querySelectorAll('.dm-ruta-buscar').forEach(inp=>{
     const x=R.paradas[+inp.dataset.i];
     dmSugerir(inp, g=>dmRutaPoner(x, g, !!g.aprox), async q=>{
-      dmRutaResumen('Buscando…');
+      dmRutaProgreso('Buscando la dirección ingresada…', null);
       const g=await dmGeo(q); if(_dmRuta!==R) return;
       if(!g){ dmRutaResumen('⚠ No la encontré. Elegí una opción de la lista o tocá el mapa.'); return; }
       dmRutaPoner(x, g, !!g.aprox);
@@ -19498,7 +19509,7 @@ async function dmRutaSalidaCambio(v){
   const R=_dmRuta; if(!R) return;
   v=dmDirNorm(v); R.salida={dir:v, lat:null, lng:null};
   if(!v){ dmRutaDibujar(); return; }
-  dmRutaResumen('Buscando la salida…');
+  dmRutaProgreso('Ubicando el punto de salida…', null);
   const g=await dmGeo(v); if(_dmRuta!==R) return;
   if(!g){ dmRutaResumen('⚠ No encontré esa salida. Probá con calle, número y localidad.'); return; }
   Object.assign(R.salida,g); R.primera=true; dmRutaOptimizar();
@@ -19540,7 +19551,7 @@ async function dmRutaOptimizar(){
   const con=R.paradas.filter(x=>x.lat!=null);
   if(R.salida.lat==null){ dmRutaGuardar(); dmRutaDibujar(); dmRutaResumen('Elegí la salida (o 🏢 MP Oficinas)'); return; }
   if(con.length<2){ dmRutaGuardar(); dmRutaDibujar(); return; }
-  dmRutaResumen('Ordenando…');
+  dmRutaProgreso('Calculando el orden de las entregas…', null);
   const pts=[R.salida, ...con];
   let orden=null;
   try{
@@ -19583,6 +19594,7 @@ async function dmRutaDibujar(){
   const nota=sinUbicar?' · <b>'+sinUbicar+' sin ubicar</b>':'';
   if(pts.length<2){ if(R.linea){ map.removeLayer(R.linea); R.linea=null; } dmRutaResumen((conSal?'':'Elegí la salida (o 🏢 MP Oficinas)')+nota); return; }
   const firma=pts.map(p=>p.lat.toFixed(5)+','+p.lng.toFixed(5)).join(';'); R.firma=firma;
+  dmRutaProgreso('Armando la ruta por calles…', null);
   let geo=null, km=0, min=0;
   try{
     const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+pts.map(p=>p.lng+','+p.lat).join(';')+'?overview=full&geometries=geojson')).json();

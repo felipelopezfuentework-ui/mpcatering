@@ -24,6 +24,7 @@ Al terminar algo, pasarlo a **Hecho** con la fecha. Lo nuevo que surja se agrega
 - [ ] **Vajilla por plato precargada** en el armado de vajilla, según el criterio de Mariana. *(Necesita la lista de Mariana.)*
 
 ## Hecho
+- 23/12/2026 — **Daily M › Recorrido**: barra de progreso mientras ubica las direcciones y arma la ruta.
 - 23/12/2026 — **Daily M**: «🏪 Retira en el local» en el pedido (no entra en el recorrido; se marca solo desde el mensaje de la web); la lista de sugerencias de direcciones ya no se corre ni se traba.
 - 23/12/2026 — **Daily M**: estados en «⚙ Filtrar ▾» y «Por cliente / Por día» en «👁 Vista ▾» (botones separados); se sacó «Es el mismo que…» de Platos del día.
 - 23/12/2026 — **Daily M**: rediseño de la lista de pedidos (filtros en una fila con lista de estado, filas de una línea con «N productos ▾», Remito y Comprobante en «⋯», botones del día más sobrios) y más contraste en el encabezado.
