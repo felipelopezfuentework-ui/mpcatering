@@ -473,7 +473,8 @@ tr.total-row{background:rgba(92,45,110,.08)!important;font-weight:700;color:var(
 .dm-estado{border:none;border-radius:20px;padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
 .dm-e-pendiente{background:#fff3d6;color:#8a5a00}
 .dm-e-entregado{background:#dcecf7;color:#1f5d85}
-.dm-e-pagado{background:#dcf2e6;color:#1d6b47}
+.dm-e-pagado{background:#fdf0d9;color:#7a5410}
+.dm-e-finalizado{background:#dcf2e6;color:#1d6b47}
 .dm-e-rechazado{background:#f3e1e1;color:#9b2c2c}
 .dm-ped-rech .dm-ped-items,.dm-ped-rech .dm-ped-fecha,.dm-ped-rech .dm-ped-n{opacity:.55}
 .dm-ped-rech .dm-ped-total{text-decoration:line-through;color:var(--text3)}
@@ -14763,6 +14764,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M: <b>nuevo estado «✅ Finalizado»</b> = pagado y entregado. «Pagado» ahora es 💰 (pagado pero todavía no entregado). Los finalizados no suman en «A cobrar».'},
   {f:'2026-12-23', t:'Presupuestos: <b>🔤 Revisar ortografía</b> ahora marca solo errores de ortografía (palabras mal escritas y tildes). Ya no marca gramática, puntuación ni estilo.'},
   {f:'2026-12-23', t:'Daily M: <b>nuevo estado «🚫 Rechazado»</b> para los pedidos que el cliente finalmente no quiso. No suma en «A cobrar» ni en lo que debe el cliente, se ve tachado en la lista y tiene su propio filtro.'},
   {f:'2026-12-16', t:'Fichas Técnicas → Check list: <b>«PDF Pestaña» ahora sale completo</b> (antes salía vacío): la comida del menú y la vajilla con sus cantidades, con casilleros para tildar en papel; lo que ya está tildado en el sistema sale tildado.'},
@@ -18838,14 +18840,14 @@ const DM_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAYAAACAvzb
 //  Colecciones: dm_clientes {nombre,tel,email,dir,notas} y dm_pedidos
 //  {n, clienteId, cliente{nombre,tel,email,dir}, fecha 'AAAA-MM-DD',
 //  horario, items[{cant,desc,precio}], envio, pago, notas,
-//  estado 'pendiente'|'entregado'|'pagado'|'rechazado', mensaje, totalMsj, creado, quien}.
+//  estado 'pendiente'|'entregado'|'pagado'|'finalizado' (pagado y entregado)|'rechazado', mensaje, totalMsj, creado, quien}.
 // ══════════════════════════════════════════════════════════════════
 const FB_COL_DM_CLI=fbDb.collection('dm_clientes');
 const FB_COL_DM_PED=fbDb.collection('dm_pedidos');
 const DM_DATOS={marca:'Daily M', bajada:'Viandas corpo & mercado · by MP Catering',
   wa:'+54 9 11 5919-1399', mail:'info@mpcatering.com.ar', zona:'CABA y GBA Norte', ig:'@mpcatering'};
-const DM_ESTADOS={pendiente:{lbl:'Pendiente', ico:'⏳'}, entregado:{lbl:'Entregado', ico:'🚚'}, pagado:{lbl:'Pagado', ico:'✅'}, rechazado:{lbl:'Rechazado', ico:'🚫'}};
-function dmCuentaCobrar(p){ const e=p.estado||'pendiente'; return e!=='pagado' && e!=='rechazado'; }
+const DM_ESTADOS={pendiente:{lbl:'Pendiente', ico:'⏳'}, entregado:{lbl:'Entregado', ico:'🚚'}, pagado:{lbl:'Pagado', ico:'💰'}, finalizado:{lbl:'Finalizado', ico:'✅', ayuda:'Pagado y entregado'}, rechazado:{lbl:'Rechazado', ico:'🚫'}};
+function dmCuentaCobrar(p){ const e=p.estado||'pendiente'; return e!=='pagado' && e!=='finalizado' && e!=='rechazado'; }
 let DM_CLIENTES=[], DM_PEDIDOS=[], _dmUnsubs=[], _dmFiltro='pendiente', _dmQ='', _dmEdit=null, _dmCliEdit=null, _dmCliBase=null;
 
 function iniciarListenersDailyM(){
@@ -18955,7 +18957,7 @@ function renderDailyM(){
   document.querySelectorAll('.dm-logo-img').forEach(i=>{ if(!i.getAttribute('src')) i.setAttribute('src',DM_LOGO); });
   const cuenta=e=>DM_PEDIDOS.filter(p=>e==='todos'||(p.estado||'pendiente')===e).length;
   const aCobrar=DM_PEDIDOS.filter(dmCuentaCobrar).reduce((a,p)=>a+dmTotal(p),0);
-  const chips=['pendiente','entregado','pagado','rechazado','todos'].map(e=>`<button type="button" class="dm-chip${_dmFiltro===e?' on':''}" onclick="dmSetFiltro('${e}')">${e==='todos'?'Todos':DM_ESTADOS[e].ico+' '+DM_ESTADOS[e].lbl+'s'} <b>${cuenta(e)}</b></button>`).join('');
+  const chips=['pendiente','entregado','pagado','finalizado','rechazado','todos'].map(e=>`<button type="button" class="dm-chip${_dmFiltro===e?' on':''}"${e!=='todos'&&DM_ESTADOS[e].ayuda?' title="'+DM_ESTADOS[e].ayuda+'"':''} onclick="dmSetFiltro('${e}')">${e==='todos'?'Todos':DM_ESTADOS[e].ico+' '+DM_ESTADOS[e].lbl+'s'} <b>${cuenta(e)}</b></button>`).join('');
   cont.innerHTML=`<div class="dm-barra">${chips}
       <input type="search" class="dm-buscar" placeholder="Buscar cliente, teléfono o producto…" value="${escH(_dmQ)}" oninput="dmBuscar(this.value)">
       <span class="dm-cobrar" title="Suma de los pedidos que todavía no están pagados (sin los rechazados)">A cobrar: <b>${dmPesos(aCobrar)}</b></span></div>
@@ -19012,7 +19014,7 @@ function dmFilaPedido(p){
   </div>`;
 }
 function dmEstadoMenu(btn, id){
-  mpMenuAbrir(btn, Object.entries(DM_ESTADOS).map(([k,e])=>({icon:e.ico, label:e.lbl, accion:()=>dmCambiarEstado(id,k)})));
+  mpMenuAbrir(btn, Object.entries(DM_ESTADOS).map(([k,e])=>({icon:e.ico, label:e.lbl+(e.ayuda?' ('+e.ayuda.toLowerCase()+')':''), accion:()=>dmCambiarEstado(id,k)})));
 }
 async function dmCambiarEstado(id, estado){
   const p=DM_PEDIDOS.find(x=>x._id===id); if(!p || (p.estado||'pendiente')===estado) return;
@@ -19091,7 +19093,7 @@ function dmEditorAbrir(){
       <div class="dm-grid">
         <div class="dm-campo"><label class="dm-lbl">Fecha de entrega</label><input type="date" id="dm-fecha" value="${escH(p.fecha||'')}" onchange="_dmEdit.fecha=this.value"></div>
         <div class="dm-campo"><label class="dm-lbl">Horario</label><input id="dm-horario" value="${escH(p.horario||'')}" placeholder="13:00 a 14:00" oninput="_dmEdit.horario=this.value"></div>
-        <div class="dm-campo"><label class="dm-lbl">Estado</label><select id="dm-estado" onchange="_dmEdit.estado=this.value">${Object.entries(DM_ESTADOS).map(([k,e])=>`<option value="${k}"${(p.estado||'pendiente')===k?' selected':''}>${e.ico} ${e.lbl}</option>`).join('')}</select></div>
+        <div class="dm-campo"><label class="dm-lbl">Estado</label><select id="dm-estado" onchange="_dmEdit.estado=this.value">${Object.entries(DM_ESTADOS).map(([k,e])=>`<option value="${k}"${(p.estado||'pendiente')===k?' selected':''}>${e.ico} ${e.lbl}${e.ayuda?' ('+e.ayuda.toLowerCase()+')':''}</option>`).join('')}</select></div>
       </div>
     </div>
     <div class="dm-sec">
