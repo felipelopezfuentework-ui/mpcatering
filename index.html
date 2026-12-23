@@ -470,7 +470,13 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-ped-nom{font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis}
 .dm-ped-hor{font-size:11px;color:var(--text3)}
 .dm-ped-retira{font-size:10.5px;font-weight:700;color:#1d6b47;background:#dcf2e6;border-radius:10px;padding:1px 7px;flex-shrink:0}
-.dm-retira{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;padding:8px 0}
+.dm-recibe{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dm-recibe input{flex:1;min-width:220px}
+.dm-recibe input:disabled{opacity:.45;text-decoration:line-through}
+.dm-recibe-seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-shrink:0}
+.dm-recibe-seg button{border:none;background:var(--surface);padding:7px 12px;font-size:12.5px;cursor:pointer;color:var(--text2);font-family:inherit;white-space:nowrap}
+.dm-recibe-seg button+button{border-left:1px solid var(--border)}
+.dm-recibe-seg button.on{background:#efe6f5;color:#412042;font-weight:700}
 .dm-ped-tog{border:none;background:none;padding:2px 0;font-size:12.5px;color:var(--text2);cursor:pointer;font-family:inherit}
 .dm-ped-tog:hover{color:#412042;text-decoration:underline}
 .dm-ped-tog span{display:inline-block;transition:transform .15s}
@@ -14628,7 +14634,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
-  {f:'2026-12-23', t:'Daily M: en el pedido hay una casilla <b>«🏪 Retira en el local»</b>: esos pedidos no entran en el recorrido, llevan la etiqueta «🏪 Retira» en la lista y el remito dice «Retira en el local». Si el mensaje de la web dice «Retira en…», se marca sola. En el recorrido, la lista de opciones al escribir una dirección ya no se corre ni se traba.'},
+  {f:'2026-12-23', t:'Daily M: en el pedido, al lado de la dirección, se elige <b>«🚚 Envío a domicilio»</b> o <b>«🏪 Retira en el local»</b>; los que retiran no entran en el recorrido, llevan la etiqueta «🏪 Retira» en la lista y el remito dice «Retira en el local». Si el mensaje de la web dice «Retira en…», se marca sola. En el recorrido, la lista de opciones al escribir una dirección ya no se corre ni se traba.'},
   {f:'2026-12-23', t:'Daily M: los estados (Pendientes, Señados, Pagados…) y la forma de ver la lista (Por cliente / Por día) ahora salen de dos botones: <b>«⚙ Filtrar ▾»</b> y <b>«👁 Vista ▾»</b>; al lado de cada uno se ve lo elegido. En «Platos del día» se sacó «Es el mismo que…».'},
   {f:'2026-12-23', t:'Daily M: la lista de pedidos está más limpia. Arriba, en una sola fila: buscador, lista <b>«Estado»</b>, Por cliente / Por día y <b>A cobrar</b> en grande. Cada pedido ocupa un renglón: número, cliente, <b>«N productos ▾»</b> (al tocarlo se ven los productos y la seña), monto, estado y <b>«⋯»</b>, donde ahora están <b>Remito</b> y <b>Comprobante</b>. En todo el sistema, los botones del encabezado (Actividad, Cambiar de módulo, Salir) se leen mejor.'},
   {f:'2026-12-23', t:'Daily M · <b>Recorrido</b>: ahora ubica las direcciones <b>exactas</b> (por la altura de la calle, con el servicio de direcciones del Gobierno nacional); las que antes quedaban aproximadas se vuelven a buscar solas. Al tocar una entrega el mapa va justo a esa dirección y su pin se pinta de dorado. Con muchas entregas la lista ya no se desarma: baja con su propia barra.'},
@@ -19659,6 +19665,17 @@ async function dmCerrarGuardando(id){
 function dmVentanaCerrar(id){ const el=document.getElementById(id); if(el) el.remove();
   if(id==='dm-ruta-modal' && _dmRuta){ try{ if(_dmRuta.map) _dmRuta.map.remove(); }catch(e){} _dmRuta=null; } if(id==='dm-modal') _dmEdit=null; if(id==='dm-cli-modal') _dmCliEdit=null; }
 
+// Entrega: envío a domicilio (con la dirección) o retira en el local (la dirección queda guardada pero no se usa).
+function dmRetiraSet(v){
+  if(!_dmEdit) return; _dmEdit.retira=!!v; dmRetiraPintar();
+  if(!v){ const d=document.getElementById('dm-c-dir'); if(d) d.focus(); }
+}
+function dmRetiraPintar(){
+  const r=!!(_dmEdit&&_dmEdit.retira), d=document.getElementById('dm-c-dir');
+  const a=document.getElementById('dm-rec-envio'), b=document.getElementById('dm-rec-retira');
+  if(a) a.classList.toggle('on', !r); if(b) b.classList.toggle('on', r);
+  if(d){ d.disabled=r; d.title=r?'Retira en el local: la dirección no se usa':''; }
+}
 // ── Pedido: anotar / editar ──
 function dmNuevoPedido(clienteId){
   const c=clienteId?DM_CLIENTES.find(x=>x._id===clienteId):null;
@@ -19697,7 +19714,10 @@ function dmEditorAbrir(){
         <div class="dm-campo"><label class="dm-lbl">Nombre</label><input id="dm-c-nombre" value="${escH(p.cliente.nombre)}" oninput="_dmEdit.cliente.nombre=this.value"></div>
         <div class="dm-campo"><label class="dm-lbl">Teléfono</label><input id="dm-c-tel" value="${escH(p.cliente.tel)}" oninput="_dmEdit.cliente.tel=this.value"></div>
         <div class="dm-campo"><label class="dm-lbl">Email</label><input id="dm-c-email" value="${escH(p.cliente.email)}" oninput="_dmEdit.cliente.email=this.value"></div>
-        <div class="dm-campo dm-campo-ancho"><label class="dm-lbl">Dirección de entrega</label><input id="dm-c-dir" value="${escH(p.cliente.dir)}" oninput="_dmEdit.cliente.dir=this.value"></div>
+        <div class="dm-campo dm-campo-ancho"><label class="dm-lbl">Entrega</label>
+          <div class="dm-recibe">
+            <div class="dm-recibe-seg"><button type="button" id="dm-rec-envio" onclick="dmRetiraSet(false)">🚚 Envío a domicilio</button><button type="button" id="dm-rec-retira" onclick="dmRetiraSet(true)">🏪 Retira en el local</button></div>
+            <input id="dm-c-dir" placeholder="Dirección de entrega" value="${escH(p.cliente.dir)}" oninput="_dmEdit.cliente.dir=this.value"></div></div>
       </div>
     </div>
     <div class="dm-sec">
@@ -19705,7 +19725,6 @@ function dmEditorAbrir(){
       <div class="dm-grid">
         <div class="dm-campo"><label class="dm-lbl">Fecha de entrega</label><input type="date" id="dm-fecha" value="${escH(p.fecha||'')}" onchange="_dmEdit.fecha=this.value"></div>
         <div class="dm-campo"><label class="dm-lbl">Horario</label><input id="dm-horario" value="${escH(p.horario||'')}" placeholder="13:00 a 14:00" oninput="_dmEdit.horario=this.value"></div>
-        <div class="dm-campo"><label class="dm-lbl">Cómo lo recibe</label><label class="dm-retira"><input type="checkbox" id="dm-retira"${p.retira?' checked':''} onchange="_dmEdit.retira=this.checked"> 🏪 Retira en el local</label></div>
         <div class="dm-campo"><label class="dm-lbl">Estado</label><select id="dm-estado" onchange="_dmEdit.estado=this.value;if(this.value==='senado'){const x=document.getElementById('dm-sena');if(x)x.focus();}">${Object.entries(DM_ESTADOS).map(([k,e])=>`<option value="${k}"${(p.estado||'pendiente')===k?' selected':''}>${e.ico} ${e.lbl}${e.ayuda?' ('+e.ayuda.toLowerCase()+')':''}</option>`).join('')}</select></div>
       </div>
     </div>
@@ -19729,7 +19748,7 @@ function dmEditorAbrir(){
       <button type="button" class="btn btn-primary" onclick="dmGuardarPedido()">✓ Guardar pedido</button>
     </div>`;
   dmVentana('dm-modal', (nuevo?'＋ Anotar pedido nuevo':'Pedido #'+(p.n||'?'))+' · <span style="color:var(--text3);font-weight:500">Daily M</span>', html, 920);
-  dmItemsPintar(); dmClienteNota();
+  dmItemsPintar(); dmClienteNota(); dmRetiraPintar();
   if(nuevo) setTimeout(()=>{ const t=document.getElementById('dm-msj'); if(t) t.focus(); },60);
 }
 function dmMsjCambio(){
@@ -19753,7 +19772,7 @@ function dmMsjCambio(){
     set('dm-cli-sel', _dmEdit.clienteId); set('dm-c-nombre',_dmEdit.cliente.nombre); set('dm-c-tel',_dmEdit.cliente.tel);
     set('dm-c-email',_dmEdit.cliente.email); set('dm-c-dir',_dmEdit.cliente.dir); set('dm-fecha',_dmEdit.fecha); set('dm-horario',_dmEdit.horario);
     set('dm-envio', _dmEdit.envio?String(_dmEdit.envio):''); set('dm-pago',_dmEdit.pago); set('dm-notas',_dmEdit.notas||'');
-    { const rt=document.getElementById('dm-retira'); if(rt) rt.checked=!!_dmEdit.retira; }
+    dmRetiraPintar();
     dmItemsPintar(); dmClienteNota();
     const falta=[!r.fecha&&'la fecha de entrega', r.items.some(i=>i.revisar)&&'algunos productos (en amarillo)'].filter(Boolean);
     if(av) av.innerHTML='✨ Pedido ordenado: '+r.items.length+' producto'+(r.items.length!==1?'s':'')+(falta.length?' · <b>Revisá '+falta.join(' y ')+'</b>':' · revisalo y guardá');
