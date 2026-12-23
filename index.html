@@ -14644,6 +14644,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M · Recorrido: <b>📍 Distancia</b> ahora busca el recorrido <b>más corto en km por calles desde la salida</b>, probando todas las combinaciones (hasta 15 entregas).'},
   {f:'2026-12-23', t:'Daily M: las ventanas <b>Platos del día</b> y <b>Recorrido</b> se actualizan solas cuando alguien carga o cambia un pedido (el recorrido mantiene el orden armado y espera si estás escribiendo una dirección). En el recorrido ya no hay direcciones «aproximadas»: si no encuentra la exacta queda en rojo <b>A completar</b>.'},
   {f:'2026-12-23', t:'Daily M · Recorrido: las entregas sin dirección o que no se encontraron en el mapa se marcan en rojo, y arriba dice cuántas faltan ubicar.'},
   {f:'2026-12-23', t:'Daily M · Recorrido: mientras trabaja se ve una <b>barra de progreso</b> con lo que está haciendo: «Ubicando las direcciones de entrega · 3 de 10», «Calculando el orden de las entregas…» y «Armando la ruta por calles…».'},
@@ -19369,7 +19370,7 @@ async function dmRutaAbrir(fecha){
         <div class="dm-campo"><label class="dm-lbl">Ordenar por</label>
           <div class="dm-ruta-orden">
             <button type="button" class="dm-seg" id="dm-ord-horario" onclick="dmRutaModo('horario')" title="Primero los horarios más temprano; con el mismo horario, el más cercano">🕑 Horario</button>
-            <button type="button" class="dm-seg" id="dm-ord-distancia" onclick="dmRutaModo('distancia')" title="El camino más corto, sin mirar el horario">📍 Distancia</button></div></div>
+            <button type="button" class="dm-seg" id="dm-ord-distancia" onclick="dmRutaModo('distancia')" title="El recorrido más corto en km por calles desde la salida, sin mirar el horario">📍 Distancia</button></div></div>
         <div id="dm-ruta-resumen" class="dm-ruta-resumen"><div class="dm-prog"><div class="dm-prog-txt">Preparando el recorrido…</div><div class="dm-prog-barra indet"><i style="width:35%"></i></div></div></div>
         <div id="dm-ruta-lista" class="dm-ruta-lista"></div>
         <div class="dm-acc-pie">
@@ -19620,6 +19621,45 @@ function dmRutaModoPintar(){
 }
 function dmRutaModo(m){ const R=_dmRuta; if(!R) return; R.modo=m; dmRutaModoPintar(); dmRutaOptimizar(); }
 // Siempre al más cercano (en línea recta), arrancando desde 'desde'.
+// El recorrido más corto en km por calles desde la salida: pide al mapa (OSRM table) la distancia
+// por calle entre todos los puntos y busca el mejor orden (dmOrdenMasCorto).
+async function dmRutaMasCorta(sal, ps, volver){
+  const pts=[sal, ...ps];
+  const j=await (await fetch('https://router.project-osrm.org/table/v1/driving/'+pts.map(p=>p.lng+','+p.lat).join(';')+'?annotations=distance')).json();
+  if(!j || j.code!=='Ok' || !j.distances) return null;
+  const D=j.distances.map((f,i)=>f.map((v,k)=>v==null?(i===k?0:1e9):v));
+  return dmOrdenMasCorto(D, volver).map(i=>ps[i-1]);
+}
+// D = metros entre puntos (0 = salida). Devuelve el orden de las entregas (1..n) con menos metros.
+// Hasta 15 entregas prueba todas las combinaciones (Held-Karp); con más, arma un orden y lo mejora hasta que no se acorta.
+function dmOrdenMasCorto(D, volver){
+  const n=D.length-1; if(n<1) return []; if(n===1) return [1];
+  const fin=a=>volver?D[a][0]:0;
+  if(n<=15){
+    const N=1<<n, C=new Float64Array(N*n).fill(Infinity), Pv=new Int8Array(N*n).fill(-1);
+    for(let i=0;i<n;i++) C[(1<<i)*n+i]=D[0][i+1];
+    for(let m=1;m<N;m++) for(let i=0;i<n;i++){
+      if(!(m&(1<<i))) continue; const c=C[m*n+i]; if(c===Infinity) continue;
+      for(let k=0;k<n;k++){ if(m&(1<<k)) continue; const m2=m|(1<<k), v=c+D[i+1][k+1]; if(v<C[m2*n+k]){ C[m2*n+k]=v; Pv[m2*n+k]=i; } }
+    }
+    let best=Infinity, ult=0;
+    for(let i=0;i<n;i++){ const v=C[(N-1)*n+i]+fin(i+1); if(v<best){ best=v; ult=i; } }
+    const out=[]; let m=N-1, i=ult;
+    while(i>=0){ out.push(i+1); const pi=Pv[m*n+i]; m&=~(1<<i); i=pi; }
+    return out.reverse();
+  }
+  const costo=r=>{ let t=D[0][r[0]]; for(let k=0;k+1<r.length;k++) t+=D[r[k]][r[k+1]]; return t+fin(r[r.length-1]); };
+  let r=[], q=[...Array(n)].map((_,i)=>i+1), a=0;
+  while(q.length){ let bi=0; q.forEach((x,i)=>{ if(D[a][x]<D[a][q[bi]]) bi=i; }); a=q.splice(bi,1)[0]; r.push(a); }
+  let best=costo(r), mejoro=true;
+  while(mejoro){ mejoro=false;
+    for(let i=0;i<n-1;i++) for(let k=i+1;k<n;k++){ // dar vuelta un tramo
+      const t=[...r.slice(0,i), ...r.slice(i,k+1).reverse(), ...r.slice(k+1)], c=costo(t); if(c<best-1e-6){ r=t; best=c; mejoro=true; } }
+    for(let i=0;i<n;i++) for(let k=0;k<n;k++){ if(i===k) continue; // mover una entrega a otro lugar
+      const t=r.slice(), [x]=t.splice(i,1); t.splice(k,0,x); const c=costo(t); if(c<best-1e-6){ r=t; best=c; mejoro=true; } }
+  }
+  return r;
+}
 function dmRutaCercanos(ps, desde){
   const q=ps.slice(), out=[]; let act=desde;
   while(q.length){ let mi=0;
@@ -19645,10 +19685,12 @@ async function dmRutaOptimizar(){
   const con=R.paradas.filter(x=>x.lat!=null);
   if(R.salida.lat==null){ dmRutaGuardar(); dmRutaDibujar(); dmRutaResumen('Elegí la salida (o 🏢 MP Oficinas)'); return; }
   if(con.length<2){ dmRutaGuardar(); dmRutaDibujar(); return; }
-  dmRutaProgreso('Calculando el orden de las entregas…', null);
+  dmRutaProgreso('Calculando el recorrido más corto desde la salida…', null);
   const pts=[R.salida, ...con];
   let orden=null;
-  try{
+  try{ orden=await dmRutaMasCorta(R.salida, con, !!R.volver); }catch(e){ console.warn('Daily M: distancias por calle', e); }
+  if(_dmRuta!==R) return;
+  if(!orden) try{ // si no se pudieron pedir las distancias: el orden que arma el servicio de mapas
     const url='https://router.project-osrm.org/trip/v1/driving/'+pts.map(p=>p.lng+','+p.lat).join(';')
       +'?source=first'+(R.volver?'&roundtrip=true':'&roundtrip=false&destination=any')+'&overview=false';
     const j=await (await fetch(url)).json();

@@ -24,6 +24,7 @@ Al terminar algo, pasarlo a **Hecho** con la fecha. Lo nuevo que surja se agrega
 - [ ] **Vajilla por plato precargada** en el armado de vajilla, según el criterio de Mariana. *(Necesita la lista de Mariana.)*
 
 ## Hecho
+- 23/12/2026 · Daily M · Recorrido: orden por distancia = el más corto en km por calles desde la salida (todas las combinaciones hasta 15 entregas).
 - 23/12/2026 · Daily M: Platos del día y Recorrido se actualizan solos en tiempo real; direcciones sin «aproximada» (exacta o «A completar»).
 - 23/12/2026 · Daily M · Recorrido: entregas sin ubicar en el mapa resaltadas en rojo (sin tapar los datos) y contador arriba.
 - 23/12/2026 — **Daily M › Recorrido**: barra de progreso mientras ubica las direcciones y arma la ruta.
