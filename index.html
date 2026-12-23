@@ -509,21 +509,26 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-dia-pill{font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;background:#412042;color:#e8d9c0}
 .dm-dia-info{font-size:12px;color:var(--text2)}
 .dm-dia-der{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-.dm-dia-cant{padding:10px 14px 12px;border-top:1px solid var(--border);background:#fcfaf6}
-.dm-cant-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.dm-cant-tit{font-size:12px;font-weight:700;color:#412042;text-transform:uppercase;letter-spacing:.3px;margin-right:auto}
-.dm-cant-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 16px}
-.dm-cant-it{display:flex;gap:8px;align-items:baseline;font-size:12.5px;padding:3px 0;border-bottom:1px dashed #eadff0;min-width:0;color:var(--text)}
-.dm-cant-it b{min-width:26px;text-align:right;color:#412042;font-size:14px;flex-shrink:0}
-.dm-btn-ruta{padding:9px 18px;font-size:14px;font-weight:700;border-radius:10px}
+.dm-btn-dia{padding:9px 16px;font-size:13.5px;font-weight:700;border-radius:10px;min-width:230px}
+.dm-platos-res{font-size:13px;color:var(--text2);margin-bottom:10px}
+.dm-platos-lista{max-height:60vh;overflow:auto;border:1px solid var(--border);border-radius:10px}
+.dm-platos-it{display:flex;gap:14px;align-items:baseline;padding:9px 16px;border-bottom:1px solid #f0e8f5;font-size:14px;color:var(--text)}
+.dm-platos-it:nth-child(even){background:#faf7fc}
+.dm-platos-it b{min-width:36px;text-align:right;color:#412042;font-size:16px;flex-shrink:0}
+.dm-acc-pie{display:flex;gap:8px;margin-top:12px}
+.dm-acc-pie .btn{flex:1;justify-content:center;text-align:center;text-decoration:none;padding:9px 12px;font-weight:600}
+.dm-acc-pie .btn.dm-off{opacity:.4;pointer-events:none}
+.dm-ruta-corr{border:none;background:none;color:#5c2d6e;font-size:11.5px;cursor:pointer;padding:2px 0;text-decoration:underline}
 .dm-sug-wrap{position:relative;flex:1;min-width:0}
 .dm-sug-wrap input{width:100%;box-sizing:border-box}
 .dm-sug{position:fixed;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);z-index:5000;overflow:hidden}
 .dm-sug-it{padding:7px 10px;cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;border-bottom:1px solid #f3eef6}
 .dm-sug-it span{color:var(--text3);font-size:11.5px}
+.dm-sug-msj{padding:8px 10px;font-size:12px;color:var(--text3)}
 .dm-sug-it:hover,.dm-sug-it.on{background:#f4eef8}
 .dm-ruta-buscar{margin-top:5px;font-size:12.5px;padding:5px 8px}
-.dm-ruta-orden{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--text2)}
+.dm-ruta-orden{display:flex;gap:6px}
+.dm-ruta-orden .dm-seg{flex:1}
 .dm-seg{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:5px 12px;font-size:12.5px;cursor:pointer;color:var(--text)}
 .dm-seg.on{background:#5c2d6e;border-color:#5c2d6e;color:#fff;font-weight:600}
 .dm-ped-cli{font-weight:700}
@@ -532,9 +537,6 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-ruta-izq{display:flex;flex-direction:column;gap:10px;min-width:0}
 .dm-ruta-salida{display:flex;gap:6px}
 .dm-ruta-salida input{flex:1;min-width:0}
-.dm-ruta-volver{font-size:12.5px;color:var(--text2);display:flex;gap:6px;align-items:center}
-.dm-ruta-acc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.dm-ruta-acc a.btn{text-decoration:none}
 .dm-ruta-resumen{font-size:12.5px;color:var(--text2);background:var(--surface2);border-radius:8px;padding:8px 10px;min-height:18px}
 .dm-ruta-lista{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:430px;padding-right:2px}
 .dm-ruta-item{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--surface);cursor:grab}
@@ -14595,6 +14597,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M: en la vista <b>📅 Por día</b>, el botón <b>«🍽 Platos del día»</b> abre la lista de todo lo que hay que producir, sumado, con <b>«🖨 Imprimir para la cocina»</b> abajo. En el recorrido: cada entrega tiene <b>«✎ Corregir dirección»</b> (escribís y elegís de la lista de opciones), la <b>📄 Hoja de reparto</b> en PDF (orden, horario, dirección, teléfono, qué lleva y cuánto cobrar) y ya no está «Volver a la salida».'},
   {f:'2026-12-23', t:'Daily M: en la vista <b>📅 Por día</b> los platos a producir salen en una grilla compacta y el botón <b>«🖨 Imprimir para la cocina»</b> está a la vista; el botón <b>«🗺 Recorrido de entregas»</b> es más grande. En el recorrido: sale siempre de <b>MP Oficinas</b>, se ordena <b>por horario</b> (primero los más temprano) o <b>por distancia</b>, y si una dirección no aparece se escribe y el sistema muestra opciones para elegir, como en Google Maps. Un solo botón <b>«🧭 Abrir en Google Maps»</b> con todas las paradas.'},
   {f:'2026-12-23', t:'Daily M: en la vista <b>📅 Por día</b> las cantidades salen en una tabla prolija con todo el día sumado, y el botón <b>«📄 Producción del día»</b> baja un PDF para la cocina con los platos y cantidades. El <b>recorrido</b> tiene menos texto y busca mejor las direcciones: si no encuentra la exacta, la pone aproximada para corregir arrastrando.'},
   {f:'2026-12-23', t:'Daily M: <b>estado «🪙 Señado»</b> con el monto de la seña (se descuenta de «A cobrar» y el comprobante muestra el saldo); <b>bonificación en %</b> en cada producto del pedido; vista <b>«📅 Por día»</b> con las cantidades sumadas de cada producto para ese día; y <b>🗺 Recorrido</b> de entregas en un mapa: arma solo el mejor orden, se puede reordenar a mano, corregir un punto arrastrándolo y abrirlo en Google Maps.'},
@@ -18920,7 +18923,8 @@ function dmPintarPorDia(el, q){
   peds.forEach(p=>{ const f=p.fecha||''; if(!dias.has(f)) dias.set(f,[]); dias.get(f).push(p); });
   const claves=[...dias.keys()].sort((a,b)=>(a||'9999').localeCompare(b||'9999'));
   el.innerHTML=claves.map(f=>{
-    const ps=dias.get(f).sort((a,b)=>String(a.horario||'zz').localeCompare(String(b.horario||'zz')) || (a.n||0)-(b.n||0));
+    const hi=p=>{ const h=dmHoraIni(p.horario); return h==null?1e9:h; };
+    const ps=dias.get(f).sort((a,b)=>hi(a)-hi(b) || (a.n||0)-(b.n||0));
     const activos=(f?dmPedidosDelDia(f):ps).filter(p=>(p.estado||'pendiente')!=='rechazado'); // el día completo, aunque haya filtro
     const cants=f?dmCantidadesDia(dmPedidosDelDia(f)):dmCantidadesDia(ps), unid=cants.reduce((a,x)=>a+x.cant,0); // todo lo del día, aunque haya filtro
     const total=activos.reduce((a,p)=>a+dmTotal(p),0), pill=dmDiaPill(f);
@@ -18930,18 +18934,26 @@ function dmPintarPorDia(el, q){
         <div class="dm-dia-tit">📅 ${f?escH(dmFechaTxt(f,true)):'Sin fecha de entrega'}</div>${pill?`<span class="dm-dia-pill">${pill}</span>`:''}
         <div class="dm-dia-info">${activos.length} pedido${activos.length!==1?'s':''} · ${unid} unidad${unid!==1?'es':''} · ${dmPesos(total)}</div>
         <div class="dm-dia-der">
-          ${f&&aEntregar?`<button type="button" class="btn btn-primary dm-btn-ruta" onclick="dmRutaAbrir('${f}')" title="Armar el recorrido de entregas en el mapa">🗺 Recorrido de entregas (${aEntregar})</button>`:''}
+          ${cants.length?`<button type="button" class="btn btn-outline dm-btn-dia" onclick="dmPlatosAbrir('${f}')" title="Ver todo lo que hay que producir ese día, sumado, e imprimirlo para la cocina">🍽 Platos del día (${dmCantTxt(unid)})</button>`:''}
+          ${f&&aEntregar?`<button type="button" class="btn btn-primary dm-btn-dia" onclick="dmRutaAbrir('${f}')" title="Armar el recorrido de entregas en el mapa">🗺 Recorrido de entregas (${aEntregar})</button>`:''}
         </div></div>
-      ${cants.length?`<div class="dm-dia-cant">
-        <div class="dm-cant-hd"><span class="dm-cant-tit">🍽 A producir · ${dmCantTxt(unid)} u.</span>
-          <button type="button" class="btn btn-primary dm-btn-chico" onclick="dmProduccionPDF('${f}')" title="PDF para la cocina con los platos y cantidades del día, todo sumado">🖨 Imprimir para la cocina</button>
-          <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmCopiarCantidades('${f}')" title="Copiar la lista para mandarla por WhatsApp">📋 Copiar</button></div>
-        <div class="dm-cant-grid">${cants.map(x=>`<div class="dm-cant-it"><b>${dmCantTxt(x.cant)}</b><span>${escH(x.desc)}</span></div>`).join('')}</div></div>`:''}
       <div class="dm-peds">${ps.map(p=>dmFilaPedido(p,true)).join('')}</div>
     </div>`;
   }).join('');
 }
 function dmCantTxt(n){ return String(Math.round((Number(n)||0)*100)/100).replace('.',','); }
+// Ventana con los platos del día sumados (se scrollea) y el PDF para la cocina.
+function dmPlatosAbrir(f){
+  const peds=dmPedidosDelDia(f).filter(p=>(p.estado||'pendiente')!=='rechazado'), cants=dmCantidadesDia(peds);
+  if(!cants.length){ alert('No hay platos para ese día.'); return; }
+  const unid=cants.reduce((a,x)=>a+x.cant,0);
+  dmVentana('dm-platos-modal', '🍽 Platos del día · '+escH(f?dmFechaTxt(f,true):'Sin fecha de entrega'), `
+    <div class="dm-platos-res">${peds.length} pedido${peds.length!==1?'s':''} · <b>${dmCantTxt(unid)} unidades</b> en total</div>
+    <div class="dm-platos-lista">${cants.map(x=>`<div class="dm-platos-it"><b>${dmCantTxt(x.cant)}</b><span>${escH(x.desc)}</span></div>`).join('')}</div>
+    <div class="dm-acc-pie">
+      <button type="button" class="btn btn-outline" onclick="dmCopiarCantidades('${f}')">📋 Copiar lista</button>
+      <button type="button" class="btn btn-primary" onclick="dmProduccionPDF('${f}')">🖨 Imprimir para la cocina</button></div>`, 560);
+}
 function dmCopiarCantidades(f){
   const cants=dmCantidadesDia(dmPedidosDelDia(f));
   const txt='Daily M · Producción del '+(f?dmFechaTxt(f,true):'día')+'\n\n'+cants.map(x=>dmCantTxt(x.cant)+' × '+x.desc).join('\n')
@@ -19088,14 +19100,15 @@ async function dmRutaAbrir(fecha){
         <div class="dm-campo"><label class="dm-lbl">Salida</label>
           <div class="dm-ruta-salida"><div class="dm-sug-wrap"><input id="dm-ruta-salida" placeholder="Escribí la dirección de salida" autocomplete="off"></div>
             <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmRutaOficinas()" title="Salir desde MP Oficinas (Esteban Echeverría 3182, Munro)">🏢 MP Oficinas</button></div></div>
-        <div class="dm-ruta-orden">Ordenar por
-          <button type="button" class="dm-seg" id="dm-ord-horario" onclick="dmRutaModo('horario')" title="Primero los horarios más temprano; con el mismo horario, el más cercano">🕑 Horario</button>
-          <button type="button" class="dm-seg" id="dm-ord-distancia" onclick="dmRutaModo('distancia')" title="El camino más corto, sin mirar el horario">📍 Distancia</button></div>
-        <div class="dm-ruta-acc">
-          <label class="dm-ruta-volver"><input type="checkbox" id="dm-ruta-volver" onchange="_dmRuta.volver=this.checked;dmRutaOptimizar()"> Volver a la salida</label>
-          <span id="dm-ruta-gmaps" style="margin-left:auto"></span></div>
+        <div class="dm-campo"><label class="dm-lbl">Ordenar por</label>
+          <div class="dm-ruta-orden">
+            <button type="button" class="dm-seg" id="dm-ord-horario" onclick="dmRutaModo('horario')" title="Primero los horarios más temprano; con el mismo horario, el más cercano">🕑 Horario</button>
+            <button type="button" class="dm-seg" id="dm-ord-distancia" onclick="dmRutaModo('distancia')" title="El camino más corto, sin mirar el horario">📍 Distancia</button></div></div>
         <div id="dm-ruta-resumen" class="dm-ruta-resumen">Cargando…</div>
         <div id="dm-ruta-lista" class="dm-ruta-lista"></div>
+        <div class="dm-acc-pie">
+          <button type="button" class="btn btn-outline" onclick="dmRutaHojaPDF()" title="PDF con cada entrega en orden: horario, dirección y qué lleva">📄 Hoja de reparto</button>
+          <a id="dm-ruta-gmaps" class="btn btn-primary dm-off" target="_blank" rel="noopener" title="Abrir el recorrido en Google Maps">🧭 Abrir en Google Maps</a></div>
       </div>
       <div id="dm-mapa" class="dm-mapa"></div>
     </div>`, 1180);
@@ -19117,13 +19130,11 @@ async function dmRutaAbrir(fecha){
   });
   const sal=guardada&&guardada.salida;
   if(sal && sal.dir && sal.lat!=null) R.salida={dir:sal.dir, lat:sal.lat, lng:sal.lng}; // si ese día se eligió otra
-  R.volver=!!(guardada&&guardada.volver);
   R.modo=(guardada&&guardada.modo) || (R.paradas.some(x=>dmHoraIni(x.horario)!=null)?'horario':'distancia');
   dmRutaModoPintar();
   const inp=document.getElementById('dm-ruta-salida');
   if(inp){ inp.value=R.salida.dir;
     dmSugerir(inp, g=>{ if(_dmRuta!==R) return; R.salida={dir:g.dir, lat:g.lat, lng:g.lng}; R.primera=true; dmRutaOptimizar(); }, q=>dmRutaSalidaCambio(q)); }
-  const vol=document.getElementById('dm-ruta-volver'); if(vol) vol.checked=R.volver;
   dmRutaLista();
   try{ await dmCargarLeaflet(); }catch(e){ dmRutaResumen('⚠ No se pudo cargar el mapa. Revisá la conexión a internet.'); return; }
   if(_dmRuta!==R) return;
@@ -19147,7 +19158,7 @@ async function dmRutaAbrir(fecha){
 function dmRutaLista(){
   const R=_dmRuta, el=document.getElementById('dm-ruta-lista'); if(!R||!el) return;
   el.innerHTML=R.paradas.map((x,i)=>{
-    const aviso=x.estado==='no-encontrada'?'<div class="dm-ruta-av">No la encontré: escribila abajo o marcala en el mapa</div>'
+    const aviso=x.estado==='no-encontrada'?'<div class="dm-ruta-av">No la encontré: escribila abajo y elegila de la lista</div>'
       : x.estado==='aprox'?'<div class="dm-ruta-av" title="No encontré el número exacto: el punto está en la calle o la zona.">≈ Aproximada: si está mal, escribila abajo</div>'
       : x.estado==='buscar'?'<div class="dm-ruta-av gris">Buscando…</div>':'';
     const buscar=x.estado==='no-encontrada'||x.estado==='aprox'||x.estado==='sin-dir'||R.ubicando===i;
@@ -19157,11 +19168,12 @@ function dmRutaLista(){
         <div><b>${escH(x.nombre||'Sin nombre')}</b> <span class="dm-ruta-n">#${x.n||'?'}</span></div>
         <div class="dm-ruta-dir">${escH(x.dir||'Sin dirección')}</div>${aviso}
         ${buscar?`<div class="dm-sug-wrap"><input class="dm-ruta-buscar" data-i="${i}" placeholder="Escribí la dirección y elegí de la lista" autocomplete="off"
-          onfocus="this.closest('.dm-ruta-item').draggable=false" onblur="this.closest('.dm-ruta-item').draggable=true"></div>`:''}</div>
+          onfocus="this.closest('.dm-ruta-item').draggable=false" onblur="this.closest('.dm-ruta-item').draggable=true"></div>
+          ${R.ubicando===i?`<button type="button" class="dm-ruta-corr" onclick="dmRutaUbicar(${i})">Cancelar</button>`:''}`
+          :(x.dir?`<button type="button" class="dm-ruta-corr" onclick="dmRutaUbicar(${i})">✎ Corregir dirección</button>`:'')}</div>
       <div class="dm-ruta-btns">
         <button type="button" title="Antes" onclick="dmRutaMover(${i},-1)" ${i?'':'disabled'}>▲</button>
         <button type="button" title="Después" onclick="dmRutaMover(${i},1)" ${i<R.paradas.length-1?'':'disabled'}>▼</button>
-        <button type="button" title="Corregir: escribir la dirección o tocar el mapa" onclick="dmRutaUbicar(${i})">📍</button>
       </div></div>`;
   }).join('');
   el.querySelectorAll('.dm-ruta-buscar').forEach(inp=>{
@@ -19205,20 +19217,24 @@ async function dmSugerencias(q){
 // Cuadro con lista de sugerencias debajo de un input. elegir(sugerencia); texto(lo escrito) si da Enter sin elegir.
 function dmSugerir(inp, elegir, texto){
   if(!inp || inp._dmSug) return; inp._dmSug=true;
-  let caja=null, items=[], sel=-1, t=null, pedido=0;
-  const cerrar=()=>{ if(caja){ caja.remove(); caja=null; } items=[]; sel=-1; };
+  let caja=null, items=[], sel=-1, t=null, pedido=0, msj='';
+  const cerrar=()=>{ if(caja){ caja.remove(); caja=null; } items=[]; sel=-1; msj=''; };
   const usar=i=>{ const g=items[i]; if(!g) return; inp.value=g.dir; cerrar(); elegir(g); };
   const pintar=()=>{
-    if(!items.length){ cerrar(); return; }
+    if(!items.length && !msj){ cerrar(); return; }
     if(!caja){ caja=document.createElement('div'); caja.className='dm-sug'; document.body.appendChild(caja); } // encima de todo (la lista corta lo que sobresale)
     const r=inp.getBoundingClientRect(); Object.assign(caja.style,{left:r.left+'px', top:(r.bottom+2)+'px', width:Math.max(r.width,260)+'px'});
-    caja.innerHTML=items.map((g,i)=>`<div class="dm-sug-it${i===sel?' on':''}" data-i="${i}"><b>${escH(g.t1)}</b>${g.t2?`<span>${escH(g.t2)}</span>`:''}</div>`).join('');
+    caja.innerHTML=items.length?items.map((g,i)=>`<div class="dm-sug-it${i===sel?' on':''}" data-i="${i}"><b>${escH(g.t1)}</b>${g.t2?`<span>${escH(g.t2)}</span>`:''}</div>`).join('')
+      :`<div class="dm-sug-msj">${msj}</div>`;
     caja.querySelectorAll('.dm-sug-it').forEach(d=>{ d.onmousedown=e=>{ e.preventDefault(); usar(+d.dataset.i); }; });
   };
   inp.addEventListener('input',()=>{
     clearTimeout(t); const q=inp.value.trim(); pedido++;
-    if(q.length<4){ cerrar(); return; }
-    t=setTimeout(async()=>{ const n=++pedido, r=await dmSugerencias(q); if(n!==pedido) return; items=r; sel=-1; pintar(); },350);
+    if(q.length<3){ msj=''; cerrar(); return; }
+    t=setTimeout(async()=>{ const n=++pedido;
+      if(!items.length){ msj='Buscando…'; pintar(); }
+      const r=await dmSugerencias(q); if(n!==pedido) return;
+      items=r; sel=-1; msj=r.length?'':'Sin opciones: probá con otra forma o tocá el mapa'; pintar(); },300);
   });
   inp.addEventListener('keydown',e=>{
     if((e.key==='ArrowDown'||e.key==='ArrowUp') && items.length){ e.preventDefault(); sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length; pintar(); }
@@ -19252,7 +19268,7 @@ function dmRutaUbicar(i){
   R.ubicando=R.ubicando===i?-1:i; dmRutaLista();
   if(R.map) R.map.getContainer().style.cursor=R.ubicando>=0?'crosshair':'';
   if(R.ubicando>=0){
-    dmRutaResumen('📍 Escribí la dirección de <b>'+escH(R.paradas[i].nombre)+'</b> o tocá el mapa');
+    dmRutaResumen('✎ Escribí la nueva dirección de <b>'+escH(R.paradas[i].nombre)+'</b> y elegila de la lista (o tocá el mapa)');
     const b=document.querySelector('.dm-ruta-buscar[data-i="'+i+'"]'); if(b) b.focus();
   } else dmRutaDibujar();
 }
@@ -19373,14 +19389,49 @@ async function dmRutaDibujar(){
 }
 // Un solo link a Google Maps con el orden elegido (sirve en el celular del repartidor).
 function dmRutaGmaps(){
-  const el=document.getElementById('dm-ruta-gmaps'), R=_dmRuta; if(!el||!R) return;
+  const a=document.getElementById('dm-ruta-gmaps'), R=_dmRuta; if(!a||!R) return;
   const con=R.paradas.filter(x=>x.lat!=null), conSal=R.salida.lat!=null;
-  if(!con.length){ el.innerHTML=''; return; }
-  const ll=p=>p.lat.toFixed(6)+','+p.lng.toFixed(6), pts=[...con, ...(R.volver&&conSal?[R.salida]:[])];
-  const dest=pts[pts.length-1], way=pts.slice(0,-1);
-  const u='https://www.google.com/maps/dir/?api=1&travelmode=driving'+(conSal?'&origin='+ll(R.salida):'')+'&destination='+ll(dest)
+  a.classList.toggle('dm-off', !con.length); if(!con.length){ a.removeAttribute('href'); return; }
+  const ll=p=>p.lat.toFixed(6)+','+p.lng.toFixed(6), dest=con[con.length-1], way=con.slice(0,-1);
+  a.href='https://www.google.com/maps/dir/?api=1&travelmode=driving'+(conSal?'&origin='+ll(R.salida):'')+'&destination='+ll(dest)
     +(way.length?'&waypoints='+encodeURIComponent(way.map(ll).join('|')):'');
-  el.innerHTML=`<a class="btn btn-outline dm-btn-chico" href="${escH(u)}" target="_blank" rel="noopener" title="Abrir el recorrido en Google Maps">🧭 Abrir en Google Maps</a>`;
+}
+// Hoja de reparto: cada entrega en el orden del recorrido, con horario, dirección, teléfono, qué lleva y si hay que cobrar.
+function dmRutaHojaPDF(){
+  const R=_dmRuta; if(!R||!R.paradas.length) return;
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm', format:'a4'});
+  const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), PL=[65,32,66], GOLD=[201,169,110], GR=[110,100,115], TX=W-14-30;
+  const enc=()=>{ try{ doc.addImage(DM_LOGO,'PNG',14,10,26,26); }catch(e){}
+    doc.setFont('times','bold'); doc.setFontSize(20); doc.setTextColor(...PL); doc.text('HOJA DE REPARTO', W-14, 19, {align:'right'});
+    doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(...GR);
+    doc.text(dmFechaTxt(R.fecha,true), W-14, 26, {align:'right'});
+    doc.text(R.paradas.length+' entrega'+(R.paradas.length!==1?'s':''), W-14, 31.5, {align:'right'});
+    doc.setFont('times','bold'); doc.setFontSize(13); doc.setTextColor(...PL); doc.text(DM_DATOS.marca, 44, 21);
+    if(R.salida.dir){ doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(...GR); doc.text('Salida: '+R.salida.dir, 44, 27); }
+    doc.setDrawColor(...GOLD); doc.setLineWidth(0.6); doc.line(14, 40, W-14, 40); };
+  enc(); let y=46;
+  R.paradas.forEach((x,i)=>{
+    const p=DM_PEDIDOS.find(q=>q._id===x.id)||{};
+    const items=(p.items||[]).filter(it=>it.desc).map(it=>'•  '+dmCantTxt(it.cant)+' × '+it.desc);
+    const cobrar=(p.estado||'pendiente')!=='pagado'?dmSaldo(p):0;
+    doc.setFont('helvetica','normal'); doc.setFontSize(11); const ld=doc.splitTextToSize(x.dir||'Sin dirección', TX);
+    doc.setFontSize(10.5); const li=items.flatMap(t=>doc.splitTextToSize(t, TX));
+    const h=8+ld.length*5+(x.tel?5:0)+li.length*4.3+(cobrar?5.5:0)+4;
+    if(y+h>H-18){ doc.addPage(); enc(); y=46; }
+    if(i%2){ doc.setFillColor(248,244,250); doc.rect(14, y, W-28, h, 'F'); }
+    doc.setFillColor(...PL); doc.circle(22, y+6, 4.2, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(255,255,255); doc.text(String(i+1), 22, y+7.4, {align:'center'});
+    doc.setTextColor(30,10,46); doc.setFontSize(12.5); doc.text((x.nombre||'Sin nombre')+(x.n?'  #'+x.n:''), 30, y+7.4);
+    doc.setTextColor(...PL); doc.text(x.horario?x.horario:'Sin horario', W-18, y+7.4, {align:'right'});
+    let yy=y+13;
+    doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(30,10,46); doc.text(ld, 30, yy); yy+=ld.length*5;
+    if(x.tel){ doc.setTextColor(...GR); doc.text('Tel: '+x.tel, 30, yy); yy+=5; }
+    if(li.length){ doc.setFontSize(10.5); doc.setTextColor(60,50,70); doc.text(li, 30, yy); yy+=li.length*4.3+1; }
+    if(cobrar){ doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(160,40,40); doc.text('Cobrar: '+dmPesos(cobrar), 30, yy+0.5); }
+    y+=h;
+  });
+  dmPdfPie(doc, W, H);
+  dmPdfSalida(doc, 'Reparto Daily M '+R.fecha+'.pdf');
 }
 
 // ── Ventana propia (no se cierra al tocar afuera, para no perder lo cargado) ──
