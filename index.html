@@ -132,7 +132,6 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .alert-success{background:rgba(45,122,90,.12);border:1px solid rgba(45,122,90,.3);color:var(--green)}
 .alert-error{background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.3);color:var(--red)}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.total-row{background:rgba(92,45,110,.08)!important;font-weight:700;color:var(--accent)}
 .pag{display:flex;gap:6px;align-items:center;margin-top:12px}
 .pag-info{font-size:11px;color:var(--text3)}
 .form-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:12px;flex-wrap:wrap}
@@ -149,10 +148,8 @@ tr.total-row{background:rgba(92,45,110,.08)!important;font-weight:700;color:var(
 .prod-paso:disabled{opacity:.45;cursor:not-allowed}
 .prod-ayuda{font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.45}
 .prod-tabla td{vertical-align:top}
-.prod-menu-txt{font-weight:600;color:var(--text)}
 .prod-off td{opacity:.5}
 .prod-plato.prod-off{opacity:.6}
-.prod-sec td{background:var(--surface2);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);padding:6px 10px}
 .prod-aviso{margin-top:6px;font-weight:400;font-size:11.5px;color:#9a7410;background:rgba(212,160,23,.1);border:1px solid rgba(212,160,23,.35);border-radius:6px;padding:5px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .prod-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .prod-est{border:1px solid var(--border);border-radius:10px;background:var(--surface);margin-bottom:14px;overflow:hidden}
@@ -265,7 +262,6 @@ tr.total-row{background:rgba(92,45,110,.08)!important;font-weight:700;color:var(
 .evento-sheet-flexwrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
 .evento-sheet-flexwrap > *{flex:1 1 100%;min-width:0}
 .evento-sheet-flexwrap > .form-field-compacto{flex:1 1 240px;max-width:380px}
-.divider{height:1px;background:var(--border);flex:1}
 .sh{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .sub-gh{background:linear-gradient(90deg,rgba(92,45,110,.15),transparent);border-left:3px solid var(--accent);padding:8px 12px;font-weight:700;color:var(--text);font-size:12px}
 .plato-gh{background:linear-gradient(90deg,rgba(45,122,90,.15),transparent);border-left:3px solid var(--green);padding:8px 12px;font-weight:700;color:var(--text);font-size:12px}
@@ -652,7 +648,6 @@ tr.total-row{background:rgba(92,45,110,.08)!important;font-weight:700;color:var(
   display:flex;align-items:center;gap:6px;
 }
 .proc-list{flex:1;overflow-y:auto;max-height:380px;margin-bottom:8px}
-.proc-row{display:flex;align-items:flex-start;gap:7px;margin-bottom:7px}
 .proc-num{
   min-width:24px;height:24px;border-radius:50%;
   background:var(--mp-violet);color:#fff;
@@ -793,14 +788,12 @@ tr.total-row{background:rgba(92,45,110,.08)!important;font-weight:700;color:var(
 .prov-acc{display:flex;gap:6px;margin-top:4px;padding-top:10px;border-top:1px dashed var(--border)}
 .prov-acc .btn{padding:4px 10px;font-size:11.5px;text-decoration:none}
 .prov-wa{background:#25d366!important;border-color:#25d366!important;color:#fff!important}
-.rec-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:-4px 0 14px;font-size:12px}
 .rec-fgrupo{display:flex;align-items:center;gap:6px}
 .rec-fgrupo>span{color:var(--text3);font-weight:600}
 .rec-fseg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .rec-fseg button{border:none;background:var(--surface);padding:5px 11px;font-size:12px;cursor:pointer;color:var(--text2);font-family:inherit}
 .rec-fseg button+button{border-left:1px solid var(--border)}
 .rec-fseg button.on{background:var(--accent);color:#fff}
-.rec-fcuenta{margin-left:auto;color:var(--text3)}
 /* Vista Tabla: filas compactas */
 .mp-tabla-row td{vertical-align:middle}
 /* Botón flotante "Cargar desde Excel" */
@@ -917,17 +910,13 @@ input.vaj-elegir.vaj-sin{color:var(--red,#c0392b);border-bottom:1px dashed var(-
 .modal-2col.proc-plegado .proc-hd.nota-chef-hd{display:none}
 .cost-summary-row .csr-label{font-size:12px;color:var(--text2);font-weight:600}
 .cost-summary-row .csr-value{font-size:14px;font-weight:700;color:var(--text)}
-.cost-summary-row .csr-value.is-merma{color:var(--red)}
 .cost-summary-row.cost-summary-total .csr-label{font-size:12.5px;color:var(--mp-plum);font-weight:700}
 .cost-summary-row.cost-summary-total .csr-value{font-size:19px;color:var(--mp-violet)}
 
 
 /* ─── PROCEDIMIENTO ──────────────────────────────────────────── */
 .modal-two-col{display:flex;gap:20px;align-items:flex-start}
-.modal-col-left{flex:1;min-width:0}
 .modal-col-right{width:320px;flex-shrink:0;border-left:2px solid var(--border);padding-left:20px}
-.proc-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.proc-steps{display:flex;flex-direction:column;gap:6px;max-height:380px;overflow-y:auto;padding-right:4px}
 .proc-step{display:flex;gap:8px;align-items:flex-start}
 .proc-num{
   width:22px;height:22px;border-radius:50%;background:var(--mp-violet);
@@ -945,7 +934,6 @@ input.vaj-elegir.vaj-sin{color:var(--red,#c0392b);border-bottom:1px dashed var(-
 .proc-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;
   padding:4px;border-radius:4px;transition:color .15s;margin-top:4px;flex-shrink:0}
 .proc-del:hover{color:var(--red)}
-.proc-add-row{display:flex;gap:6px;margin-top:8px}
 @media(max-width:700px){.modal-two-col{flex-direction:column}.modal-col-right{width:100%;border-left:none;border-top:2px solid var(--border);padding-left:0;padding-top:16px}}
 
 /* ── Chat interno (estilo WhatsApp) ── */
@@ -3223,7 +3211,6 @@ function switchTab(name){
   const isCot=TABS_COT.includes(name);
   const isCom=TABS_COM.includes(name);
   const isStock=TABS_STOCK.includes(name);
-  const isPresu=TABS_PRESU.includes(name);
   const isNov=TABS_NOV.includes(name);
   const isPed=TABS_PED.includes(name);
   const isChat=TABS_CHAT.includes(name);
@@ -3518,7 +3505,6 @@ function refrescarModalesAbiertosSiCorresponde(){
 }
 function insOpts(){return DB.insumos.map(i=>({val:i.key,label:i.nombre}));}
 function subOpts(){return DB.maestro_subs.map(s=>({val:s,label:s.replace('SUB - ','')}));}
-function platoOpts(){return[...new Set(DB.recetas_platos.map(x=>x.plato))].map(p=>({val:p,label:p.replace('PLATO - ','')}));}
 
 // ══════════════════════════════════════════════════════════════════
 //  PROVEEDORES
@@ -4035,23 +4021,6 @@ function lpCantidad(nombre,desc,unidad){
   if((m=D.match(reSimple)) && !/APROX/.test(D)) return conv(m[1],m[2]);
   if((m=N.match(reUni))) return {q:parseInt(m[1]), base:'u'};
   return null;
-}
-function lpParsearHoja(ws){
-  const filas=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
-  const out=[];
-  filas.forEach(r=>{
-    const nombre=String(r[0]||'').trim(); if(!nombre) return;
-    const desc=String(r[1]||'').trim(), unidad=String(r[2]||'').trim();
-    const pDto=parseFloat(String(r[4]).replace(',','.')), pLista=parseFloat(String(r[3]).replace(',','.'));
-    const precio=pDto>0?pDto:(pLista>0?pLista:0);
-    if(!(precio>0)) return; // encabezados de sección, títulos, etc.
-    const neto=Math.round(precio/LP_IVA*100)/100;
-    const cant=lpCantidad(nombre,desc,unidad);
-    out.push({nombre,desc,unidad,precio,neto,cant,
-      porQ:cant&&cant.q>0?neto/cant.q:null,
-      toks:lpTokens(nombre+' '+desc), head:lpTokens(nombre).filter(t=>t!=='CONGELADO')[0]||''});
-  });
-  return out;
 }
 // Candidatos de la lista para un insumo. strict = la primera palabra del
 // insumo es la primera de la lista (ej. "Manteca" → "MANTECA 5KG").
@@ -4805,61 +4774,6 @@ function confirmarAltaInsumoRapida(){
   cb(nuevo);
 }
 
-function handleXLSX(e){
-  const f=e.target.files[0];if(!f)return;
-  e.target.value=''; // allow re-import same file
-  const r=new FileReader();
-  r.onload=ev=>{
-    try{
-      const wb=XLSX.read(ev.target.result,{type:'array'});
-      const ws=wb.Sheets[wb.SheetNames[0]];
-      const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
-      let upd=0;
-      const insumosActualizados=new Set();
-      const insumosModificados=[];
-      rows.forEach(row=>{
-        // Accept rows where col 0 = name/key, col 5 = new price (our Excel format)
-        // Also accept simple 2-col format: name, price
-        let nombre='', precio=null;
-        // Try our Excel template format: col B=key, col C=nombre, col F=nuevo precio
-        // sheet_to_json with header:1 gives 0-indexed arrays
-        const tryKey=String(row[1]||'').trim().toUpperCase();   // col B: Key interna
-        const tryNom=String(row[2]||'').trim().toUpperCase();   // col C: Nombre
-        const tryNewP=row[5];                                    // col F: Precio NUEVO
-        const tryOldP=row[4];                                    // col E: Precio actual (fallback)
-        if(tryKey.startsWith('INSUMO - ')&&tryNewP!==''&&tryNewP!==null&&!isNaN(parseFloat(tryNewP))){
-          nombre=tryKey; precio=parseFloat(tryNewP);
-        } else if(tryNom&&tryOldP!==''&&tryOldP!==null&&!isNaN(parseFloat(tryOldP))&&tryNewP===''||tryNewP===null){
-          // col F empty, use col E as price (plain name+price sheet)
-          nombre='INSUMO - '+tryNom; precio=parseFloat(tryOldP);
-        } else {
-          // Fallback: simple 2-col [nombre, precio]
-          const n=String(row[0]||'').trim().toUpperCase();
-          const p=parseFloat(row[1]);
-          if(n&&!isNaN(p)){nombre=n.startsWith('INSUMO - ')?n:'INSUMO - '+n;precio=p;}
-        }
-        if(!nombre||precio===null||isNaN(precio))return;
-        const found=DB.insumos.find(x=>x.key===nombre||x.nombre.toUpperCase()===nombre.replace('INSUMO - ',''));
-        if(found){found.costo=precio;upd++;insumosActualizados.add(found.key);insumosModificados.push(found);}
-      });
-      let recetasAfectadas=false;
-      insumosActualizados.forEach(k=>{ if(recalcularRecetasPorInsumo(k,false)) recetasAfectadas=true; });
-      if(recetasAfectadas) _repintarRecetasTrasRecalculo();
-      renderInsumos();
-      showAlert('upload-alert', upd>0?'success':'error',
-        upd>0?'✓ '+upd+' insumo'+(upd!==1?'s':'')+' actualizado'+(upd!==1?'s':'')+'.'
-             :'No se encontraron coincidencias. Verificá el formato del Excel.');
-      // Cada insumo tocado se guarda en su documento propio; los
-      // subproductos/platos afectados por la cascada ya se persisten solos
-      // dentro de recalcularRecetasPorInsumo().
-      insumosModificados.forEach(x=>{
-        const {_id, ...datosInsumo}=x;
-        FB_COL_INSUMOS.doc(String(_id)).set({...datosInsumo, updated_at:new Date().toISOString()}).catch(err=>console.error('Error al guardar insumo importado:', err));
-      });
-    }catch(err){showAlert('upload-alert','error','Error al leer el archivo: '+err.message);}
-  };
-  r.readAsArrayBuffer(f);
-}
 
 // ══════════════════════════════════════════════════════════════════
 //  STOCK
@@ -4882,10 +4796,6 @@ function stockActualDe(insumoId){
 
 // Se usa tras confirmar un conteo, para refrescar ambas solapas de Stock
 // aunque sólo una esté visible (la otra queda igual de al día al volver a ella).
-function renderStockTab(){
-  renderStockActual();
-  renderStockHistorial();
-}
 
 function renderStockActual(){
   const totalValorizado=DB.insumos.reduce((s,x)=>s+stockActualDe(x._id)*(parseFloat(x.costo)||0),0);
@@ -5131,7 +5041,6 @@ function renderConteoPreview(){
   const conAlerta=items.filter(i=>i.alertaDiferencia||i.alertaUnidad);
   const conDiferencia=items.filter(i=>i.diferencia!==0);
   const conAjuste=items.filter(i=>i.convertidoDeGramos);
-  const ajustesPendientes=conAjuste.filter(i=>!i.ajusteValidado);
   const pendientesNoEncontrado=revision.filter(r=>r.tipo==='no_encontrado');
   const ordenIdx=items.map((_,i)=>i).sort((a,b)=>{
     const A=items[a],B=items[b];
@@ -6035,7 +5944,6 @@ function buildPlatoTable(){ Object.keys(_recSinIns).forEach(k=>{ if(k.replace(/\
     return;
   }
   tbody.innerHTML=platoItems.map((item,idx)=>{
-    const tipoIns=item.tipo!=='sub';
     const kgNeto=parseFloat(item.kgs)||0;
     const merma=parseFloat(item.merma)||0;
     const {pkUnit,costoTotal}=calcCostoIng(kgNeto,item.pk);
@@ -6125,15 +6033,6 @@ function recRevisarRenglon(tipo,idx,cv,opts){
 function recTipoBadge(item){
   if(!item||!item.comp) return '<span class="rec-tipo">—</span>';
   return item.tipo==='sub'?'<span class="rec-tipo rec-tipo-sub">🧩 Sub</span>':'<span class="rec-tipo rec-tipo-ins">🥕 Insumo</span>';
-}
-function setPlatoTipo(idx,tipo){
-  ddClose();
-  platoItems[idx].tipo=tipo;
-  platoItems[idx].comp='';
-  platoItems[idx].pk=0;
-  platoItems[idx].cr=0;
-  buildPlatoTable();
-  setTimeout(()=>{ const inp=document.getElementById('pi'+idx); if(inp)inp.focus(); },30);
 }
 
 function piMerma(idx,v){
@@ -6903,7 +6802,6 @@ const TIPO_COLORS={plato:'var(--mp-violet)',sub:'#8a6d1f',vajilla:'#7b4a90',pers
 // "Porciones/Unidades obtenidas". Si la receta no tiene porciones cargadas,
 // la fila avisa y no suma al total (antes se tipeaban a mano en el Cotizador).
 // row.plato guarda el nombre de la receta también para subproductos.
-const esFilaReceta=row=>{const t=row.tipo||'plato'; return t==='plato'||t==='sub';};
 function cotizRecetaInfo(row){
   const tipo=row.tipo==='sub'?'sub':'plato';
   const nombre=row.plato||'';
@@ -6961,20 +6859,6 @@ function updMaestro(inp,tipo){
   const full=v.startsWith(prefix)?v:prefix+v;
   if(tipo==='plato'){DB.maestro_platos[i]=full;const k=document.getElementById('mp-key-'+i);if(k)k.textContent=full;guardarMaestroPlatos();}
   else{DB.maestro_subs[i]=full;const k=document.getElementById('ms-key-'+i);if(k)k.textContent=full;guardarMaestroSubs();}
-}
-function addMaestroPlato(){
-  const el=document.getElementById('nuevo-plato');
-  const v=el.value.trim().toUpperCase();if(!v)return;
-  const f=v.startsWith('PLATO - ')?v:'PLATO - '+v;
-  if(!DB.maestro_platos.includes(f)){DB.maestro_platos.push(f);renderMaestros();el.value='';guardarMaestroPlatos();}
-  else{el.focus();el.select();}
-}
-function addMaestroSub(){
-  const el=document.getElementById('nuevo-sub');
-  const v=el.value.trim().toUpperCase();if(!v)return;
-  const f=v.startsWith('SUB - ')?v:'SUB - '+v;
-  if(!DB.maestro_subs.includes(f)){DB.maestro_subs.push(f);renderMaestros();el.value='';guardarMaestroSubs();}
-  else{el.focus();el.select();}
 }
 function delMaestroPlato(i){DB.maestro_platos.splice(i,1);renderMaestros();guardarMaestroPlatos();}
 function delMaestroSub(i){DB.maestro_subs.splice(i,1);renderMaestros();guardarMaestroSubs();}
@@ -8654,11 +8538,9 @@ document.querySelectorAll('.modal-ov').forEach(el=>el.addEventListener('click',e
 
 // Aviso al cerrar la app
 let _hayUnsaved = false;
-const _origSbSave = sbSave;
 window._marcarCambio = function(){ _hayUnsaved = true; };
 
 // Marcar cambio en cada guardado exitoso
-const _origSbSaveWrap = sbSave;
 window.addEventListener('beforeunload', function(e){
   if(!perfilActivo) return; // si no está logueado, no avisar
   if(_hayUnsaved){
@@ -10720,70 +10602,8 @@ function renderEventoSheet(ev, sheetIdx){
       });
       html+=`</div>`;
       html+=`</div>`;
-    } else if(c.tipo==='tabla_armado_vajilla'){
-      // Menú: derivado de com_menu/com_menu_secciones (Ficha Técnica), no editable acá.
-      // Cantidad/Vajilla/Cantidad: se guardan en datos[key], indexado por "sección::nombre
-      // del plato" (mismo criterio que checklist_comida) para sobrevivir a un re-render
-      // aunque cambie el orden o se agreguen/saquen platos del menú.
-      const key = c.key;
-      if(!datos[key] || typeof datos[key]!=='object' || Array.isArray(datos[key])) datos[key]={};
-      const estado = datos[key];
-      const seccionesMenu = (Array.isArray(datos.com_menu_secciones) && datos.com_menu_secciones.length)
-        ? datos.com_menu_secciones
-        : [{nombre:'', filas:(datos.com_menu||[])}];
-      const seccionesConItems = seccionesMenu
-        .map((sec,secIdx)=>({
-          nombre: sec.nombre||'Sin sección', secIdx,
-          filas:(sec.filas||[]).map((f,filaIdx)=>({nombre:Array.isArray(f)?String(f[0]||'').trim():'', unid:Array.isArray(f)?String(f[1]==null?'':f[1]).trim():'', filaIdx})).filter(x=>x.nombre)
-        }))
-        .filter(s=>s.filas.length);
-      // Vajilla: se elige del maestro Stock vajilla (cada renglón guarda su id).
-      const vMapa=vajMapaNombres();
-      Object.values(estado).forEach(r=>{ if(r&&typeof r==='object'){ vajVincular(r,'vajilla',vMapa); vajArmadoUnirCant(r); } });
-      const vTot=vajTotales(datos,key,'armado');
-      const wrapId='wrap_'+key;
-      html+=`<div style="margin-bottom:16px">`;
-      if(!seccionesConItems.length){
-        html+=`<p style="font-size:11px;color:var(--text3);font-style:italic;margin:0">No hay menú cargado en la Ficha Técnica.</p>`;
-      } else {
-        html+=`<div style="margin-bottom:10px">
-          <label style="font-size:11px;color:var(--text3);font-weight:600;margin-right:8px">Ver sección:</label>
-          <select onchange="filtrarChecklistSeccion(this,'${wrapId}')" style="font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text)">
-            <option value="__todas__">Todas las secciones</option>
-            ${seccionesConItems.map(s=>`<option value="${escH(s.nombre)}">${escH(s.nombre)}</option>`).join('')}
-          </select>
-        </div>`;
-        html+=`<div id="${wrapId}">`;
-        seccionesConItems.forEach(({nombre,secIdx,filas})=>{
-          html+=`<div data-sec-block="${escH(nombre)}" style="margin-bottom:16px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:rgba(200,169,81,.04)">
-            <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:8px">${escH(nombre)}</div>
-            <div class="tw" style="overflow-x:auto"><table style="min-width:640px;width:100%;table-layout:fixed">
-              <colgroup><col style="width:40%"><col style="width:40%"><col style="width:20%"></colgroup>
-              <thead><tr>${c.cols.map((col,ci)=>`<th style="font-size:11px;padding:4px 5px;text-align:${ci===c.cols.length-1?'center':'left'}">${escH(col)}</th>`).join('')}</tr></thead>
-              <tbody>`;
-          filas.forEach(({nombre:nombrePlato,unid,filaIdx})=>{
-            const itemKey=nombre+'::'+nombrePlato;
-            const row=estado[itemKey]||{cantidad_porciones:'',vajilla:'',cantidad_vajilla:''};
-            const vx=vajPorId(row.vid);
-            html+=`<tr>
-              <td style="padding:4px 5px;font-size:12px;color:var(--text)">${escH(nombrePlato)}</td>
-              <td style="padding:2px 2px">${vajInputHtml(vx,row.vajilla,'armado',key,secIdx,filaIdx)}</td>
-              ${(()=>{ const man=String(row.cantidad_vajilla==null?'':row.cantidad_vajilla).trim(), auto=!man&&!!unid;
-                return `<td style="padding:2px 2px"><input type="number" value="${escH(man||unid)}" placeholder="${escH(unid)}" class="${auto?'vaj-cant-auto':''}"
-                title="${unid?'Sale sola de las Unidades de la Comanda ('+escH(unid)+'). Si escribís otro número, queda el tuyo; si lo borrás, vuelve a la de la Comanda.':''}"
-                style="width:100%;text-align:center;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:3px 5px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box"
-                oninput="this.classList.remove('vaj-cant-auto');updateArmadoVajillaCampo('${key}',${secIdx},${filaIdx},'cantidad_vajilla',this.value);vajAvisosPintar('${key}','armado')">`; })()}${vajAvisoHtml(`vaj-av-${key}-${secIdx}-${filaIdx}`,vx,vx?(vTot[vx._id]||0):0)}</td>
-            </tr>`;
-          });
-          html+=`</tbody></table></div>`;
-          html+=`</div>`;
-        });
-        html+=`</div>`;
-      }
-      html+=`</div>`;
     } else if(c.tipo==='tabla_bebidas'){
       const rows = datos[c.key]||[];
-      const maestroBeb=(DB.maestro_bebidas||[]).join(',');
       html+=`<div style="margin-bottom:16px">`;
       html+=`<div class="tw" style="overflow-x:auto"><table style="min-width:600px">
         <thead><tr>${c.cols.map(col=>`<th>${escH(col)}</th>`).join('')}<th style="width:36px"></th></tr></thead>
@@ -10811,27 +10631,6 @@ function renderEventoSheet(ev, sheetIdx){
       html+=`</tbody></table></div>`;
       if(c.addRow) html+=`<button class="btn btn-outline" style="margin-top:6px;font-size:11px" onclick="addEventoTablaRow('${c.key}',${c.cols.length})">+ Agregar bebida</button>`;
       html+=`</div>`;
-    } else if(c.tipo==='tabla_personal'){
-      const rows = datos[c.key]||[['Cantidades','','','','','',''],['Detalle','','','','','','']];
-      if(!datos[c.key]) datos[c.key]=JSON.parse(JSON.stringify(rows));
-      html+=`<div class="tw" style="overflow-x:auto;margin-bottom:16px"><table style="min-width:600px">
-        <thead><tr>${c.cols.map(col=>`<th>${escH(col)}</th>`).join('')}</tr></thead>
-        <tbody>`;
-      rows.forEach((row,ri)=>{
-        html+=`<tr>`;
-        c.cols.forEach((col,ci)=>{
-          const v = Array.isArray(row)?row[ci]:row[col]||'';
-          if(ci===0){
-            html+=`<td style="font-weight:700;color:var(--text)">${escH(String(v))}</td>`;
-          } else {
-            html+=`<td><input type="text" value="${escH(String(v||''))}"
-              style="width:100%;min-width:${ci===0?'220':'70'}px;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);padding:4px 6px;font-size:12px;font-family:inherit;outline:none"
-              oninput="updateEventoTabla('${c.key}',${ri},${ci},this.value)"></td>`;
-          }
-        });
-        html+=`</tr>`;
-      });
-      html+=`</tbody></table></div>`;
     }
   });
 
@@ -10965,7 +10764,6 @@ function toggleInvitadosEstado(){
 }
 
 // ── Importar desde PDF ────────────────────────────────────────────
-let _pdfImportPeriodoId = null;
 
 // Extrae datos del PDF usando patrones de texto
 function extraerDatosPDF(texto){
@@ -11056,12 +10854,6 @@ function extraerDatosPDF(texto){
   return { nombre_evento, cliente, fecha, horario_inicio, horario_fin, tipo_evento, cant_adultos, locacion, ubicacion: locacion, menu, menuLineas, bebidasLineas };
 }
 
-function abrirImportarPDF(){
-  document.getElementById('modal-import-pdf').classList.add('open');
-  document.getElementById('pdf-import-input').value='';
-  document.getElementById('pdf-import-status').innerHTML='';
-  document.getElementById('pdf-import-result').style.display='none';
-}
 
 async function procesarPDFImport(){
   const fileInput = document.getElementById('pdf-import-input');
@@ -12444,7 +12236,6 @@ function removeEventoTablaRow(key, rowIdx){
 // enruta siempre a guardarEventoActual(), que nunca llama a sbSave() y por
 // lo tanto nunca persistía esta lista. Se guarda acá mismo, con su propio
 // debounce (se llama en cada tecla mientras se escribe una bebida nueva).
-let _guardadoBebidasTimer=null;
 function registrarBebida(nombre){
   const n=(nombre||'').trim();
   if(!n||n.length<2) return;
@@ -12600,28 +12391,7 @@ function buildValueItems(ev, item){
     });
     return rows.length ? [{label:'', value:rows, type:'tabla_checks', cols:['Ítem','Cantidad','Armado local','Ctrl. Ingreso','Ctrl. Egreso','Reingreso','Observaciones']}] : [];
   }
-  if(item.tipo==='tabla_armado_vajilla'){
-    // Mismo armado que la pantalla (renderEventoSheet): platos del menú de la
-    // Ficha Técnica + lo cargado en datos[key] indexado por "sección::plato".
-    const estado=(ev.datos?.[item.key] && typeof ev.datos[item.key]==='object' && !Array.isArray(ev.datos[item.key])) ? ev.datos[item.key] : {};
-    const seccionesMenu=(Array.isArray(ev.datos?.com_menu_secciones) && ev.datos.com_menu_secciones.length)
-      ? ev.datos.com_menu_secciones
-      : [{nombre:'', filas:(ev.datos?.com_menu||[])}];
-    const rows=[];
-    seccionesMenu.forEach(sec=>{
-      const nombreSec=sec.nombre||'Sin sección';
-      const platos=(sec.filas||[]).filter(f=>Array.isArray(f)&&String(f[0]||'').trim());
-      if(!platos.length) return;
-      rows.push({__seccion:nombreSec});
-      platos.forEach(f=>{
-        const p=String(f[0]).trim(), r=estado[nombreSec+'::'+p]||{};
-        rows.push([p, r.vajilla||'', vajArmadoCant(r, f[1])]);
-      });
-    });
-    // Se dibuja como tabla_menu para que la columna Menú salga más ancha.
-    return rows.length ? [{label:item.label||'', value:rows, type:'tabla_menu', cols:['Menú','Vajilla','Cantidad']}] : [];
-  }
-  if(item.tipo==='tabla_libre'||item.tipo==='tabla_menu'||item.tipo==='tabla_timing'||item.tipo==='tabla_bebidas'||item.tipo==='tabla_checks'||item.tipo==='tabla_evaluacion'||item.tipo==='tabla_personal'||item.tipo==='tabla_dietas'){
+  if(item.tipo==='tabla_libre'||item.tipo==='tabla_menu'||item.tipo==='tabla_timing'||item.tipo==='tabla_bebidas'||item.tipo==='tabla_checks'||item.tipo==='tabla_evaluacion'||item.tipo==='tabla_dietas'){
     const rows=Array.isArray(ev.datos?.[item.key]) ? ev.datos[item.key] : [];
     const visibleRows=rows.filter(row=>{
       if(Array.isArray(row)) return row.some(cell=>limpiarValorPDF(cell));
@@ -15143,9 +14913,6 @@ function novEventoEditado(per, ev){
   }catch(e){}
 }
 // Copia de un documento tal como está en el servidor (para poder restaurarlo).
-async function novCopiaDoc(col, id){
-  try{ const s=await fbDb.collection(col).doc(String(id)).get(); return s.exists?s.data():null; }catch(e){ return null; }
-}
 
 // ══════════════════════════════════════════════════════════════════
 //  PRODUCCIÓN → "Eventos a producir"
@@ -15787,7 +15554,7 @@ function comandaDatosVacios(){
       if(c.opciones_bool) c.opciones_bool.forEach(o=>datos[o.k]=false);
       if(c.opciones) c.opciones && (datos[c.key||c.label]=[]);
     });
-    sheet.campos.filter(c=>c.tipo==='tabla_libre'||c.tipo==='tabla_menu'||c.tipo==='tabla_timing'||c.tipo==='tabla_checks'||c.tipo==='tabla_personal').forEach(c=>{
+    sheet.campos.filter(c=>c.tipo==='tabla_libre'||c.tipo==='tabla_menu'||c.tipo==='tabla_timing'||c.tipo==='tabla_checks').forEach(c=>{
       if(c.tipo==='tabla_menu' && c.defaultRows){
         datos[c.key] = Array.from({length:c.defaultRows}, ()=>c.cols.map(()=>''));
       } else {
