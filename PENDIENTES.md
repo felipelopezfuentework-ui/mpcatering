@@ -24,6 +24,7 @@ Al terminar algo, pasarlo a **Hecho** con la fecha. Lo nuevo que surja se agrega
 - [ ] **Vajilla por plato precargada** en el armado de vajilla, según el criterio de Mariana. *(Necesita la lista de Mariana.)*
 
 ## Hecho
+- 23/12/2026 · Daily M: Platos del día y Recorrido se actualizan solos en tiempo real; direcciones sin «aproximada» (exacta o «A completar»).
 - 23/12/2026 · Daily M · Recorrido: entregas sin ubicar en el mapa resaltadas en rojo (sin tapar los datos) y contador arriba.
 - 23/12/2026 — **Daily M › Recorrido**: barra de progreso mientras ubica las direcciones y arma la ruta.
 - 23/12/2026 — **Daily M**: «🏪 Retira en el local» en el pedido (no entra en el recorrido; se marca solo desde el mensaje de la web); la lista de sugerencias de direcciones ya no se corre ni se traba.
