@@ -510,12 +510,22 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-dia-info{font-size:12px;color:var(--text2)}
 .dm-dia-der{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .dm-dia-cant{padding:10px 14px 12px;border-top:1px solid var(--border);background:#fcfaf6}
-.dm-cant-tabla{border-collapse:collapse;font-size:13px;min-width:320px;max-width:520px;width:100%}
-.dm-cant-tabla th{text-align:left;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;padding:4px 8px;border-bottom:1px solid var(--border)}
-.dm-cant-tabla td{padding:5px 8px;border-bottom:1px solid #f0e8f5;color:var(--text)}
-.dm-cant-tabla th:last-child,.dm-cant-tabla td:last-child{text-align:right;width:90px}
-.dm-cant-tabla td:last-child{font-weight:700;color:#412042;font-size:14px}
-.dm-cant-tabla tfoot td{border-bottom:none;border-top:2px solid #412042;font-weight:700}
+.dm-cant-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.dm-cant-tit{font-size:12px;font-weight:700;color:#412042;text-transform:uppercase;letter-spacing:.3px;margin-right:auto}
+.dm-cant-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 16px}
+.dm-cant-it{display:flex;gap:8px;align-items:baseline;font-size:12.5px;padding:3px 0;border-bottom:1px dashed #eadff0;min-width:0;color:var(--text)}
+.dm-cant-it b{min-width:26px;text-align:right;color:#412042;font-size:14px;flex-shrink:0}
+.dm-btn-ruta{padding:9px 18px;font-size:14px;font-weight:700;border-radius:10px}
+.dm-sug-wrap{position:relative;flex:1;min-width:0}
+.dm-sug-wrap input{width:100%;box-sizing:border-box}
+.dm-sug{position:fixed;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);z-index:5000;overflow:hidden}
+.dm-sug-it{padding:7px 10px;cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;border-bottom:1px solid #f3eef6}
+.dm-sug-it span{color:var(--text3);font-size:11.5px}
+.dm-sug-it:hover,.dm-sug-it.on{background:#f4eef8}
+.dm-ruta-buscar{margin-top:5px;font-size:12.5px;padding:5px 8px}
+.dm-ruta-orden{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--text2)}
+.dm-seg{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:5px 12px;font-size:12.5px;cursor:pointer;color:var(--text)}
+.dm-seg.on{background:#5c2d6e;border-color:#5c2d6e;color:#fff;font-weight:600}
 .dm-ped-cli{font-weight:700}
 .dm-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#412042;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:3000;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .dm-ruta{display:grid;grid-template-columns:360px 1fr;gap:14px;min-height:560px}
@@ -533,7 +543,8 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92
 .dm-ruta-nro.sin{background:#c9bfcf}
 .dm-ruta-info{flex:1;min-width:0;font-size:12.5px;color:var(--text)}
 .dm-ruta-n{color:var(--text3);font-size:11px}
-.dm-ruta-hor{font-size:11px;color:#1f5d85;white-space:nowrap}
+.dm-ruta-hor{display:inline-block;font-size:12px;font-weight:700;color:#1f5d85;background:#e6f1f8;border-radius:6px;padding:1px 7px;margin-bottom:3px;white-space:nowrap}
+.dm-ruta-hor.sin{color:var(--text3);background:var(--surface2);font-weight:500}
 .dm-ruta-dir{color:var(--text2);font-size:12px}
 .dm-ruta-av{color:#a07010;font-size:11.5px;margin-top:2px}
 .dm-ruta-av.gris{color:var(--text3)}
@@ -14584,6 +14595,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Daily M: en la vista <b>📅 Por día</b> los platos a producir salen en una grilla compacta y el botón <b>«🖨 Imprimir para la cocina»</b> está a la vista; el botón <b>«🗺 Recorrido de entregas»</b> es más grande. En el recorrido: sale siempre de <b>MP Oficinas</b>, se ordena <b>por horario</b> (primero los más temprano) o <b>por distancia</b>, y si una dirección no aparece se escribe y el sistema muestra opciones para elegir, como en Google Maps. Un solo botón <b>«🧭 Abrir en Google Maps»</b> con todas las paradas.'},
   {f:'2026-12-23', t:'Daily M: en la vista <b>📅 Por día</b> las cantidades salen en una tabla prolija con todo el día sumado, y el botón <b>«📄 Producción del día»</b> baja un PDF para la cocina con los platos y cantidades. El <b>recorrido</b> tiene menos texto y busca mejor las direcciones: si no encuentra la exacta, la pone aproximada para corregir arrastrando.'},
   {f:'2026-12-23', t:'Daily M: <b>estado «🪙 Señado»</b> con el monto de la seña (se descuenta de «A cobrar» y el comprobante muestra el saldo); <b>bonificación en %</b> en cada producto del pedido; vista <b>«📅 Por día»</b> con las cantidades sumadas de cada producto para ese día; y <b>🗺 Recorrido</b> de entregas en un mapa: arma solo el mejor orden, se puede reordenar a mano, corregir un punto arrastrándolo y abrirlo en Google Maps.'},
   {f:'2026-12-23', t:'Daily M: el <b>número de pedido</b> ya no se puede repetir aunque dos personas anoten un pedido al mismo tiempo. Y si el mensaje trae una fecha que no existe (ej. 31/02), queda vacía para cargarla a mano en vez de guardarse mal.'},
@@ -18918,13 +18930,13 @@ function dmPintarPorDia(el, q){
         <div class="dm-dia-tit">📅 ${f?escH(dmFechaTxt(f,true)):'Sin fecha de entrega'}</div>${pill?`<span class="dm-dia-pill">${pill}</span>`:''}
         <div class="dm-dia-info">${activos.length} pedido${activos.length!==1?'s':''} · ${unid} unidad${unid!==1?'es':''} · ${dmPesos(total)}</div>
         <div class="dm-dia-der">
-          ${cants.length?`<button type="button" class="btn btn-outline dm-btn-chico" onclick="dmProduccionPDF('${f}')" title="PDF con los platos y cantidades del día, todo sumado">📄 Producción del día</button>
-          <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmCopiarCantidades('${f}')" title="Copiar la lista para mandarla por WhatsApp">📋</button>`:''}
-          ${f&&aEntregar?`<button type="button" class="btn btn-primary dm-btn-chico" onclick="dmRutaAbrir('${f}')" title="Armar el recorrido de entregas en el mapa">🗺 Recorrido (${aEntregar})</button>`:''}
+          ${f&&aEntregar?`<button type="button" class="btn btn-primary dm-btn-ruta" onclick="dmRutaAbrir('${f}')" title="Armar el recorrido de entregas en el mapa">🗺 Recorrido de entregas (${aEntregar})</button>`:''}
         </div></div>
-      ${cants.length?`<div class="dm-dia-cant"><table class="dm-cant-tabla"><thead><tr><th>Plato</th><th>Cantidad</th></tr></thead>
-        <tbody>${cants.map(x=>`<tr><td>${escH(x.desc)}</td><td>${dmCantTxt(x.cant)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td>Total</td><td>${dmCantTxt(unid)}</td></tr></tfoot></table></div>`:''}
+      ${cants.length?`<div class="dm-dia-cant">
+        <div class="dm-cant-hd"><span class="dm-cant-tit">🍽 A producir · ${dmCantTxt(unid)} u.</span>
+          <button type="button" class="btn btn-primary dm-btn-chico" onclick="dmProduccionPDF('${f}')" title="PDF para la cocina con los platos y cantidades del día, todo sumado">🖨 Imprimir para la cocina</button>
+          <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmCopiarCantidades('${f}')" title="Copiar la lista para mandarla por WhatsApp">📋 Copiar</button></div>
+        <div class="dm-cant-grid">${cants.map(x=>`<div class="dm-cant-it"><b>${dmCantTxt(x.cant)}</b><span>${escH(x.desc)}</span></div>`).join('')}</div></div>`:''}
       <div class="dm-peds">${ps.map(p=>dmFilaPedido(p,true)).join('')}</div>
     </div>`;
   }).join('');
@@ -18977,7 +18989,7 @@ function mpToastCopiado(t){
 //    Nominatim (1 consulta por segundo, se guardan en el cliente: dm_clientes.geo)
 //    y orden/camino con OSRM. Todo gratis, sin claves. El orden queda en
 //    dm_recorridos/<fecha> para que lo vean las demás compus. ──
-const DM_CONFIG_DOC=fbDb.collection('mp_data').doc('dm_config');
+const DM_SALIDA_DEF={dir:'MP Oficinas · Esteban Echeverría 3182, Munro', lat:-34.518418, lng:-58.516481}; // salida de siempre
 const FB_COL_DM_RUTAS=fbDb.collection('dm_recorridos');
 const DM_RUTA_ESTADOS=['pendiente','senado','pagado']; // lo que todavía hay que entregar
 let _dmRuta=null, _dmGeoCache={}, _dmGeoUlt=0;
@@ -19068,20 +19080,20 @@ function dmRutaResumen(t){ const el=document.getElementById('dm-ruta-resumen'); 
 async function dmRutaAbrir(fecha){
   const peds=DM_PEDIDOS.filter(p=>p.fecha===fecha && DM_RUTA_ESTADOS.includes(p.estado||'pendiente'));
   if(!peds.length){ alert('No hay entregas pendientes para ese día.\n\n(Los entregados, finalizados y rechazados no entran en el recorrido.)'); return; }
-  _dmRuta={fecha, salida:{dir:'',lat:null,lng:null}, volver:false, paradas:[], map:null, marcas:[], linea:null, cocina:null, ubicando:-1, primera:true};
+  _dmRuta={fecha, salida:{...DM_SALIDA_DEF}, volver:false, modo:'horario', paradas:[], map:null, marcas:[], linea:null, ubicando:-1, primera:true};
   const R=_dmRuta;
   dmVentana('dm-ruta-modal', '🗺 Recorrido · '+escH(dmFechaTxt(fecha,true))+' <span style="color:var(--text3);font-weight:500">· Daily M</span>', `
     <div class="dm-ruta">
       <div class="dm-ruta-izq">
         <div class="dm-campo"><label class="dm-lbl">Salida</label>
-          <div class="dm-ruta-salida"><input id="dm-ruta-salida" placeholder="Dirección de salida" onchange="dmRutaSalidaCambio(this.value)">
-            <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmRutaCocina()" title="Salir desde la cocina de MP Catering">🏠 Cocina</button>
-            <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmRutaCocina(true)" title="Cambiar la dirección de la cocina">✎</button></div></div>
-        <label class="dm-ruta-volver"><input type="checkbox" id="dm-ruta-volver" onchange="_dmRuta.volver=this.checked;dmRutaOptimizar()"> Volver a la salida</label>
+          <div class="dm-ruta-salida"><div class="dm-sug-wrap"><input id="dm-ruta-salida" placeholder="Escribí la dirección de salida" autocomplete="off"></div>
+            <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmRutaOficinas()" title="Salir desde MP Oficinas (Esteban Echeverría 3182, Munro)">🏢 MP Oficinas</button></div></div>
+        <div class="dm-ruta-orden">Ordenar por
+          <button type="button" class="dm-seg" id="dm-ord-horario" onclick="dmRutaModo('horario')" title="Primero los horarios más temprano; con el mismo horario, el más cercano">🕑 Horario</button>
+          <button type="button" class="dm-seg" id="dm-ord-distancia" onclick="dmRutaModo('distancia')" title="El camino más corto, sin mirar el horario">📍 Distancia</button></div>
         <div class="dm-ruta-acc">
-          <button type="button" class="btn btn-primary dm-btn-chico" onclick="dmRutaOptimizar()" title="Ordena las entregas por el camino más corto">⚡ Ordenar</button>
-          <span id="dm-ruta-gmaps"></span>
-          <button type="button" class="btn btn-outline dm-btn-chico" onclick="dmRutaCopiar()" title="Copiar el recorrido para mandarlo por WhatsApp">📋 Copiar</button></div>
+          <label class="dm-ruta-volver"><input type="checkbox" id="dm-ruta-volver" onchange="_dmRuta.volver=this.checked;dmRutaOptimizar()"> Volver a la salida</label>
+          <span id="dm-ruta-gmaps" style="margin-left:auto"></span></div>
         <div id="dm-ruta-resumen" class="dm-ruta-resumen">Cargando…</div>
         <div id="dm-ruta-lista" class="dm-ruta-lista"></div>
       </div>
@@ -19089,24 +19101,28 @@ async function dmRutaAbrir(fecha){
     </div>`, 1180);
   let guardada=null;
   try{
-    const [d,cfg]=await Promise.all([FB_COL_DM_RUTAS.doc(fecha).get(), DM_CONFIG_DOC.get()]);
-    guardada=d.exists?d.data():null; R.cocina=(cfg.exists&&cfg.data().cocina)||null;
+    const d=await FB_COL_DM_RUTAS.doc(fecha).get();
+    guardada=d.exists?d.data():null;
   }catch(e){ console.warn('Daily M: recorrido guardado', e); }
   if(_dmRuta!==R) return; // se cerró
   const orden=(guardada&&guardada.orden)||[];
   const pos=id=>{ const i=orden.indexOf(id); return i<0?9999:i; };
-  R.paradas=peds.slice().sort((a,b)=>pos(a._id)-pos(b._id) || String(a.horario||'zz').localeCompare(String(b.horario||'zz'))).map(p=>{
+  const hor=p=>{ const h=dmHoraIni(p.horario); return h==null?1e9:h; };
+  R.paradas=peds.slice().sort((a,b)=>pos(a._id)-pos(b._id) || hor(a)-hor(b)).map(p=>{
     const c=DM_CLIENTES.find(x=>x._id===p.clienteId)||{};
     const dir=dmDirNorm((p.cliente&&p.cliente.dir)||c.dir);
     const g=(c.geo && dmDirNorm(c.geo.dir)===dir && c.geo.lat!=null)?c.geo:null; // ya ubicada antes
     return {id:p._id, cid:p.clienteId||'', n:p.n, nombre:(p.cliente&&p.cliente.nombre)||c.nombre||'', tel:(p.cliente&&p.cliente.tel)||c.tel||'',
       horario:p.horario||'', dir, lat:g?g.lat:null, lng:g?g.lng:null, estado:dir?(g?(g.aprox&&!g.manual?'aprox':'ok'):'buscar'):'sin-dir'};
   });
-  let sal=null; try{ sal=JSON.parse(localStorage.getItem('dm_ruta_salida')||'null'); }catch(e){}
-  sal=(guardada&&guardada.salida&&guardada.salida.dir)?guardada.salida:(sal||R.cocina);
-  if(sal) R.salida={dir:sal.dir||'', lat:sal.lat!=null?sal.lat:null, lng:sal.lng!=null?sal.lng:null};
+  const sal=guardada&&guardada.salida;
+  if(sal && sal.dir && sal.lat!=null) R.salida={dir:sal.dir, lat:sal.lat, lng:sal.lng}; // si ese día se eligió otra
   R.volver=!!(guardada&&guardada.volver);
-  const inp=document.getElementById('dm-ruta-salida'); if(inp) inp.value=R.salida.dir;
+  R.modo=(guardada&&guardada.modo) || (R.paradas.some(x=>dmHoraIni(x.horario)!=null)?'horario':'distancia');
+  dmRutaModoPintar();
+  const inp=document.getElementById('dm-ruta-salida');
+  if(inp){ inp.value=R.salida.dir;
+    dmSugerir(inp, g=>{ if(_dmRuta!==R) return; R.salida={dir:g.dir, lat:g.lat, lng:g.lng}; R.primera=true; dmRutaOptimizar(); }, q=>dmRutaSalidaCambio(q)); }
   const vol=document.getElementById('dm-ruta-volver'); if(vol) vol.checked=R.volver;
   dmRutaLista();
   try{ await dmCargarLeaflet(); }catch(e){ dmRutaResumen('⚠ No se pudo cargar el mapa. Revisá la conexión a internet.'); return; }
@@ -19131,20 +19147,94 @@ async function dmRutaAbrir(fecha){
 function dmRutaLista(){
   const R=_dmRuta, el=document.getElementById('dm-ruta-lista'); if(!R||!el) return;
   el.innerHTML=R.paradas.map((x,i)=>{
-    const aviso=x.estado==='sin-dir'?'<div class="dm-ruta-av">Sin dirección</div>'
-      : x.estado==='no-encontrada'?'<div class="dm-ruta-av">No encontrada: tocá 📍 y marcala en el mapa</div>'
-      : x.estado==='aprox'?'<div class="dm-ruta-av" title="No encontré el número exacto: el punto está en la calle o la zona. Arrastralo si hace falta.">≈ Aproximada: revisá el punto</div>'
+    const aviso=x.estado==='no-encontrada'?'<div class="dm-ruta-av">No la encontré: escribila abajo o marcala en el mapa</div>'
+      : x.estado==='aprox'?'<div class="dm-ruta-av" title="No encontré el número exacto: el punto está en la calle o la zona.">≈ Aproximada: si está mal, escribila abajo</div>'
       : x.estado==='buscar'?'<div class="dm-ruta-av gris">Buscando…</div>':'';
+    const buscar=x.estado==='no-encontrada'||x.estado==='aprox'||x.estado==='sin-dir'||R.ubicando===i;
     return `<div class="dm-ruta-item${R.ubicando===i?' ubicando':''}" draggable="true" ondragstart="dmRutaArrastre(event,${i})" ondragover="event.preventDefault()" ondrop="dmRutaSoltar(event,${i})">
       <div class="dm-ruta-nro${x.lat==null?' sin':''}">${i+1}</div>
-      <div class="dm-ruta-info"><b>${escH(x.nombre||'Sin nombre')}</b> <span class="dm-ruta-n">#${x.n||'?'}</span>${x.horario?` <span class="dm-ruta-hor">🕑 ${escH(x.horario)}</span>`:''}
-        <div class="dm-ruta-dir">${escH(x.dir||'')}</div>${aviso}</div>
+      <div class="dm-ruta-info">${x.horario?`<span class="dm-ruta-hor">🕑 ${escH(x.horario)}</span>`:(R.modo==='horario'?'<span class="dm-ruta-hor sin">Sin horario</span>':'')}
+        <div><b>${escH(x.nombre||'Sin nombre')}</b> <span class="dm-ruta-n">#${x.n||'?'}</span></div>
+        <div class="dm-ruta-dir">${escH(x.dir||'Sin dirección')}</div>${aviso}
+        ${buscar?`<div class="dm-sug-wrap"><input class="dm-ruta-buscar" data-i="${i}" placeholder="Escribí la dirección y elegí de la lista" autocomplete="off"
+          onfocus="this.closest('.dm-ruta-item').draggable=false" onblur="this.closest('.dm-ruta-item').draggable=true"></div>`:''}</div>
       <div class="dm-ruta-btns">
         <button type="button" title="Antes" onclick="dmRutaMover(${i},-1)" ${i?'':'disabled'}>▲</button>
         <button type="button" title="Después" onclick="dmRutaMover(${i},1)" ${i<R.paradas.length-1?'':'disabled'}>▼</button>
-        ${x.dir?`<button type="button" title="Ubicar a mano: después hacé clic en el mapa" onclick="dmRutaUbicar(${i})">📍</button>`:''}
+        <button type="button" title="Corregir: escribir la dirección o tocar el mapa" onclick="dmRutaUbicar(${i})">📍</button>
       </div></div>`;
   }).join('');
+  el.querySelectorAll('.dm-ruta-buscar').forEach(inp=>{
+    const x=R.paradas[+inp.dataset.i];
+    dmSugerir(inp, g=>dmRutaPoner(x, g, !!g.aprox), async q=>{
+      dmRutaResumen('Buscando…');
+      const g=await dmGeo(q); if(_dmRuta!==R) return;
+      if(!g){ dmRutaResumen('⚠ No la encontré. Elegí una opción de la lista o tocá el mapa.'); return; }
+      dmRutaPoner(x, g, !!g.aprox);
+    });
+  });
+}
+// Hora de inicio en minutos ("12:00 a 13:00", "13 a 14", "12.30hs"); null si no tiene.
+function dmHoraIni(h){
+  const m=String(h||'').match(/(\d{1,2})(?:\s*[:.h]\s*(\d{2}))?/); if(!m) return null;
+  const hh=+m[1]; if(hh>23) return null;
+  return hh*60+(m[2]?Math.min(59,+m[2]):0);
+}
+// Sugerencias tipo Google Maps mientras se escribe (Photon, solo CABA y GBA). Busca con el número y la calle
+// sola a la vez: el mapa gratis tiene pocas alturas cargadas, así que si solo está la calle la ofrece con el
+// número escrito como «altura aproximada» (después se puede arrastrar el pin).
+async function dmSugerencias(q){
+  const z=DM_ZONA, base='https://photon.komoot.io/api/?limit=8&lat=-34.6&lon=-58.45&bbox='+[z.o,z.s,z.e,z.n].join(',')+'&q=';
+  const limpio=dmDirLimpia(q)||q, mn=limpio.match(/^(.*?\D)\s*(\d{1,5})\b(.*)$/), num=mn?mn[2]:'';
+  const pedir=t=>fetch(base+encodeURIComponent(t)).then(r=>r.ok?r.json():null).catch(()=>null);
+  const js=await Promise.all([pedir(limpio), num?pedir((mn[1]+' '+mn[3]).replace(/\s+/g,' ').trim()):null]);
+  const vistos=new Set(), exactas=[], calles=[];
+  js.forEach(j=>((j&&j.features)||[]).forEach(ft=>{
+    const pr=ft.properties||{}, g={lat:ft.geometry.coordinates[1], lng:ft.geometry.coordinates[0]};
+    if((pr.countrycode && pr.countrycode!=='AR') || !dmEnZona(g)) return;
+    const calle=pr.street||(pr.type==='street'?pr.name:''), nombre=calle||pr.name||''; if(!nombre || (num && !calle)) return;
+    const zona=[...new Set([pr.district||pr.locality, pr.city, pr.county].filter(Boolean))].filter(v=>v!==nombre);
+    const exacta=!!pr.housenumber, aprox=!exacta && !!num && !!calle;
+    const t1=exacta?calle+' '+pr.housenumber:(aprox?calle+' '+num:nombre);
+    const t2=zona.slice(0,2).join(', ')+(aprox?' · altura aproximada':''), k=t1+'|'+(zona[0]||'');
+    if(vistos.has(k)) return; vistos.add(k);
+    (exacta?exactas:calles).push({...g, t1, t2, dir:t1+(zona[0]?', '+zona[0]:''), ...(aprox?{aprox:true}:{})});
+  }));
+  return [...exactas, ...calles].slice(0,6);
+}
+// Cuadro con lista de sugerencias debajo de un input. elegir(sugerencia); texto(lo escrito) si da Enter sin elegir.
+function dmSugerir(inp, elegir, texto){
+  if(!inp || inp._dmSug) return; inp._dmSug=true;
+  let caja=null, items=[], sel=-1, t=null, pedido=0;
+  const cerrar=()=>{ if(caja){ caja.remove(); caja=null; } items=[]; sel=-1; };
+  const usar=i=>{ const g=items[i]; if(!g) return; inp.value=g.dir; cerrar(); elegir(g); };
+  const pintar=()=>{
+    if(!items.length){ cerrar(); return; }
+    if(!caja){ caja=document.createElement('div'); caja.className='dm-sug'; document.body.appendChild(caja); } // encima de todo (la lista corta lo que sobresale)
+    const r=inp.getBoundingClientRect(); Object.assign(caja.style,{left:r.left+'px', top:(r.bottom+2)+'px', width:Math.max(r.width,260)+'px'});
+    caja.innerHTML=items.map((g,i)=>`<div class="dm-sug-it${i===sel?' on':''}" data-i="${i}"><b>${escH(g.t1)}</b>${g.t2?`<span>${escH(g.t2)}</span>`:''}</div>`).join('');
+    caja.querySelectorAll('.dm-sug-it').forEach(d=>{ d.onmousedown=e=>{ e.preventDefault(); usar(+d.dataset.i); }; });
+  };
+  inp.addEventListener('input',()=>{
+    clearTimeout(t); const q=inp.value.trim(); pedido++;
+    if(q.length<4){ cerrar(); return; }
+    t=setTimeout(async()=>{ const n=++pedido, r=await dmSugerencias(q); if(n!==pedido) return; items=r; sel=-1; pintar(); },350);
+  });
+  inp.addEventListener('keydown',e=>{
+    if((e.key==='ArrowDown'||e.key==='ArrowUp') && items.length){ e.preventDefault(); sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length; pintar(); }
+    else if(e.key==='Enter'){ e.preventDefault(); if(sel>=0) usar(sel); else { const q=inp.value.trim(); cerrar(); if(q && texto) texto(q); } }
+    else if(e.key==='Escape' && caja){ e.stopPropagation(); cerrar(); }
+  });
+  inp.addEventListener('blur',()=>setTimeout(cerrar,150));
+}
+// Pone una parada en un lugar (elegido de la lista, buscado o tocado en el mapa) y lo guarda en el cliente.
+function dmRutaPoner(x, g, aprox){
+  const R=_dmRuta; if(!R || !x || R.paradas.indexOf(x)<0) return;
+  const nueva=x.lat==null;
+  x.lat=g.lat; x.lng=g.lng; x.estado=aprox?'aprox':'ok'; R.ubicando=-1;
+  if(R.map){ R.map.getContainer().style.cursor=''; R.map.panTo([g.lat,g.lng]); }
+  dmRutaGuardarGeo(x, !aprox, aprox);
+  if(nueva) dmRutaOptimizar(); else { dmRutaLista(); dmRutaDibujar(); }
 }
 function dmRutaReordenado(){ dmRutaGuardar(); dmRutaLista(); dmRutaDibujar(); }
 function dmRutaMover(i,d){
@@ -19161,14 +19251,14 @@ function dmRutaUbicar(i){
   const R=_dmRuta; if(!R) return;
   R.ubicando=R.ubicando===i?-1:i; dmRutaLista();
   if(R.map) R.map.getContainer().style.cursor=R.ubicando>=0?'crosshair':'';
-  if(R.ubicando>=0) dmRutaResumen('📍 Tocá el mapa donde va <b>'+escH(R.paradas[i].nombre)+'</b>');
+  if(R.ubicando>=0){
+    dmRutaResumen('📍 Escribí la dirección de <b>'+escH(R.paradas[i].nombre)+'</b> o tocá el mapa');
+    const b=document.querySelector('.dm-ruta-buscar[data-i="'+i+'"]'); if(b) b.focus();
+  } else dmRutaDibujar();
 }
 function dmRutaClicMapa(ll){
   const R=_dmRuta; if(!R||R.ubicando<0) return;
-  const x=R.paradas[R.ubicando]; R.ubicando=-1;
-  if(R.map) R.map.getContainer().style.cursor='';
-  if(!x) return;
-  x.lat=ll.lat; x.lng=ll.lng; x.estado='ok'; dmRutaGuardarGeo(x,true); dmRutaLista(); dmRutaDibujar();
+  dmRutaPoner(R.paradas[R.ubicando], {lat:ll.lat, lng:ll.lng}, false);
 }
 // La ubicación queda en el cliente, así la próxima vez no hay que buscarla.
 function dmRutaGuardarGeo(x, manual, aprox){
@@ -19179,8 +19269,7 @@ function dmRutaGuardarGeo(x, manual, aprox){
 function dmRutaGuardar(){
   const R=_dmRuta; if(!R) return;
   const salida={dir:R.salida.dir||'', lat:R.salida.lat, lng:R.salida.lng};
-  try{ if(salida.dir) localStorage.setItem('dm_ruta_salida', JSON.stringify(salida)); }catch(e){}
-  FB_COL_DM_RUTAS.doc(R.fecha).set({orden:R.paradas.map(x=>x.id), salida, volver:!!R.volver, actualizado:new Date().toISOString(), quien:novMail()},{merge:true})
+  FB_COL_DM_RUTAS.doc(R.fecha).set({orden:R.paradas.map(x=>x.id), salida, volver:!!R.volver, modo:R.modo||'distancia', actualizado:new Date().toISOString(), quien:novMail()},{merge:true})
     .then(()=>marcarSincronizado()).catch(e=>marcarErrorSincronizacion(e));
 }
 async function dmRutaSalidaCambio(v){
@@ -19192,27 +19281,42 @@ async function dmRutaSalidaCambio(v){
   if(!g){ dmRutaResumen('⚠ No encontré esa salida. Probá con calle, número y localidad.'); return; }
   Object.assign(R.salida,g); R.primera=true; dmRutaOptimizar();
 }
-async function dmRutaCocina(cambiar){
+function dmRutaOficinas(){
   const R=_dmRuta; if(!R) return;
-  if(cambiar || !(R.cocina && R.cocina.dir)){
-    const d=prompt('Dirección de la cocina de MP Catering (calle, número y localidad):', (R.cocina&&R.cocina.dir)||'');
-    if(!d||!d.trim()) return;
-    dmRutaResumen('Buscando la cocina…');
-    const g=await dmGeo(d); if(_dmRuta!==R) return;
-    if(!g){ dmRutaResumen(''); alert('No encontré esa dirección. Probá con calle, número y localidad.'); return; }
-    R.cocina={dir:dmDirNorm(d), lat:g.lat, lng:g.lng};
-    DM_CONFIG_DOC.set({cocina:R.cocina},{merge:true}).catch(e=>marcarErrorSincronizacion(e));
-  }
-  R.salida={...R.cocina};
-  if(R.salida.lat==null){ const g=await dmGeo(R.salida.dir); if(g) Object.assign(R.salida,g); }
+  R.salida={...DM_SALIDA_DEF};
   const inp=document.getElementById('dm-ruta-salida'); if(inp) inp.value=R.salida.dir;
   R.primera=true; dmRutaOptimizar();
+}
+function dmRutaModoPintar(){
+  const R=_dmRuta; if(!R) return;
+  ['horario','distancia'].forEach(m=>{ const b=document.getElementById('dm-ord-'+m); if(b) b.classList.toggle('on', R.modo===m); });
+}
+function dmRutaModo(m){ const R=_dmRuta; if(!R) return; R.modo=m; dmRutaModoPintar(); dmRutaOptimizar(); }
+// Siempre al más cercano (en línea recta), arrancando desde 'desde'.
+function dmRutaCercanos(ps, desde){
+  const q=ps.slice(), out=[]; let act=desde;
+  while(q.length){ let mi=0;
+    if(act){ let md=Infinity; q.forEach((x,i)=>{ const d=(x.lat-act.lat)**2+((x.lng-act.lng)*Math.cos(act.lat*Math.PI/180))**2; if(d<md){ md=d; mi=i; } }); }
+    act=q.splice(mi,1)[0]; out.push(act); }
+  return out;
+}
+// Por horario: primero los más temprano; dentro del mismo horario, el más cercano. Sin horario, al final.
+function dmRutaPorHorario(ps, desde){
+  const k=x=>{ const h=dmHoraIni(x.horario); return h==null?1e9:h; };
+  const out=[]; let act=desde;
+  [...new Set(ps.map(k))].sort((a,b)=>a-b).forEach(c=>{
+    const g=ps.filter(x=>k(x)===c), ord=dmRutaCercanos(g.filter(x=>x.lat!=null), act);
+    if(ord.length) act=ord[ord.length-1];
+    out.push(...ord, ...g.filter(x=>x.lat==null));
+  });
+  return out;
 }
 // Mejor orden: OSRM (por calles); si no responde, siempre al más cercano en línea recta.
 async function dmRutaOptimizar(){
   const R=_dmRuta; if(!R) return;
+  if(R.modo==='horario'){ R.paradas=dmRutaPorHorario(R.paradas, R.salida.lat!=null?R.salida:null); dmRutaReordenado(); return; }
   const con=R.paradas.filter(x=>x.lat!=null);
-  if(R.salida.lat==null){ dmRutaGuardar(); dmRutaDibujar(); dmRutaResumen('Elegí la salida (o 🏠 Cocina)'); return; }
+  if(R.salida.lat==null){ dmRutaGuardar(); dmRutaDibujar(); dmRutaResumen('Elegí la salida (o 🏢 MP Oficinas)'); return; }
   if(con.length<2){ dmRutaGuardar(); dmRutaDibujar(); return; }
   dmRutaResumen('Ordenando…');
   const pts=[R.salida, ...con];
@@ -19224,12 +19328,7 @@ async function dmRutaOptimizar(){
     if(j && j.code==='Ok') orden=j.waypoints.map((w,i)=>({i, k:w.waypoint_index})).slice(1).sort((a,b)=>a.k-b.k).map(o=>con[o.i-1]);
   }catch(e){ console.warn('Daily M: ordenar recorrido', e); }
   if(_dmRuta!==R) return;
-  if(!orden){
-    const quedan=con.slice(); orden=[]; let act=R.salida;
-    while(quedan.length){ let mi=0, md=Infinity;
-      quedan.forEach((x,i)=>{ const d=(x.lat-act.lat)**2+((x.lng-act.lng)*Math.cos(act.lat*Math.PI/180))**2; if(d<md){ md=d; mi=i; } });
-      act=quedan.splice(mi,1)[0]; orden.push(act); }
-  }
+  if(!orden) orden=dmRutaCercanos(con, R.salida);
   R.paradas=[...orden, ...R.paradas.filter(x=>x.lat==null)];
   dmRutaReordenado();
 }
@@ -19239,7 +19338,7 @@ async function dmRutaDibujar(){
   R.marcas.forEach(m=>map.removeLayer(m)); R.marcas=[];
   const icono=(txt,cls)=>L.divIcon({className:'dm-pin '+(cls||''), html:'<span><i>'+txt+'</i></span>', iconSize:[30,30], iconAnchor:[15,30], popupAnchor:[0,-28]});
   if(R.salida.lat!=null){
-    const m=L.marker([R.salida.lat,R.salida.lng],{icon:icono('🏠','dm-pin-salida'), draggable:true, title:'Salida'}).addTo(map)
+    const m=L.marker([R.salida.lat,R.salida.lng],{icon:icono('🏢','dm-pin-salida'), draggable:true, title:'Salida'}).addTo(map)
       .bindPopup('<b>Salida</b><br>'+escH(R.salida.dir||''));
     m.on('dragend',()=>{ const ll=m.getLatLng(); R.salida.lat=ll.lat; R.salida.lng=ll.lng; dmRutaGuardar(); dmRutaDibujar(); });
     R.marcas.push(m);
@@ -19258,7 +19357,7 @@ async function dmRutaDibujar(){
   dmRutaGmaps();
   const sinUbicar=R.paradas.length-con.length;
   const nota=sinUbicar?' · <b>'+sinUbicar+' sin ubicar</b>':'';
-  if(pts.length<2){ if(R.linea){ map.removeLayer(R.linea); R.linea=null; } dmRutaResumen((conSal?'':'Elegí la salida (o 🏠 Cocina)')+nota); return; }
+  if(pts.length<2){ if(R.linea){ map.removeLayer(R.linea); R.linea=null; } dmRutaResumen((conSal?'':'Elegí la salida (o 🏢 MP Oficinas)')+nota); return; }
   const firma=pts.map(p=>p.lat.toFixed(5)+','+p.lng.toFixed(5)).join(';'); R.firma=firma;
   let geo=null, km=0, min=0;
   try{
@@ -19272,31 +19371,16 @@ async function dmRutaDibujar(){
   dmRutaResumen((geo?'🚗 <b>'+km.toLocaleString('es-AR',{maximumFractionDigits:1})+' km</b> · <b>'+Math.round(min)+' min</b> de manejo'
     :'⚠ Sin camino por calles (línea recta)')+nota);
 }
-// Links a Google Maps con el orden elegido (de a 10 puntos por link, lo que acepta en el celular).
-function dmRutaLinks(){
-  const R=_dmRuta; if(!R||R.salida.lat==null) return [];
-  const con=R.paradas.filter(x=>x.lat!=null); if(!con.length) return [];
-  const pts=[...con, ...(R.volver?[R.salida]:[])], ll=p=>p.lat.toFixed(6)+','+p.lng.toFixed(6);
-  const links=[]; let origen=R.salida;
-  for(let i=0;i<pts.length;i+=10){
-    const tramo=pts.slice(i,i+10), dest=tramo[tramo.length-1], way=tramo.slice(0,-1);
-    links.push('https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+ll(origen)+'&destination='+ll(dest)+(way.length?'&waypoints='+encodeURIComponent(way.map(ll).join('|')):''));
-    origen=dest;
-  }
-  return links;
-}
+// Un solo link a Google Maps con el orden elegido (sirve en el celular del repartidor).
 function dmRutaGmaps(){
-  const el=document.getElementById('dm-ruta-gmaps'); if(!el) return;
-  const ls=dmRutaLinks();
-  el.innerHTML=ls.map((u,k)=>`<a class="btn btn-outline dm-btn-chico" href="${escH(u)}" target="_blank" rel="noopener" title="Abrir el recorrido en Google Maps (sirve en el celular del repartidor)">🧭 Maps${ls.length>1?' · tramo '+(k+1):''}</a>`).join(' ');
-}
-function dmRutaCopiar(){
-  const R=_dmRuta; if(!R) return;
-  const ls=dmRutaLinks();
-  const txt='🚚 Recorrido Daily M · '+dmFechaTxt(R.fecha,true)+'\n'+(R.salida.dir?'Salida: '+R.salida.dir+'\n':'')+'\n'
-    +R.paradas.map((x,i)=>(i+1)+'. '+x.nombre+(x.horario?' ('+x.horario+')':'')+'\n   📍 '+(x.dir||'sin dirección')+(x.tel?'\n   📱 '+x.tel:'')).join('\n')
-    +(ls.length?'\n\n🧭 Google Maps:\n'+ls.join('\n'):'');
-  navigator.clipboard.writeText(txt).then(()=>mpToastCopiado('Recorrido copiado'),()=>prompt('Copiá el recorrido:',txt));
+  const el=document.getElementById('dm-ruta-gmaps'), R=_dmRuta; if(!el||!R) return;
+  const con=R.paradas.filter(x=>x.lat!=null), conSal=R.salida.lat!=null;
+  if(!con.length){ el.innerHTML=''; return; }
+  const ll=p=>p.lat.toFixed(6)+','+p.lng.toFixed(6), pts=[...con, ...(R.volver&&conSal?[R.salida]:[])];
+  const dest=pts[pts.length-1], way=pts.slice(0,-1);
+  const u='https://www.google.com/maps/dir/?api=1&travelmode=driving'+(conSal?'&origin='+ll(R.salida):'')+'&destination='+ll(dest)
+    +(way.length?'&waypoints='+encodeURIComponent(way.map(ll).join('|')):'');
+  el.innerHTML=`<a class="btn btn-outline dm-btn-chico" href="${escH(u)}" target="_blank" rel="noopener" title="Abrir el recorrido en Google Maps">🧭 Abrir en Google Maps</a>`;
 }
 
 // ── Ventana propia (no se cierra al tocar afuera, para no perder lo cargado) ──
