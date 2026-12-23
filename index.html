@@ -2227,7 +2227,7 @@ body.mp-chat-on .tabs,body.mp-chat-on #ped-flotante{display:none!important}
     <div class="modal-hd" style="position:sticky;top:0;background:var(--surface);z-index:10;padding-bottom:10px">
       <span class="modal-title" id="modal-presu-title">🧮 Nuevo Presupuesto</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-outline" id="presu-orto-btn" onclick="presuRevisarOrtografiaTodo()" title="Revisa ortografía, acentos y puntuación de todos los textos del presupuesto">🔤 Revisar ortografía</button>
+        <button class="btn btn-outline" id="presu-orto-btn" onclick="presuRevisarOrtografiaTodo()" title="Revisa la ortografía (palabras mal escritas y tildes) de todos los textos del presupuesto">🔤 Revisar ortografía</button>
         <button class="btn btn-primary" onclick="guardarPresupuestoDesdeModal(this)">✓ Guardar presupuesto</button>
         <button class="btn btn-outline" onclick="generarPresupuestoPDF(null,'ver')">👁 Ver PDF</button>
         <button class="btn btn-outline" style="color:var(--red);border-color:rgba(192,57,43,.4)" onclick="generarPresupuestoPDF(null,'descargar')">⬇ Descargar PDF</button>
@@ -14763,6 +14763,7 @@ const NOV_MODS={
 const NOV_NOMBRES={'cocina.mppcatering@gmail.com':'Cocina','direccionmppcatering@gmail.com':'Dirección'};
 // Mejoras del sistema (pestaña "Sistema"): agregar arriba de todo.
 const NOV_SISTEMA=[
+  {f:'2026-12-23', t:'Presupuestos: <b>🔤 Revisar ortografía</b> ahora marca solo errores de ortografía (palabras mal escritas y tildes). Ya no marca gramática, puntuación ni estilo.'},
   {f:'2026-12-23', t:'Daily M: <b>nuevo estado «🚫 Rechazado»</b> para los pedidos que el cliente finalmente no quiso. No suma en «A cobrar» ni en lo que debe el cliente, se ve tachado en la lista y tiene su propio filtro.'},
   {f:'2026-12-16', t:'Fichas Técnicas → Check list: <b>«PDF Pestaña» ahora sale completo</b> (antes salía vacío): la comida del menú y la vajilla con sus cantidades, con casilleros para tildar en papel; lo que ya está tildado en el sistema sale tildado.'},
   {f:'2026-12-16', t:'Fichas Técnicas → <b>Check list solo con lo de la ficha</b>: en los eventos del 16/12/2026 en adelante ya no trae la lista fija de siempre; lleva lo cargado en la Comanda, Vajilla salón y la Barra (bebidas con su cantidad a llevar). Si algún ítem fijo ya tenía cantidad, tilde u observación, queda. Lo que falte se suma con «+ Agregar otro ítem». Los eventos anteriores quedan como estaban.'},
@@ -16383,8 +16384,8 @@ function rtMejorarTodo(){
 //  2) LanguageTool (servicio online gratuito): solo con el botón
 //     "🔤 Revisar ortografía" (todos los campos a la vez), muestra
 //     debajo de cada campo los errores con sus correcciones, que se aplican
-//     con un clic. Detecta también puntuación y acentos que el navegador no
-//     marca. Necesita internet: sin conexión solo queda la capa 1.
+//     con un clic. Solo ortografía (palabras mal escritas y tildes, ej. «mas» →
+//     «más»); no marca gramática, puntuación ni estilo (a pedido, 23/12/2026). Necesita internet: sin conexión solo queda la capa 1.
 const PRESU_LT_URL='https://api.languagetool.org/v2/check';
 const PRESU_LT_MAX=15000; // caracteres por consulta (el servicio gratuito limita el tamaño)
 const PRESU_ORTO_IGNORAR_KEY='presu_orto_ignorar';
@@ -16419,10 +16420,12 @@ async function presuLTConsultar(texto){
   return (await presuLTConsultarTexto(texto)).filter(fuera);
 }
 async function presuLTConsultarTexto(texto){
-  const [es, en]=await Promise.all([
+  const soloOrto=ms=>ms.filter(m=>m.rule && m.rule.issueType==='misspelling');
+  const [esTodo, en]=await Promise.all([
     presuLTPedir(texto,'es'),
     presuLTPedir(texto,'en-US').catch(e=>null) // si falla el inglés, queda solo el español
   ]);
+  const es=soloOrto(esTodo);
   if(!en) return es;
   const esOrtografia=m=>/^MORFOLOGIK_RULE/.test((m.rule&&m.rule.id)||'');
   return es.filter(m=>{
